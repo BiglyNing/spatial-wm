@@ -1,0 +1,26 @@
+# --- python ---
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.conda/
+.venv/
+
+# --- data (regenerable; provenance hashes are tracked in PROVENANCE.md) ---
+data/raw/
+data/cache/
+data/examples/
+
+# --- model checkpoints (large binaries; ~105 MB at last count) ---
+# Run metrics/config/history JSON are kept -- only the weights are excluded.
+*.pt
+runs/*/checkpoints/
+
+# --- logs ---
+logs/*.log
+logs/gpuscan_cache.json
+logs/gpuscan_history.jsonl
+
+# --- os ---
+.DS_Store

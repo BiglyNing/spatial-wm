@@ -1,0 +1,185 @@
+{
+  "tag": "smoke",
+  "n_examples": 200,
+  "n_shards": 1,
+  "meta": {
+    "city_index": "cities_cities15000.parquet",
+    "city_index_sha256": "c51550ccdc1b3f27f945fd11d4dd82bb04d0d9e1679dbff72680882e970e2bb5",
+    "n_cities": 22879,
+    "water_resolution": "50m",
+    "water_sha256": "ae5325da8683b683717ee725383d7e05024969765783753a6295e5da083a0925",
+    "edge_rules": {
+      "k": 6,
+      "alpha": 3.0,
+      "w_km": 50.0
+    },
+    "gen_config": {
+      "n_min": 20,
+      "n_max": 60,
+      "radius_km_lo": 300.0,
+      "radius_km_hi": 3000.0,
+      "min_reach_frac": 0.5,
+      "detour_tau": 1.3,
+      "min_travel_km": 1.0
+    },
+    "seed": 0,
+    "shard": 0,
+    "n_examples": 200
+  },
+  "generation": {
+    "city_index": "cities_cities15000.parquet",
+    "city_index_sha256": "c51550ccdc1b3f27f945fd11d4dd82bb04d0d9e1679dbff72680882e970e2bb5",
+    "n_cities": 22879,
+    "water_resolution": "50m",
+    "water_sha256": "ae5325da8683b683717ee725383d7e05024969765783753a6295e5da083a0925",
+    "edge_rules": {
+      "k": 6,
+      "alpha": 3.0,
+      "w_km": 50.0
+    },
+    "gen_config": {
+      "n_min": 20,
+      "n_max": 60,
+      "radius_km_lo": 300.0,
+      "radius_km_hi": 3000.0,
+      "min_reach_frac": 0.5,
+      "detour_tau": 1.3,
+      "min_travel_km": 1.0
+    },
+    "seed": 0,
+    "n_examples": 200,
+    "attempted": 540,
+    "acceptance_rate": 0.37037037037037035,
+    "rejections": {
+      "disconnected": 278,
+      "no_detour": 57,
+      "empty_window": 5
+    },
+    "wet_cache_pairs": 46612,
+    "wet_cache_hit_rate": 0.02774185474114555,
+    "seconds": 162.83958888053894,
+    "examples_per_second": 1.2282025604149762
+  },
+  "detour_ratio": {
+    "n_labelled_pairs": 6532,
+    "quantiles": {
+      "p1": 0.9999998211860657,
+      "p5": 0.9999999403953552,
+      "p25": 1.0166412591934204,
+      "p50": 1.1085174083709717,
+      "p75": 1.261367678642273,
+      "p95": 1.8693944215774536,
+      "p99": 3.0390000343322754
+    },
+    "fractions": {
+      "ge_1.1": 0.5171463563992652,
+      "ge_1.3": 0.2157072872014697,
+      "ge_1.5": 0.1116044090630741,
+      "ge_2.0": 0.040263319044703004,
+      "ge_3.0": 0.010716472749540722
+    },
+    "mean": 1.2292264699935913,
+    "by_stratum": {
+      "0": {
+        "n": 1587,
+        "mean": 1.275232195854187,
+        "frac_ge_1.3": 0.2665406427221172
+      },
+      "1": {
+        "n": 1906,
+        "mean": 1.2412129640579224,
+        "frac_ge_1.3": 0.20409233997901363
+      },
+      "2": {
+        "n": 3039,
+        "mean": 1.1976840496063232,
+        "frac_ge_1.3": 0.1964461994076999
+      }
+    }
+  },
+  "pair_variance": {
+    "n_distinct_pairs": 6529,
+    "n_repeated_pairs": 3,
+    "repeat_fraction": 0.00045948843620768876,
+    "observations_per_pair": {
+      "p1": 1.0,
+      "p5": 1.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 1.0,
+      "p95": 1.0,
+      "p99": 1.0
+    },
+    "within_pair_log_std": {
+      "p1": 0.007213730812072754,
+      "p5": 0.007320141792297364,
+      "p25": 0.00785219669342041,
+      "p50": 0.008517265319824219,
+      "p75": 0.01411426067352295,
+      "p95": 0.018591856956481932,
+      "p99": 0.01948737621307373
+    },
+    "median_within_pair_std": 0.008517265319824219
+  },
+  "oracle": {
+    "set_blind_oracle_mse_log": 1.5699088565543818e-07,
+    "global_mean_mse_log": 0.9316867330679632,
+    "haversine_mse_log": 0.052481889724731445,
+    "haversine_log_offset": 0.16570964455604553,
+    "oracle_r2_vs_global": 0.9999998314982064,
+    "note": "in-sample oracle: a lower bound on its true error, so the model's target to beat is if anything slightly harder than this"
+  },
+  "corpus": {
+    "set_size": {
+      "p1": 21.0,
+      "p5": 23.0,
+      "p25": 34.0,
+      "p50": 44.0,
+      "p75": 53.0,
+      "p95": 59.0,
+      "p99": 60.0
+    },
+    "window_radius_km": {
+      "p1": 308.02367401123047,
+      "p5": 330.0979370117187,
+      "p25": 490.1198196411133,
+      "p50": 869.8641052246094,
+      "p75": 1588.7485656738281,
+      "p95": 2546.9024414062496,
+      "p99": 2714.1144702148426
+    },
+    "median_nn_km": {
+      "p1": 24.48520456314087,
+      "p5": 28.80743627548218,
+      "p25": 49.5520133972168,
+      "p50": 79.84112930297852,
+      "p75": 137.7581901550293,
+      "p95": 227.3985481262207,
+      "p99": 307.9988226318357
+    },
+    "labelled_per_example": 32.66,
+    "reach_fraction": 0.791092303696247,
+    "stratum_counts": {
+      "0": 53,
+      "1": 59,
+      "2": 88
+    }
+  },
+  "gate_g2": {
+    "passed": false,
+    "checks": {
+      "detour_mass": {
+        "passed": true,
+        "detail": "21.6% of pairs detour >=1.3x (need >=15%)"
+      },
+      "pair_repetition": {
+        "passed": false,
+        "detail": "0.0% of pairs recur (need >=10%)"
+      },
+      "label_variance": {
+        "passed": false,
+        "detail": "median within-pair std 0.0085 (need >=0.02)"
+      }
+    }
+  }
+}
