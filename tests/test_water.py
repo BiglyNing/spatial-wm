@@ -95,6 +95,41 @@ def test_split_antimeridian_preserves_length():
     assert parts == pytest.approx(whole, rel=1e-3)
 
 
+def test_profile_max_never_exceeds_sum(water):
+    """The longest single crossing is bounded above by the cumulative length."""
+    for a, b, _, _, _ in [(s[1], s[2], 0, 0, 0) for s in STRAITS]:
+        total, longest = water.wet_profile(a[0], a[1], b[0], b[1])
+        assert longest <= total + 1e-9
+        assert longest > 0 if total > 0 else longest == 0
+
+
+def test_single_strait_has_sum_equal_to_max(water):
+    """
+    Gibraltar is one crossing, so the two rules must agree there. This is what makes
+    the max rule a *relaxation* of the sum rule rather than a different geography: for
+    any edge crossing water once, nothing changes.
+    """
+    total, longest = water.wet_profile(36.0016, -5.6094, 35.9186, -5.4483)
+    assert longest == pytest.approx(total, rel=1e-6)
+
+
+def test_grazing_route_is_penalized_only_by_sum(water):
+    """
+    Vancouver -> Seattle threads the Strait of Georgia and Puget Sound: four separate
+    crossings totalling ~113 km, the longest ~42 km. The cumulative rule rejects this
+    edge at W=50 and the max rule admits it, which is the entire distinction between
+    them and the mechanism the corpus regeneration tests.
+    """
+    pieces = water.wet_pieces_km(49.2827, -123.1207, 47.6062, -122.3321)
+    assert len(pieces) >= 3, f"expected several separate crossings, got {pieces}"
+    assert sum(pieces) > 50.0 > max(pieces)
+
+
+def test_dry_pair_has_no_pieces(water):
+    assert water.wet_pieces_km(39.0997, -94.5786, 39.7392, -104.9903) == []
+    assert water.wet_profile(39.0997, -94.5786, 39.7392, -104.9903) == (0.0, 0.0)
+
+
 def test_symmetry(water):
     """wet_km must be symmetric -- the cache stores only i<j and relies on it."""
     fwd = water.wet_km(36.0128, -5.6065, 35.7595, -5.8340)

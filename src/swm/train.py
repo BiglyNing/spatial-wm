@@ -40,6 +40,7 @@ class TrainConfig:
     ckpt_every: int = 5_000
     seed: int = 0
     device: str = "cuda"
+    loss_weight: str = "none"       # "none" | "km2"
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -138,6 +139,19 @@ def train(batches: Batches, mcfg: ModelConfig, tcfg: TrainConfig,
 
     y_norm = batches.normalized_labels()
     loss_mask = batches.loss_mask
+    if tcfg.loss_weight == "km2":
+        # Log labels impose CONSTANT RELATIVE precision: matching a fixed log-error on a
+        # 10,000 km pair permits ~20x the absolute positional slack it permits on a
+        # 500 km one, so the objective constrains local geometry tightly and global
+        # geometry barely at all. Weighting by km^2 makes the log-space loss a
+        # first-order stand-in for absolute-km error, equalizing that tolerance.
+        # `masked_mse` already normalizes by the weight sum, so a float mask *is* a
+        # weighted loss -- no change to the loss function is needed.
+        km = np.exp(np.where(corpus.valid, corpus.log_dist, 0.0))
+        w = (km / np.median(km[corpus.valid])) ** 2
+        loss_mask = (loss_mask * w).astype(np.float32)
+        print(f"loss weighting: km^2  (weight range "
+              f"{w[corpus.valid].min():.3f}-{w[corpus.valid].max():.1f})")
     train_idx = np.setdiff1d(np.arange(corpus.n_examples),
                              batches.spec.eval_example_idx)
     eval_idx = batches.spec.eval_example_idx

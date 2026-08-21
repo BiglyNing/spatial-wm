@@ -94,8 +94,9 @@ class Generator:
             return None
         return pool, radius, centre
 
-    def _wet_lookup(self, i: int, j: int) -> float:
-        return self.cache.get(i, j)[1]
+    def _wet_lookup(self, i: int, j: int) -> tuple[float, float]:
+        """(cumulative, longest single crossing) -- the graph picks per `water_rule`."""
+        return self.cache.get(i, j)[1:]
 
     def attempt(self) -> Example | None:
         self.stats.attempted += 1

@@ -185,6 +185,66 @@ def test_unreachable_is_infinite():
     assert not np.isfinite(dist[4:]).any()
 
 
+def test_water_rule_selects_the_reduction_the_edge_is_judged_on():
+    """
+    A lookup returning (cumulative, longest) must be read at the element the rule
+    names. The grazing case: four 15 km inlets, 60 km cumulative, nothing wider than
+    15 km. The sum rule rejects it at W=50, the max rule admits it.
+    """
+    latlon = line_of_cities(6, 0.4)
+    grazing = (60.0, 15.0)
+
+    def wet(i, j):
+        return grazing
+
+    for rule, expect_edges in (("sum", False), ("max", True)):
+        rules = EdgeRules(k=5, alpha=3.0, w_km=50.0, water_rule=rule)
+        g = build_subset_graph(np.arange(6), latlon, wet, rules)
+        assert g.adj.any() == expect_edges, f"water_rule={rule}"
+        assert g.water_rule == rule
+
+
+def test_max_rule_still_blocks_one_wide_crossing():
+    """The relaxation must not become 'no barrier': one 60 km strait stays blocked."""
+    latlon = line_of_cities(6, 0.4)
+    rules = EdgeRules(k=5, alpha=3.0, w_km=50.0, water_rule="max")
+    g = build_subset_graph(np.arange(6), latlon, lambda i, j: (60.0, 60.0), rules)
+    assert not g.adj.any()
+
+
+def test_max_rule_is_a_relaxation_of_sum():
+    """max <= sum pointwise, so the max graph can only ever gain edges."""
+    latlon = np.random.default_rng(11).uniform(-50, 50, size=(30, 2))
+    rng = np.random.default_rng(12)
+    table = {}
+
+    def wet(i, j):
+        key = (min(i, j), max(i, j))
+        if key not in table:
+            pieces = rng.uniform(0, 60, size=rng.integers(1, 5))
+            table[key] = (float(pieces.sum()), float(pieces.max()))
+        return table[key]
+
+    kw = dict(k=5, alpha=3.0, w_km=50.0)
+    g_sum = build_subset_graph(np.arange(30), latlon, wet,
+                               EdgeRules(**kw, water_rule="sum"))
+    g_max = build_subset_graph(np.arange(30), latlon, wet,
+                               EdgeRules(**kw, water_rule="max"))
+    assert (g_sum.adj <= g_max.adj).all()
+
+
+def test_from_meta_reads_pre_change_corpora_as_cumulative():
+    """
+    Shard metadata written before the max rule has no `water_rule` key, and those
+    corpora are cumulative. Analysis code re-deriving their graphs must not pick up the
+    constructor default, or it audits a corpus that was never generated.
+    """
+    assert EdgeRules.from_meta({"k": 6, "alpha": 3.0, "w_km": 50.0}).water_rule == "sum"
+    assert EdgeRules.from_meta({"k": 6, "alpha": 3.0, "w_km": 50.0,
+                                "water_rule": "max"}).water_rule == "max"
+    assert EdgeRules(k=6).as_dict()["water_rule"] == "max"
+
+
 def test_candidate_mask_never_smaller_than_adjacency():
     """Water can only remove edges, never add them."""
     latlon = np.random.default_rng(4).uniform(-50, 50, size=(30, 2))

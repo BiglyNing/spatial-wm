@@ -190,10 +190,22 @@ def load_for_corpus(meta: dict, cache_dir: Path, verify: bool = True) -> CityInd
 def build(raw_dir: Path, out_path: Path, name: str = "cities15000",
           dedup_km: float = 10.0, density_radius_km: float = 500.0,
           n_strata: int = 3, max_cities: int | None = None,
-          verbose: bool = True) -> CityIndex:
+          min_population: int | None = None, verbose: bool = True) -> CityIndex:
     """
-    `max_cities` keeps the top-N by population after dedup -- i.e. it raises the
-    effective population threshold X of §3.1.
+    Two ways to set the vocabulary, both of which are §3.1's population threshold X:
+
+      `min_population` -- keep every city at or above a stated population. This is the
+        threshold X directly, and it is the one to prefer: the cut is a round, reportable
+        number ("every city of 100,000 or more") rather than an arbitrary rank, and it
+        reproduces exactly from the dump without knowing how many cities survived dedup.
+      `max_cities` -- keep the top N by population, which sets X implicitly to whatever
+        the Nth city happens to have. Retained because the earlier corpora were built
+        this way.
+
+    Either way the result is a *prefix* of the population-sorted deduped index, so
+    `city_id` is stable across vocabulary sizes and a water cache computed at one size
+    stays valid at another. Do not change that property: every cached wet_km and every
+    generated shard is keyed on city_id.
 
     Vocabulary size is not a cosmetic knob. The §10 memorization defence requires the
     *same pair* to be labelled in several different subsets, and the set-blind oracle
@@ -209,6 +221,12 @@ def build(raw_dir: Path, out_path: Path, name: str = "cities15000",
     df = dedup_within_km(df, dedup_km)
     if verbose:
         print(f"  {len(df):,} remain after {dedup_km:g} km dedup")
+    # both cuts take a prefix of the population-sorted frame, preserving city_id
+    if min_population is not None:
+        df = df[df["population"] >= min_population].reset_index(drop=True)
+        if verbose:
+            print(f"  {len(df):,} kept (population >= {min_population:,}; "
+                  f"smallest retained {df.population.min():,})")
     if max_cities is not None and max_cities < len(df):
         # already sorted by population desc from dedup
         df = df.iloc[:max_cities].reset_index(drop=True)

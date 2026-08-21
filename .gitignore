@@ -17,8 +17,17 @@ data/examples/
 *.pt
 runs/*/checkpoints/
 
+# --- run arrays (regenerable; ~950 MB of sweep output at last count) ---
+# Metrics/config/history JSON and plots under runs/ stay tracked -- only the
+# raw arrays are excluded. A handful of .npz under runs/baselines_main/ and
+# runs/baselines_v800/ predate this rule and remain tracked; use `git add -f`
+# if a new array genuinely needs to be in the repo.
+runs/**/*.npz
+runs/**/*.npy
+
 # --- logs ---
 logs/*.log
+logs/**/*.log
 logs/gpuscan_cache.json
 logs/gpuscan_history.jsonl
 

@@ -34,6 +34,9 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--cities", default="cities15000")
+    p.add_argument("--min-population", type=int, default=None,
+                   help="keep every city at or above this population (§3.1's "
+                        "threshold X, stated directly; preferred over --max-cities)")
     p.add_argument("--max-cities", type=int, default=None,
                    help="keep only the top-N cities by population -- the vocabulary "
                         "size knob; see §3.7, it controls whether pairs recur at all")
@@ -49,6 +52,11 @@ def main(argv=None) -> int:
     p.add_argument("--alpha", type=float, default=3.0)
     p.add_argument("--w-km", type=float, default=50.0,
                    help="water budget; 0 = land only, inf = no barriers (H4 control)")
+    p.add_argument("--water-rule", default="max", choices=["max", "sum"],
+                   help="what the water budget is applied to: 'max' = the longest "
+                        "single crossing on the edge (the design intent), 'sum' = "
+                        "cumulative over-water length (the pre-2026-08-16 rule, kept "
+                        "as an ablation)")
     # generation
     p.add_argument("--n-min", type=int, default=20)
     p.add_argument("--n-max", type=int, default=60)
@@ -57,6 +65,12 @@ def main(argv=None) -> int:
     p.add_argument("--detour-tau", type=float, default=1.3)
     p.add_argument("--min-reach-frac", type=float, default=0.5)
     p.add_argument("--rebuild-cities", action="store_true")
+    p.add_argument("--wet-cache", default=None,
+                   help="override the wet-cache path. Parallel workers each need their "
+                        "own: /bigtemp is NFS, and SQLite's WAL mode needs shared memory "
+                        "that NFS does not provide, so concurrent writers to one file "
+                        "risk corruption. Workers copy the shared cache, write to the "
+                        "copy, and the new rows are merged back afterwards (§2.3).")
     args = p.parse_args(argv)
 
     if args.smoke:
@@ -64,12 +78,14 @@ def main(argv=None) -> int:
         args.max_cities = args.max_cities or 1500
 
     # -- city index --------------------------------------------------
-    suffix = f"_{args.max_cities}" if args.max_cities else ""
+    suffix = (f"_pop{args.min_population}" if args.min_population
+              else f"_{args.max_cities}" if args.max_cities else "")
     cities_path = CACHE / f"cities_{args.cities}{suffix}.parquet"
     if args.rebuild_cities or not cities_path.exists():
         print(f"[1/4] building city index ({args.cities})")
         index = build_cities(RAW, cities_path, name=args.cities,
-                             max_cities=args.max_cities)
+                             max_cities=args.max_cities,
+                             min_population=args.min_population)
     else:
         print(f"[1/4] loading city index {cities_path.name}")
         index = CityIndex.load(cities_path)
@@ -84,10 +100,13 @@ def main(argv=None) -> int:
     # -- generator ---------------------------------------------------
     lat = index.df["lat"].to_numpy()
     lon = index.df["lon"].to_numpy()
-    cache = WetCache(CACHE / f"wet_{args.resolution}.sqlite", water, lat, lon)
+    wet_path = (Path(args.wet_cache) if args.wet_cache
+                else CACHE / f"wet_{args.resolution}.sqlite")
+    cache = WetCache(wet_path, water, lat, lon)
     print(f"[3/4] wet cache: {len(cache):,} pairs already stored")
 
-    rules = EdgeRules(k=args.k, alpha=args.alpha, w_km=args.w_km)
+    rules = EdgeRules(k=args.k, alpha=args.alpha, w_km=args.w_km,
+                      water_rule=args.water_rule)
     cfg = GenConfig(n_min=args.n_min, n_max=args.n_max,
                     radius_km_lo=args.radius_lo, radius_km_hi=args.radius_hi,
                     detour_tau=args.detour_tau, min_reach_frac=args.min_reach_frac)
