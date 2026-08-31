@@ -372,6 +372,39 @@ class WetCache:
     is slow but never wrong. `scripts/backfill_wet_max.py` fills them in parallel.
     """
 
+    @classmethod
+    def for_frame(cls, path: Path, water: "WaterMask", index, cache_dir: Path):
+        """
+        Open the cache addressed correctly for `index`'s vocabulary.
+
+        The cache is keyed on the row index of the *full* frame. Population-threshold
+        vocabularies used to be prefixes of it, so a vocabulary's own row index and
+        the cache key coincided and every call site was right by accident (§19). A
+        water-aware dedup frame is not a prefix: it carries `global_id`, that is the
+        key, and the coordinates a miss is computed from must be addressed the same
+        way -- `wetkey_coords.npz`, written by `scripts/dedup_water_frames.py`.
+
+        Callers still have to pass `global_id`s to `get`; `swm.generate.Generator`
+        does that through `cache_ids`. This classmethod only fixes the coordinate
+        table, which is the half that fails silently rather than loudly.
+        """
+        import numpy as np
+        if "global_id" not in index.df.columns:
+            return cls(path, water, index.df["lat"].to_numpy(),
+                       index.df["lon"].to_numpy())
+        wk = np.load(Path(cache_dir) / "wetkey_coords.npz")
+        lat, lon = wk["lat"], wk["lon"]
+        gid = index.df["global_id"].to_numpy()
+        if gid.max() >= len(lat):
+            raise ValueError(f"global_id up to {gid.max()} but wetkey_coords holds "
+                             f"only {len(lat)} entries -- stale coordinate table")
+        off = float(np.abs(lat[gid] - index.df["lat"].to_numpy()).max()
+                    + np.abs(lon[gid] - index.df["lon"].to_numpy()).max())
+        if off > 1e-9:
+            raise ValueError(f"wetkey_coords disagrees with the frame by {off:g} deg "
+                             "-- the cache would be keyed to different cities")
+        return cls(path, water, lat, lon)
+
     def __init__(self, path: Path, water: WaterMask | None = None,
                  city_lat=None, city_lon=None):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -383,6 +416,10 @@ class WetCache:
         self._mem: dict[tuple[int, int], tuple[float, float, float]] = {}
         self.hits = 0
         self.misses = 0
+        # Set by streaming workers. A miss is still computed and still correct; it is
+        # memoised in-process and never written back, because many processes
+        # appending to one sqlite file on NFS is what §2.3 warns against.
+        self.readonly = False
         self._init_db()
 
     @property
@@ -473,11 +510,14 @@ class WetCache:
         wet, wet_max = self.water.wet_profile(self.lat[a], self.lon[a],
                                               self.lat[b], self.lon[b])
         self._mem[key] = (gc, wet, wet_max)
-        self.conn.execute("INSERT OR REPLACE INTO wet VALUES (?,?,?,?,?)",
-                          (a, b, gc, wet, wet_max))
+        if not self.readonly:
+            self.conn.execute("INSERT OR REPLACE INTO wet VALUES (?,?,?,?,?)",
+                              (a, b, gc, wet, wet_max))
         return gc, wet, wet_max
 
     def commit(self) -> None:
+        if self.readonly:
+            return
         self.conn.commit()
 
     def __len__(self) -> int:

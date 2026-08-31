@@ -1,0 +1,58 @@
+{
+  "arch": "pairmlp",
+  "n_params": 659009,
+  "hidden": 128,
+  "matching": "residual_width",
+  "transformer_param_budget": 1807809,
+  "d_embed": 64,
+  "train": {
+    "steps": 60000,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "warmup": 1000,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_every": 10000,
+    "log_every": 100,
+    "ckpt_every": 5000,
+    "seed": 1,
+    "device": "cuda",
+    "loss_weight": "none"
+  },
+  "stream": {
+    "cities_path": "/bigtemp/rnx2bc/spatial-wm/data/cache/cities_cities15000_wdedup_pop50000.parquet",
+    "wet_cache_path": "/tmp/rnx2bc_swm/wet_50m.sqlite",
+    "edge_rules": {
+      "k": 6,
+      "alpha": 19.0247,
+      "w_km": 50.0,
+      "water_rule": "max",
+      "cap_mode": "winlocal",
+      "cap_c": 4,
+      "cap_f": "max"
+    },
+    "gen_config": {
+      "n_min": 250,
+      "n_max": 250,
+      "pool_min": 20,
+      "radius_km_lo": 3000.0,
+      "radius_km_hi": 3000.0,
+      "min_reach_frac": 0.5,
+      "detour_tau": 1.3,
+      "min_travel_km": 1.0,
+      "min_pool": 20
+    },
+    "n_centres": 8569,
+    "centres_sha": "b11faccc43e2d0dd",
+    "window_scales": "/bigtemp/rnx2bc/spatial-wm/runs/aug21/win_pop50k_r3000_c4",
+    "pair_holdout": null,
+    "aux": null,
+    "batch_size": 256,
+    "n_max": 250,
+    "seed": 1,
+    "n_workers": 20
+  },
+  "regime": "fresh_per_batch",
+  "y_mean": 7.515599250793457,
+  "y_std": 0.8782610893249512
+}

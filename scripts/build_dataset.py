@@ -17,11 +17,14 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from swm.cities import CityIndex, build as build_cities  # noqa: E402
-from swm.generate import GenConfig, Generator, write_shard  # noqa: E402
+from swm.generate import (GenConfig, Generator, WindowScales,  # noqa: E402
+                          write_shard)
 from swm.geo import WaterMask, WetCache  # noqa: E402
 from swm.graph import EdgeRules  # noqa: E402
 
@@ -40,6 +43,12 @@ def main(argv=None) -> int:
     p.add_argument("--max-cities", type=int, default=None,
                    help="keep only the top-N cities by population -- the vocabulary "
                         "size knob; see §3.7, it controls whether pairs recur at all")
+    p.add_argument("--cities-path", default=None,
+                   help="use this city-index parquet directly instead of deriving the "
+                        "name from --cities/--min-population. The water-aware dedup "
+                        "frames are not name-derivable, and the §26h operating point "
+                        "is on one of them "
+                        "(cities_cities15000_wdedup_pop50000.parquet).")
     p.add_argument("--resolution", default="50m", choices=["50m", "10m"])
     p.add_argument("--examples", type=int, default=50_000)
     p.add_argument("--shard-size", type=int, default=10_000)
@@ -52,6 +61,24 @@ def main(argv=None) -> int:
     p.add_argument("--alpha", type=float, default=3.0)
     p.add_argument("--w-km", type=float, default=50.0,
                    help="water budget; 0 = land only, inf = no barriers (H4 control)")
+    p.add_argument("--cap-mode", default="median", choices=["median", "winlocal"],
+                   help="what the length cap is relative to: 'median' = the drawn "
+                        "subset's median NN distance (tightens as n rises, §21b), "
+                        "'winlocal' = alpha * f(s_i, s_j) with s from the c nearest "
+                        "cities in the *window pool*, which is fixed by (centre, "
+                        "radius) and so cannot move with n. §26h's operating point.")
+    p.add_argument("--cap-c", type=int, default=4,
+                   help="winlocal: how many window-pool neighbours enter s_i")
+    p.add_argument("--cap-f", default="max", choices=["max", "min", "arith", "geo"],
+                   help="winlocal: the reduction f(s_i, s_j)")
+    p.add_argument("--window-scales", default=None,
+                   help="path stem of a precomputed window-scale table (e.g. "
+                        "runs/aug21/win_pop50k_r3000_c4). Optional: without it s_i is "
+                        "computed per attempt, which is correct but ~2.3 ms slower.")
+    p.add_argument("--verify-window-scales", type=int, default=32,
+                   help="recompute s_i from scratch for this many random centres and "
+                        "assert the table agrees; 0 to skip. The table's radius and c "
+                        "live only in its filename, so this is the only real check.")
     p.add_argument("--water-rule", default="max", choices=["max", "sum"],
                    help="what the water budget is applied to: 'max' = the longest "
                         "single crossing on the edge (the design intent), 'sum' = "
@@ -60,6 +87,12 @@ def main(argv=None) -> int:
     # generation
     p.add_argument("--n-min", type=int, default=20)
     p.add_argument("--n-max", type=int, default=60)
+    p.add_argument("--pool-min", type=int, default=None,
+                   help="a window must hold this many cities to be drawn from; "
+                        "defaults to --n-min. Set it explicitly at fixed n: the "
+                        "subset is min(n, pool), so a small window yields a small "
+                        "subset rather than no example, and leaving this at n "
+                        "instead drops those windows entirely (§28a).")
     p.add_argument("--radius-lo", type=float, default=300.0)
     p.add_argument("--radius-hi", type=float, default=3000.0)
     p.add_argument("--detour-tau", type=float, default=1.3)
@@ -78,9 +111,19 @@ def main(argv=None) -> int:
         args.max_cities = args.max_cities or 1500
 
     # -- city index --------------------------------------------------
-    suffix = (f"_pop{args.min_population}" if args.min_population
-              else f"_{args.max_cities}" if args.max_cities else "")
-    cities_path = CACHE / f"cities_{args.cities}{suffix}.parquet"
+    if args.cities_path:
+        cities_path = Path(args.cities_path)
+        if not cities_path.is_absolute():
+            cities_path = CACHE / cities_path.name
+        if not cities_path.exists():
+            raise SystemExit(f"no such city index: {cities_path}")
+        if args.rebuild_cities:
+            raise SystemExit("--rebuild-cities cannot apply to an explicit "
+                             "--cities-path; that frame was built by its own script")
+    else:
+        suffix = (f"_pop{args.min_population}" if args.min_population
+                  else f"_{args.max_cities}" if args.max_cities else "")
+        cities_path = CACHE / f"cities_{args.cities}{suffix}.parquet"
     if args.rebuild_cities or not cities_path.exists():
         print(f"[1/4] building city index ({args.cities})")
         index = build_cities(RAW, cities_path, name=args.cities,
@@ -98,19 +141,35 @@ def main(argv=None) -> int:
     print(f"      ready in {time.time() - t0:.1f}s, sha256 {water.hash[:16]}…")
 
     # -- generator ---------------------------------------------------
-    lat = index.df["lat"].to_numpy()
-    lon = index.df["lon"].to_numpy()
     wet_path = (Path(args.wet_cache) if args.wet_cache
                 else CACHE / f"wet_{args.resolution}.sqlite")
-    cache = WetCache(wet_path, water, lat, lon)
+    cache = WetCache.for_frame(wet_path, water, index, CACHE)
+    print(f"      cache keys: "
+          + ("global_id (non-prefix frame), coord table verified against all "
+             f"{index.n:,} rows" if "global_id" in index.df.columns
+             else "row index (prefix frame)"))
     print(f"[3/4] wet cache: {len(cache):,} pairs already stored")
 
     rules = EdgeRules(k=args.k, alpha=args.alpha, w_km=args.w_km,
-                      water_rule=args.water_rule)
-    cfg = GenConfig(n_min=args.n_min, n_max=args.n_max,
+                      water_rule=args.water_rule, cap_mode=args.cap_mode,
+                      cap_c=args.cap_c, cap_f=args.cap_f)
+    cfg = GenConfig(n_min=args.n_min, n_max=args.n_max, pool_min=args.pool_min,
                     radius_km_lo=args.radius_lo, radius_km_hi=args.radius_hi,
                     detour_tau=args.detour_tau, min_reach_frac=args.min_reach_frac)
-    gen = Generator(index, cache, rules, cfg, seed=args.seed)
+
+    wscales = None
+    if args.window_scales:
+        wscales = WindowScales.load(args.window_scales, args.radius_lo, args.cap_c)
+        print(f"      window scales: {wscales.n_centres:,} centres from "
+              f"{Path(args.window_scales).name}")
+        if args.verify_window_scales:
+            import numpy as _np
+            rs = _np.random.default_rng(0)
+            wscales.verify(index.latlon_rad,
+                           rs.integers(wscales.n_centres, size=args.verify_window_scales))
+            print(f"      verified against a fresh recompute on "
+                  f"{args.verify_window_scales} centres")
+    gen = Generator(index, cache, rules, cfg, seed=args.seed, window_scales=wscales)
 
     out_dir = EXAMPLES / args.tag
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -147,9 +206,7 @@ def main(argv=None) -> int:
     summary = {
         **meta_base,
         "n_examples": total,
-        "attempted": gen.stats.attempted,
-        "acceptance_rate": gen.stats.acceptance_rate,
-        "rejections": dict(gen.stats.rejected),
+        **gen.stats.as_dict(),
         "wet_cache_pairs": len(cache),
         "wet_cache_hit_rate": cache.hit_rate,
         "seconds": elapsed,
@@ -159,13 +216,16 @@ def main(argv=None) -> int:
 
     print(f"\ndone: {total:,} examples in {elapsed:.1f}s "
           f"({summary['examples_per_second']:.1f}/s)")
-    print(f"  acceptance rate : {gen.stats.acceptance_rate:.1%}")
+    print(f"  acceptance rate : {gen.stats.acceptance_rate:.2%}")
+    print(f"  realized cap    : {gen.stats.realized_cap_km:,.0f} km "
+          f"(alpha={args.alpha:g}, cap_mode={args.cap_mode})")
+    print(f"  p95 hop         : {gen.stats.p95_hop_km:,.0f} km   "
+          f"longest {gen.stats.max_hop_km:,.0f} km")
     print(f"  rejections      : {dict(gen.stats.rejected)}")
     print(f"  wet cache       : {len(cache):,} pairs, hit rate {cache.hit_rate:.1%}")
     print(f"\nNext: python3 scripts/diagnose.py --tag {args.tag}   (Gate G2)")
 
     # exposure tallies feed the §6 analysis; keep them next to the shards
-    import numpy as np
     if gen.stats.exposure:
         ids = np.array(sorted(gen.stats.exposure), dtype=np.int32)
         counts = np.array([gen.stats.exposure[int(i)] for i in ids], dtype=np.int32)

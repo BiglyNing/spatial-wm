@@ -168,7 +168,11 @@ def main(argv=None) -> int:
     co = co_occurrence_matrix(corpus)
     report["locality"] = {m: locality_curve(x, xyz, co) for m, x in tables.items()}
 
-    (out_dir / "probes.json").write_text(json.dumps(report, indent=2, default=float))
+    # Guarded: a duplicate probe process has been started by accident before, and
+    # unattended that corrupts the file silently rather than visibly (§29d discipline).
+    from swm.locks import single_writer, write_json_guarded
+    with single_writer(out_dir / "probes.json"):
+        write_json_guarded(out_dir / "probes.json", report)
 
     # -- report --------------------------------------------------------
     def rows(split, target):

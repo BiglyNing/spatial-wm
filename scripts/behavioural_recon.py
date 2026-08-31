@@ -223,7 +223,9 @@ def main(argv=None) -> int:
 
     out = RUNS / f"probes_{args.tag}" / f"behavioural_seed{args.seed}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"rows": rows}, indent=2))
+    from swm.locks import single_writer, write_json_guarded
+    with single_writer(out):
+        write_json_guarded(out, {"rows": rows})
     print(f"\nwrote {out}")
     return 0
 

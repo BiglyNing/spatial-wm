@@ -86,9 +86,14 @@ _MLP_KW = dict(hidden_layer_sizes=(128, 128), activation="relu", alpha=1e-3,
                learning_rate_init=3e-3)
 
 
-def _fit_predict(x_fit, y_fit, x_ev, task: str, reader: str, seed: int):
+def _fit_model(x_fit, y_fit, task: str, reader: str, seed: int):
+    """Standardiser + fitted reader. Split out of `_fit_predict` (Task 45 §35) so the
+    orientation diagnostic can look at the *weights* of the same estimator that produced
+    the scores, rather than re-specifying it and hoping the two stay in step. The
+    operations, their order and the RNG use are unchanged; `_fit_predict` is now a
+    two-line wrapper over this and returns bit-identical predictions."""
     sc = StandardScaler().fit(x_fit)
-    xf, xe = sc.transform(x_fit), sc.transform(x_ev)
+    xf = sc.transform(x_fit)
     if task == "regression":
         m = (RidgeCV(alphas=_RIDGE_ALPHAS) if reader == "linear"
              else MLPRegressor(random_state=seed, **_MLP_KW))
@@ -97,7 +102,65 @@ def _fit_predict(x_fit, y_fit, x_ev, task: str, reader: str, seed: int):
         m = (LogisticRegression(max_iter=2000, C=1.0)
              if reader == "linear" else MLPClassifier(random_state=seed, **_MLP_KW))
     m.fit(xf, y_fit)
-    return m.predict(xe)
+    return sc, m
+
+
+def _fit_predict(x_fit, y_fit, x_ev, task: str, reader: str, seed: int):
+    sc, m = _fit_model(x_fit, y_fit, task, reader, seed)
+    return m.predict(sc.transform(x_ev))
+
+
+def relative_rotation_deg(w_u: np.ndarray, w_v: np.ndarray) -> float:
+    """
+    Rotation angle, in degrees, between two regions' probe solutions.
+
+    This is the orientation question, and principal angles do NOT answer it: the column
+    space of a probe's weight matrix is invariant to right-multiplication by a rotation,
+    which is exactly the chart-reorientation the transfer test is about. Calibrated on
+    the Task 45 ladder, T3 -- independent random rotation per region -- has the same
+    principal angles as T1's single global frame (23.5 deg against 25.6 deg), so that
+    statistic is blind to the effect by construction.
+
+    Here the 3x3 frame change A is solved for directly (`w_u @ A ~ w_v`), its orthogonal
+    polar factor is taken, and the geodesic angle of that rotation is reported. Both
+    weight matrices must be in RAW input coordinates, not standardised ones, or the
+    per-region scalers contribute a spurious rotation. No eval label enters this.
+    """
+    a, *_ = np.linalg.lstsq(w_u, w_v, rcond=None)
+    u, _, vt = np.linalg.svd(a)
+    r = u @ vt
+    if np.linalg.det(r) < 0:
+        vt[-1] *= -1
+        r = u @ vt
+    return float(np.degrees(np.arccos(np.clip((np.trace(r) - 1.0) / 2.0, -1.0, 1.0))))
+
+
+def linear_probe_W(x_fit, y_fit, seed: int = 0, raw: bool = False) -> np.ndarray:
+    """The linear reader's weight matrix (d x 3), in standardised input coordinates.
+
+    Diagnostic only, and deliberately label-clean: it is fitted on a region's own cities
+    and never sees another region's labels. Comparing two regions' W column spaces asks
+    whether the two charts are read off the *same axes* of embedding space -- the
+    orientation half of a transfer failure, separated from the offset half."""
+    sc, m = _fit_model(x_fit, y_fit, "regression", "linear", seed)
+    w = np.asarray(m.coef_).T
+    if raw:
+        # y = coef @ (x - mu)/sigma, so the weight on the raw input is coef/sigma. The
+        # frame comparison has to be done here: each region standardises on its own
+        # cities, and leaving that in makes two identical charts look rotated.
+        return w / np.maximum(1e-12, sc.scale_).reshape(-1, 1)
+    return w
+
+
+def principal_angles_deg(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Principal angles, in degrees, between the column spaces of two tall matrices.
+
+    0 deg on every angle => the two probes read position out of the same subspace and
+    disagree only about the map within it. 90 deg => they use unrelated directions."""
+    qa = np.linalg.qr(a)[0]
+    qb = np.linalg.qr(b)[0]
+    s = np.linalg.svd(qa.T @ qb, compute_uv=False)
+    return np.degrees(np.arccos(np.clip(s, -1.0, 1.0)))
 
 
 # --------------------------------------------------------------------------

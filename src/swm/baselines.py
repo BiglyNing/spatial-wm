@@ -492,3 +492,143 @@ def scored_mse(pred: np.ndarray, corpus: Corpus, mask: np.ndarray) -> float:
 def scored_mae_km(pred: np.ndarray, corpus: Corpus, mask: np.ndarray) -> float:
     """Absolute error in km -- the interpretable secondary figure (§6.2)."""
     return float(np.mean(np.abs(np.exp(pred[mask]) - np.exp(corpus.log_dist[mask]))))
+
+
+def train_pair_mlp_stream(spec, mcfg, tcfg, run_dir, eval_sets, y_mean, y_std,
+                          triplets, device: str, hidden: int | None = None):
+    """
+    The §11 pair-MLP null, trained under the *same* fresh-per-batch regime (§28e).
+
+    Why it has to be retrained rather than reused. §26h item 3 records that every
+    existing pair-MLP run is on the old corpus, and §11's like-for-like requirement
+    means the null must see the same labels, the same vocabulary and the same amount of
+    data as the model it is a null for. Fresh-per-batch adds a third thing that must
+    match: the null must also never see an example twice. A pair MLP trained on a saved
+    corpus and compared against a streamed transformer would differ in two ways at
+    once, and the interesting one would be unidentifiable.
+
+    The batches are the transformer's batches. Each streamed example contributes its
+    (source, destination) pairs and their labels; the MLP simply cannot see that they
+    arrived together, which is exactly the ablation. It therefore consumes the same
+    number of *examples* per step, not the same number of pairs -- pairs per step are
+    ~n times higher, and that asymmetry is inherent to the comparison, not a choice
+    made here.
+    """
+    import json
+    import time
+
+    import torch
+
+    from .stream import FreshBatches
+    from .train import count_params_pairmlp, lr_at
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    # Task 46 Arm 2. `hidden=None` keeps the historical behaviour: width is whatever
+    # matches the transformer's *parameter* budget (742). Passing `hidden` instead
+    # matches the transformer's *residual-stream width* (128) and deliberately breaks
+    # parameter matching. The two matchings answer different questions and §11a's
+    # confound is that the level comparison was only ever run under the first, so both
+    # widths are trained and the config records which matching this run is.
+    budget = count_params_pairmlp(mcfg)
+    mlp = PairMLP(n_cities=mcfg.n_cities, d_embed=mcfg.d_embed, n_hidden=3,
+                  hidden=hidden,
+                  target_params=None if hidden is not None else budget,
+                  seed=tcfg.seed)
+    mlp.y_mean, mlp.y_std = y_mean, y_std
+    net = mlp._build().to(device)
+    matching = "residual_width" if hidden is not None else "parameter_budget"
+    print(f"pair MLP: {mlp.n_params:,} params (hidden {mlp.hidden}), "
+          f"matching={matching}, transformer budget {budget:,}", flush=True)
+
+    (run_dir / "config.json").write_text(json.dumps(
+        {"arch": "pairmlp", "n_params": int(mlp.n_params), "hidden": int(mlp.hidden),
+         "matching": matching, "transformer_param_budget": int(budget),
+         "d_embed": mcfg.d_embed, "train": tcfg.as_dict(), "stream": spec.as_dict(),
+         "regime": "fresh_per_batch", "y_mean": y_mean, "y_std": y_std}, indent=2))
+
+    decay = [p for n, p in net.named_parameters()
+             if "embed" not in n and p.ndim > 1]
+    no_decay = [p for n, p in net.named_parameters()
+                if "embed" in n or p.ndim == 1]
+    opt = torch.optim.AdamW([{"params": decay, "weight_decay": tcfg.weight_decay},
+                             {"params": no_decay, "weight_decay": 0.0}], lr=tcfg.lr)
+
+    history, step, t0 = [], 0, time.time()
+    with FreshBatches(spec) as stream:
+        for batch in stream:
+            if step >= tcfg.steps:
+                break
+            # The null must honour Split B too: if it trains on pairs the
+            # transformer never saw, "the null memorised the pair" stops being
+            # excludable and the comparison is not like-for-like (§11).
+            valid = batch["valid"]
+            hb = batch.get("held_b")
+            if hb is not None:
+                valid = valid & ~hb
+            e, t = np.nonzero(valid)
+            if len(e) == 0:
+                continue
+            srcpos = batch["source_pos"].astype(np.int64)
+            src = batch["city_ids"][e, srcpos[e]].astype(np.int64)
+            dst = batch["city_ids"][e, t].astype(np.int64)
+            y = ((batch["log_dist"][e, t] - y_mean) / y_std).astype(np.float32)
+
+            net.train()
+            for grp in opt.param_groups:
+                grp["lr"] = lr_at(step, tcfg)
+            i = torch.from_numpy(src).to(device)
+            j = torch.from_numpy(dst).to(device)
+            yy = torch.from_numpy(y).to(device)
+            loss = ((net(i, j) - yy) ** 2).mean()
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(net.parameters(), tcfg.grad_clip)
+            opt.step()
+            step += 1
+
+            if step % tcfg.log_every == 0:
+                rec = {"step": step, "train_loss": float(loss.item()),
+                       "pairs_this_step": int(len(e)),
+                       "gen_stall_fraction": stream.stall_fraction,
+                       "elapsed_s": time.time() - t0}
+                history.append(rec)
+                print(f"  step {step:6d}  loss {rec['train_loss']:.5f}  "
+                      f"pairs {len(e):,}  stall {rec['gen_stall_fraction']:.1%}  "
+                      f"{step / max(1e-9, time.time() - t0):.2f} it/s", flush=True)
+
+            if step % tcfg.eval_every == 0:
+                mlp.net = net
+                extra = {}
+                for name, (corpus, ts) in triplets.items():
+                    pred = mlp.predict(corpus)
+                    from .evaluate import triplet_accuracy
+                    extra[f"{name}_adv_triplet"] = triplet_accuracy(
+                        pred, ts, ts.adversarial)
+                    extra[f"{name}_triplet"] = triplet_accuracy(pred, ts)
+                if history:
+                    history[-1].update(extra)
+                print(f"    eval @ {step}: " + "  ".join(
+                    f"{k}={v:.4f}" for k, v in extra.items()), flush=True)
+
+    mlp.net = net
+    net.eval()
+    torch.save({"model": net.state_dict(), "step": step,
+                "hidden": mlp.hidden, "n_hidden": mlp.n_hidden,
+                "d_embed": mlp.d_embed, "n_cities": mlp.n_cities},
+               run_dir / "ckpt_final.pt")
+    # `net.pt` is a *dict* of state_dict plus the shape metadata needed to rebuild the
+    # module -- the format `scripts/probe_residual.py:collect_pair_mlp` expects, and the
+    # same one `scripts/train_pair_mlp.py` writes. Not a pickled module: `Net` is a
+    # local class inside `PairMLP._build`, so pickling it by reference is impossible
+    # (`AttributeError: Can't pickle local object`), and it would not match the
+    # consumer's format even if it were.
+    torch.save({"net": net.state_dict(),
+                "hidden": mlp.hidden, "n_hidden": mlp.n_hidden,
+                "d_embed": mlp.d_embed, "n_cities": mlp.n_cities,
+                "y_mean": mlp.y_mean, "y_std": mlp.y_std},
+               run_dir / "net.pt")
+    np.save(run_dir / "embedding_table.npy", mlp.embedding_table)
+    np.savez_compressed(run_dir / "embedding.npz", embed=mlp.embedding_table)
+    (run_dir / "history.json").write_text(json.dumps(history, indent=2))
+    print(f"done in {time.time() - t0:.0f}s -> {run_dir}")
+    return mlp

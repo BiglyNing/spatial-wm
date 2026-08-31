@@ -132,3 +132,81 @@ def heldout_mask(city_ids: np.ndarray, source_pos: np.ndarray,
             if _pair_key(s_id, t_id) in spec.heldout_pairs:
                 mask[e, t] = True
     return mask
+
+
+# --------------------------------------------------------------------------
+# Draw-time Split B (§30)
+# --------------------------------------------------------------------------
+
+_SM64_A = np.uint64(0x9E3779B97F4A7C15)
+_SM64_B = np.uint64(0xBF58476D1CE4E5B9)
+_SM64_C = np.uint64(0x94D049BB133111EB)
+_S30, _S27, _S31 = np.uint64(30), np.uint64(27), np.uint64(31)
+
+
+def _splitmix64(x: np.ndarray) -> np.ndarray:
+    """Vectorised splitmix64 finaliser: uniform 64-bit mixing of an integer key."""
+    z = (x + _SM64_A).astype(np.uint64)
+    z = ((z ^ (z >> _S30)) * _SM64_B).astype(np.uint64)
+    z = ((z ^ (z >> _S27)) * _SM64_C).astype(np.uint64)
+    return (z ^ (z >> _S31)).astype(np.uint64)
+
+
+class PairHoldout:
+    """
+    Split B as a *rule* rather than a set, so it can be applied at draw time (§30).
+
+    The saved-corpus `SplitSpec` materialises the withheld pairs. At the selected point
+    that is 5% of C(9,521, 2) = 2.27M tuples -- a ~300 MB Python set that would have to
+    be pickled into all 20 generation workers, and re-pickled for every run. Worse, it
+    is *state*: two runs agree only if they load the same file.
+
+    A hash rule has neither problem. `(i, j)` is withheld iff a mixed 64-bit hash of the
+    unordered pair, salted by `seed`, falls below `frac` of the range. That is O(1),
+    stateless, identical in every worker and on every host by construction, and
+    reproducible from `(n_cities, frac, seed)` alone.
+
+    The property that matters is unchanged and is what makes Split B evidence about
+    *pair-level* memorisation: a withheld pair is withheld **everywhere it appears**, in
+    every subset, for the whole run. A model that has memorised pairs scores at chance
+    on them; a model assembling distance from context does not.
+    """
+
+    def __init__(self, n_cities: int, frac: float = 0.05, seed: int = 0):
+        if not 0.0 <= frac < 1.0:
+            raise ValueError(f"frac must be in [0, 1), got {frac}")
+        self.n_cities = int(n_cities)
+        self.frac = float(frac)
+        self.seed = int(seed)
+        self._thresh = np.uint64(int(self.frac * float(2 ** 64)))
+        self._salt = _splitmix64(np.array([self.seed], dtype=np.uint64))[0]
+
+    def held(self, i, j) -> np.ndarray:
+        """
+        Boolean array: is the unordered pair (i, j) withheld?
+
+        Order-independent by construction -- the key is built from (min, max), so
+        `held(a, b) == held(b, a)` and a pair cannot be withheld in one direction only.
+        """
+        i = np.asarray(i, dtype=np.int64)
+        j = np.asarray(j, dtype=np.int64)
+        lo = np.minimum(i, j).astype(np.uint64)
+        hi = np.maximum(i, j).astype(np.uint64)
+        key = (lo * np.uint64(self.n_cities) + hi) ^ self._salt
+        return _splitmix64(key) < self._thresh
+
+    def mask_for_example(self, city_ids: np.ndarray, source_pos: int) -> np.ndarray:
+        """[n] boolean over destinations: True where this position is Split B."""
+        src = int(city_ids[int(source_pos)])
+        m = self.held(np.full(len(city_ids), src, dtype=np.int64),
+                      np.asarray(city_ids, dtype=np.int64))
+        m[int(source_pos)] = False          # the source is never a destination
+        return m
+
+    def as_dict(self) -> dict:
+        return {"n_cities": self.n_cities, "frac": self.frac, "seed": self.seed,
+                "rule": "splitmix64(min*n+max ^ salt) < frac*2**64"}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "PairHoldout":
+        return cls(n_cities=d["n_cities"], frac=d["frac"], seed=d["seed"])

@@ -47,6 +47,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import torch  # noqa: E402
 
+from swm.locks import single_writer, write_json_guarded
 from swm.cities import load_for_corpus  # noqa: E402
 from swm.dataset import load_corpus  # noqa: E402
 from swm.model import ModelConfig, SetTransformer  # noqa: E402
@@ -152,6 +153,16 @@ def main(argv=None) -> int:
     p.add_argument("--eval-tokens", type=int, default=10_000)
     p.add_argument("--folds", type=int, default=3)
     p.add_argument("--device", default="cuda")
+    p.add_argument("--run-dir", default=None,
+                   help="explicit transformer run directory. The default composes it "
+                        "as runs/{tag}_{run}_seed{seed}, which assumes the corpus tag "
+                        "and the run share a stem. Under fresh-per-batch they do not: "
+                        "the model trains on a stream and is *evaluated* on a frozen "
+                        "eval set exported under its own tag (§28d), so the two names "
+                        "are independent and the run directory has to be said.")
+    p.add_argument("--pairmlp-dir", default=None,
+                   help="explicit pair-MLP run directory (expects net.pt inside)")
+    p.add_argument("--out", default=None, help="output json path")
     args = p.parse_args(argv)
 
     device = args.device if torch.cuda.is_available() else "cpu"
@@ -160,14 +171,22 @@ def main(argv=None) -> int:
     xyz = idx.xyz
     n_cities = corpus.n_cities
 
-    ck_p = RUNS / f"{args.tag}_{args.run}_seed{args.seed}" / "ckpt_final.pt"
+    run_dir = (Path(args.run_dir) if args.run_dir
+               else RUNS / f"{args.tag}_{args.run}_seed{args.seed}")
+    ck_p = run_dir / "ckpt_final.pt"
+    if not ck_p.exists():
+        raise SystemExit(f"no checkpoint at {ck_p}")
     ck = torch.load(ck_p, map_location=device, weights_only=False)
     model = SetTransformer(ModelConfig(**ck["config"])).to(device)
     model.load_state_dict(ck["model"])
 
     rng = np.random.default_rng(0)
-    ex_idx = np.sort(rng.choice(corpus.n_examples, args.examples, replace=False))
-    print(f"collecting activations from {args.examples:,} examples "
+    n_ex = min(args.examples, corpus.n_examples)
+    if n_ex < args.examples:
+        print(f"note: corpus has {corpus.n_examples:,} examples; sampling all of them "
+              f"rather than the requested {args.examples:,}", flush=True)
+    ex_idx = np.sort(rng.choice(corpus.n_examples, n_ex, replace=False))
+    print(f"collecting activations from {n_ex:,} examples "
           f"(cap {args.max_tokens:,} tokens)…", flush=True)
     acts, cid, sid, lab, tok_ex = collect_transformer(model, corpus, ex_idx, device,
                                                       args.max_tokens)
@@ -176,7 +195,8 @@ def main(argv=None) -> int:
           f"x {acts.shape[2]} dims", flush=True)
 
     tables = {"transformer": acts}
-    pm_p = RUNS / f"{args.tag}_pairmlp_seed{args.seed}" / "net.pt"
+    pm_p = (Path(args.pairmlp_dir) / "net.pt" if args.pairmlp_dir
+            else RUNS / f"{args.tag}_pairmlp_seed{args.seed}" / "net.pt")
     if pm_p.exists():
         pm = torch.load(pm_p, map_location=device, weights_only=False)
         tables["pair_mlp"] = collect_pair_mlp(pm, cid, sid, device)
@@ -265,9 +285,11 @@ def main(argv=None) -> int:
                       + (f"  km {rec['mlp_km_median']:,.0f}" if "km" in accum else ""),
                       flush=True)
 
-    out = RUNS / f"probes_{args.tag}" / f"residual_seed{args.seed}.json"
+    out = Path(args.out) if args.out else (
+        RUNS / f"probes_{args.tag}" / f"residual_seed{args.seed}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2))
+    with single_writer(out):
+        write_json_guarded(out, report)
 
     # -- depth curves --------------------------------------------------
     print("\n" + "=" * 78)
