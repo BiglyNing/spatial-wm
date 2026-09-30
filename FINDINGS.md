@@ -2,11 +2,24 @@
      Mirrored as a published artifact:
      https://claude.ai/code/artifact/95219181-56df-4160-ad04-f5d581d2faca
      Every figure here was produced by a command run against the stated checkpoint;
-     recalled numbers are excluded. Update both copies together. -->
+     recalled numbers are excluded. Update both copies together.
+
+     2026-09-16: the artifact mirror was 32 sections stale (TOC stopped at
+     §27, §0 still carried the pre-§38b "0.75 by layer 4" / "40/40 cells"
+     phrasing). It is now GENERATED from this file, not hand-maintained:
+     scripts/build_findings_artifact.py, published as v8. Regenerate and
+     republish it whenever this file changes rather than editing the page.
+     Portable exports alongside it: FINDINGS.html (self-contained, images
+     inlined as base64; scripts/build_findings_html.py) and FINDINGS.pdf
+     (346pp, scripts/build_findings_pdf.py after
+     `module load texlive/20230313`). Same date, three
+     blank lines that were splitting tables mid-body were removed (former lines
+     685, 688, 8715) — they orphaned 13 rows into header-less tables in every
+     markdown renderer, the artifact mirror included. Content unchanged. -->
 
 # Charts Without a Map
 
-A set-transformer trained only on subset-conditioned travel distances beats a provable set-blind ceiling by 29 points, yet its embedding table holds no global map. This document records what was measured, what was ruled out, and which of our own claims had to be retracted.
+A set-transformer trained only on subset-conditioned travel distances beats a provable set-blind ceiling by 29 points, yet its embedding table holds no linearly readable global map *(Task 65 qualifier, §61·3: a nonlinear probe recovers held-out R² 0.71)*. This document records what was measured, what was ruled out, and which of our own claims had to be retracted.
 
 corpus main2k · V=2,092 · 787,500 examples
 3 seeds + 8-run capacity × duration grid
@@ -29,6 +42,7 @@ Three claims are solid, one is refuted, and one is a design artifact we introduc
 - **The model does the task, and no lookup table can.** 73.8%±0.6 adversarial accuracy against a 44.6% bound that holds for every model emitting one number per pair. It survives at 74.9% on pairs never supervised anywhere, in sets never seen. §4, §5
 
 - **The embedding table contains no global map**, and this is not a pipeline artifact — nine independent bug hypotheses were tested and excluded. §6, §7
+  ⚠ *Qualified by Task 65 (§61·3): **no LINEARLY readable global map.** Under the field's standard random 80/20 city split the table reads linear R² +0.205 (4,112 km) but a one-hidden-layer MLP recovers +0.711 on held-out cities (1,614 km), against ≤ 0 on every no-position control — and the set-blind null reads +0.811.*
 
 - **That null is far weaker evidence than it looks**, because a set-blind control that provably cannot do the task has an almost equally positional embedding. Embedding positionality is a by-product of distance regression, not the world model. §9
 
@@ -37,6 +51,8 @@ Three claims are solid, one is refuted, and one is a design artifact we introduc
 - **The charts are unregistered, and they are also much smaller than "regional".** ⚠ *Restated, §35f and §38c.* Cross-region transfer fails at the embedding table **and at every layer of the residual stream** (−0.49 to −0.40, never positive), so "no global frame" is a claim about the model and not merely about storage. But the within-region success that made them "charts" is largely **interpolation**: the median held-out city sits **31 km** from a fitted one under random folds, and under a spatially blocked split the same probes score **−0.15 to −0.54** where a synthetic global frame holds +1.000. §35, §38
 
 - **The objective is indifferent to a global frame — it will not build one and will not keep one.** Handed an embedding table carrying a near-perfect global map (registration +0.963), the model lets it decay through zero at ~11.5% of training and settles at −1.61, while a *shuffled* map with identical spectrum ends at −9.21, exactly where random init ends. At 60,000 steps two models exist with the same exam accuracy, the same local-chart quality, and registration indices 7.6 apart. The training signal cannot tell them apart. §37
+
+- ⚠ **SCOPE, §54 — read every "no global frame" statement above as "no frame in a fixed 3-D subspace".** The instrument behind them, `four_fit_one` registration, was calibrated in Task 58 against a model **provably carrying a complete curved global frame** (NLPIN-b) and reads it at **+0.167 ± 0.527** — statistically indistinguishable from isotropic noise — while reading a linearly-encoded frame at **+9.043** and a *nonlinear* frame in a *fixed* subspace at **+8.849**. It cannot distinguish "no global frame" from "a curved global frame". No number changes; what they are claims **about** narrows. §54a, §54e
 
 - **The local-only decay is partly our doing.** Log labels impose constant *relative* precision, permitting 8 km of positional slack at 500 km but 457 km at 10,000 km. Re-weighting the loss moves the faithful range outward, confirming the mechanism. §10c
 
@@ -217,6 +233,10 @@ The headline 73.8% is dragged down by the narrowest band. On clearly separated t
 **The memorization loophole closed with scale.** At V=800 the three splits read 74.7 / 85.6 / 76.8: Split B's 11-point excess came from having trained on the other ~22 slots of the same set. At V=2,092 they read 73.8 / 73.7 / 74.9. Subsets repeat less, so there is less per-arrangement structure to lean on, and the doubly-held-out column is now the cleanest of the three.
 
 ## §6 — The embedding table holds no global map  [NULL RESULT]
+
+> ⚠ **Task 65 (§61·3): read as "no LINEARLY readable global map".** At the selected operating
+> point under a random 80/20 city split, held-out linear R² is +0.205 and a 256-unit MLP
+> recovers +0.711 (median error 1,614 km); every no-position control reads ≤ 0.
 
 Probes are ridge (RidgeCV over 24 alphas, α=74.06 selected) and MLP (128×128, early stopping), fitted on disjoint city folds with shuffled-label controls throughout. Targets: 3-D unit sphere, lat/lon degrees, and landmass identity.
 
@@ -569,6 +589,7 @@ Recorded deliberately: each of these was asserted before being measured, and eac
 | Implicit: reporting a "3-D position probe" without qualification. | The up component of a centroid-relative displacement is almost pure curvature drop: corr(U, −h²/2R) = 0.9988 and h alone explains R²=0.993 of U. The target is effectively 2-D; dropping U moves the aggregate by 0.001. Stated plainly in §11b. §11b |
 | Implicit: "residual-stream position proves in-context assembly." | Flagged before reading: set-composition leakage gives an untrained model R² 0.404 and a no-model centroid oracle 0.944. Only the centroid-subtracted target supports the claim. |
 | "The Bering Strait is 89.8 km, exceeding W; continents are therefore disconnected." | The strait's width is irrelevant at this vocabulary. The nearest Asian and North American cities of ≥250,000 people are 4,450 km apart — 6.5× the length cap — so the Americas stay disconnected even at W = ∞ and a 1,000 km cap. Water was never the binding constraint on that ocean. §17 |
+| "UMAP's repulsion term manufactures convincing-looking clusters out of pure noise, so a blob is uninterpretable without T6 beside it." | False at V=9,521 over the whole (n_neighbors × min_dist) grid: T6 and untrained render as a single featureless disc in all 24 cells, both metrics, three UMAP seeds. UMAP invented no visible structure here. What it did produce was a *numerical* artifact — HDBSCAN cuts that disc into up to 47 pieces, all at the one-blob region-purity floor of 0.409. The control was right to be there; the stated reason for it was wrong. §48e, §48g |
 | "The water budget prunes long edges hardest, which is silently localizing the corpus." | Stated as the motivation for the max-crossing fix, and measured false. The cumulative rule cost 1.3% of candidate edges and 0.5 points of acceptance. Acceptance still falls 35.1%→20.2% across the radius range with water switched off entirely, so the localization is the k-NN graph, not the water rule. §17 |
 | "W = 50 km does not admit the crossings it was chosen to admit — 17 of 23." | Measured on the direct city-pair *edge*, which is a question the corpus never asks. Re-asked as a path question at the same operating point: 20 of 23, with Gibraltar open at detour 2.07, Fehmarn at 1.73 and the Great Belt connected at 4.72. §19d |
 | "The best W separation is ≈105 km (21/23), so W should be raised." | Withdrawn as a recommendation. The tally is flat at 19–21 of 23 across an 11× range of vocabulary size, two of the three failures at W=50 are decided in the last kilometre of the budget (Dover by 830 m, Tsugaru by 60 m), and at least one label is wrong (the Tyrrhenian "shut" is the Strait of Messina, which road journeys cross). 23 curated points cannot select a global parameter. §19g, §19j |
@@ -580,6 +601,9 @@ Recorded deliberately: each of these was asserted before being measured, and eac
 | Implicit: "the population threshold is a threshold on city population." | The pipeline reads GeoNames `population`, which is a municipality figure for most places but carries upazila and district figures elsewhere — Hāthazāri enters at 498,179, which is its *upazila*, against an unstated town population. 5.6% of the 250k vocabulary exactly matches an administrative unit within 25 km, and that is a lower bound. §19a |
 | Implicit: "lowering the population threshold would repair connectivity, monotonically." | Acceptance is U-shaped in vocabulary size: 19.94% at 250k, 16.80% at 100k, 17.64% at 50k, 22.84% at the full 15k set. The dip reproduces with water switched off under paired draws and no coarse geometric summary of the subset explains it; the recovery is entirely the water rule biting less (reach cost 0.104 → 0.081), since water-free reach at 15k equals 250k exactly. Supervision per city falls 10.7× on the way. §19c |
 | "Of the 11,199 places the dedup drops, 524 are merged across more than 1 km of water." | 564. Recomputed from the merge list against the same 1 km threshold on the longest single crossing (565 on the cumulative, so the reduction is not the discrepancy); §19b's figure came from an ad-hoc pass whose code was not kept. The count is threshold-sensitive: 646 at 0.5 km, 486 at 1.5 km. §20a |
+| Implicit in every partial-rerun workflow in this project: re-running ONE unit of a multi-unit script updates that unit. | **It can delete the others.** `t51_blockB.py` rebuilds its manifest dict from scratch each invocation, so re-running `b3` alone (to fix its colourings) wrote a `t51_blockB.json` containing **only** b3 — destroying the numeric backing for b1, b2, b4, b5 and b6. The six PNGs stayed on disk, so nothing looked wrong, and `stage_check.py` reported the stage **OK** because the artifact existed and was newer than its gate. Same family as §45f and §45b: *a well-formed, current artifact that no longer contains what it claims.* Found by a from-artifacts audit, not by any checker. Repaired by merging into the previous manifest instead of replacing it, and all six units re-run to confirm every figure in §47f reproduces (b2 43.615 km, b5 0.6663/0.9905, b6 0.9851, b4 0.513/0.326, b3 −0.0334). **A staleness checker that tests existence and mtime cannot see content loss; only re-reading the artifact can.** §47n |
+| Implicit in §6's metric block: "negative Euclidean on centred rows" and "negative Euclidean" are two similarity measures, and "rank-transformed cosine" is a third distinct from cosine. | **Arithmetic.** Subtracting a constant vector from every row leaves all pairwise Euclidean distances unchanged, so the centred and uncentred measures are identically equal — they agree to every decimal in every cell of §47a's battery, as they must. And under a design that rank-transforms the outcome before fitting, rank-transformed cosine is identically cosine. The five named measures are **three**: cosine, Euclidean, dot. They do genuinely disagree with each other, and §47e reads that disagreement as row-norm information. §47e |
+| "PC1 is a remoteness scalar (r = 0.543 with mean log label)." — already retracted at this corpus by §40b on the correlation alone. | **Strengthened, by looking.** At V=9,521 the trained table's PC1 carries 25.7% of variance and correlates −0.033 with mean log label, +0.038 with latitude, −0.028 with longitude, and 0.107 with the best single true coordinate axis. PC2 and PC3 are no better. §40b said what PC1 is not; PC1 is now known not to be *any* of remoteness, latitude, longitude, or a coordinate — and what it is remains open. §47f |
 | "The Bosphorus row of the audit is untestable because the dedup deleted Ümraniye." | Ümraniye is not in `cities15000` under any spelling, so that row was never testable and the dedup is not why. The node the dedup deleted is **Üsküdar** (524,452, absorbed into Istanbul across 4.4 km of water). With the row repointed and the dedup fixed, the Bosphorus is open at detour 1.00. §20a |
 | "The Aegean crossing is untestable — Izmir is absent from the vocabulary." | An encoding artefact. The vocabulary carries `İzmir` with a Turkish dotted capital I; the name lookup missed it. Corrected, the row becomes a *failure* (a path exists where the intent says "shut"). This had been reported as a vocabulary result. §20a |
 | "The Tyrrhenian crossing is shut." | Dropped from the tally. Its measured narrows is the Strait of Messina, which road journeys cross by ferry, so the intended verdict is wrong and scoring against it was counting a correct answer as an error. §19j flagged this and did not apply it; §20a applies it. |
@@ -631,10 +655,18 @@ Recorded deliberately: each of these was asserted before being measured, and eac
 | §33: seed-to-seed sd, reported per arm without comment. | Worth stating explicitly: sd rises from **0.0033** at baseline to **0.0218** (skeleton) and **0.0137** (direct) — a **4–7×** increase. That is evidence the auxiliary objective conflicts with the main one, and it is the reason the arms' per-pair σ values are as small as they are relative to the movements. |
 | Outline §7.2: "Procrustes with scaling before scoring coordinate targets." | **Wrong for supervised probe targets; belongs in §7.1.** A supervised reader already emits coordinates in the target frame, so fitting rotation and scale on the eval split uses eval labels to undo the reader's own shrinkage. The sanctioned variant is `align_from_fit`, estimated on the fit split only. Procrustes *is* correct in §7.1 (unsupervised reconstruction) and for comparing two configurations directly, which is how Stage 1 uses it. |
 | §11/§12 and §16: "positional content rises 0.265→0.752 with depth while a set-blind control declines **0.341→0.101**", quoted as levels. | **Slopes replicate; levels do not, and are inadmissible anyway.** Three seeds at V=9,521: transformer +0.268→+0.949, null +0.942→+0.659. The null never approaches 0.101. And the null's hidden sites are **742**-wide against the transformer's **128**, so only L0 is width-matched — where the null scores **+0.942 against +0.268**, i.e. far above. Quote slopes, state widths. §38b |
+| §22b/§22d/§22f, as carried forward: "provable bound 96.2%, realisable pair-mean lookup 79.7%, model 73.8% — a lookup table beats the model." | **Not a statement about the selected operating point, and retracted as one.** 96.2/79.7 are the **pop≥250k, V=2,092** frame; 73.8 is the §5 model on a **third** corpus (n∈[20,50], r∈[1.5k,6k], α=3). Recomputed at the selected pop≥50k V=9,521 point on the frozen exam, from 32,002,048 training examples at 98.9% triple coverage: **lookup 0.5107, majority-T≥20 0.4765, model 0.8243 — the model is 31.4 points ABOVE the lookup, which sits at chance.** §22's verdict about the pop≥250k configuration is unchanged; its numbers are not current ones. §46a |
+| §13 / §41b / §45: "T3 — an independent random rigid rotation per region, i.e. literal local charts — reads +1.000, indistinguishable from T1", used as the calibration point for "a fragmented frame is still read as coherent". | **The arithmetic reproduces; the reading is retracted. T3-5's charts ARE the scoring folds.** T3-5 partitions on `t43_region.npz`, the same k-means k=5 partition the coherence sweep holds its folds out of; the median chart count inside one scoring region is **1.0**, so within every fold T3-5 is a single rigid rotation of truth and a linear reader inverts it exactly. The +1.000 measures blindness to fragmentation **whose boundaries coincide with the instrument's own fold boundaries**, not blindness to fragmentation. §55e |
+| Implicit in §41b and everything resting on the crossing point: that a finite crossing distinguishes a fragmented frame from no frame. | **It does not, below ~4,000 km chart scale.** Matched-count, with valid train fits: T3-20 frozen crosses at **582 km** under `linear` against the model's **597 ± 84**; T3-50 frozen at **591 km** under `krr_rbf` against **601 ± 65**; T3-50 trained at **474–503 km** under all three readers. The instrument's discriminating window is 1–4 charts per fold and it returns nothing at all beyond 10. §55h / §55j |
+| §54d: "under `krr_rbf` a provably complete curved frame crosses at 731 km against the model's 642 ± 70 — inside one seed sd", i.e. the sweep discriminates weakly. | **That cell was uncontrolled. Under the matched fit-set count NLPIN-b's `krr_rbf` crossing is 1,014 km against the model's 601 ± 65 — NOT inside one seed sd.** Its `linear` and `mlp_reg` cells barely move (942→952, 935→911), so the effect is specific to that reader. The "weak discrimination" conclusion at that cell is withdrawn; the rest of §54d stands. §55i |
+| Implicit in §53's frozen/trained delta: that "frozen vs trained" is one correction with one sign. | **It has opposite signs on different encodings.** Training a *fragmented* frame makes it read as MORE coherent (T3-50 `linear` 66 km void → 502 km; T3-20 582 → 828 km), because the pin frees 61 of 64 dimensions and the trained complement supplies globally-organised content a linear reader can use. Training a *curved* frame costs it nearly everything (§54c). §55i |
+| Implicit in every "provable set-blind bound on adversarial triples" claim. | **No non-vacuous bound over all set-blind methods exists on that subset.** An adversarial triple is defined by straight-line ordering disagreeing with travel ordering, and straight-line distance is set-blind, so **negated haversine scores exactly 1.000 there by construction.** Only "set-blind and fit to the training distribution, without sight of the exam's construction" is boundable. §46a |
+| §46a, first draft (this task): "the majority estimator is below chance and falls further as the estimate improves — 0.4831 → 0.3409." | **Small-sample selection, withdrawn before it left the section.** Conditioning on high recurrence in a 1.6 M-example sample selects short-separation dense-region triples (§22d's effect). At 32 M, where T≥20 covers 79.6% of the exam instead of 10.6%, the value is **0.4765** — flat, at chance. §46a |
+| §44c: "d_embed does not move it/s… the GPU has been idle waiting for examples, and the 4.6 h figure is the cost of FEEDING a run." | **Does not hold at this body size on these cards.** 500-step pilots on uncontended hosts: D (128×12) runs at 1.89 it/s against S (128×6) at 3.72 — a factor of 1.97 for exactly 2× the layers, which is impossible if S is waiting on the generator. Stall *falls* with body size (0.37% → 0.09%). The 3.72 it/s ceiling is the card, not the feed. §46b |
 | Implicit in §11: the centroid-subtracted target controls set-composition leakage, therefore it controls leakage. | **It controls leakage through set *membership*, not through *source identity*.** The untrained transformer confirms the first (negative at every layer). But at n=250 with 3,000 km windows the source's identity nearly determines the window and hence the set centroid, so any model handed the source recovers it — which is why the pair-MLP null reads +0.942 at L0. A defect in the target, invisible at V=2,092. §38b |
 | §33b: "The intervention's specific effect on its targets is negative." | **Not supported under the admissible reader.** Re-scored on current checkpoints, the `skeleton_route` arm moves **2 of 4** treated pairs negative and 2 positive under the linear reader (+1.91 and +1.49), and `direct` likewise. Across all four (design × reader) combinations the direction is negative in 3 of 4 by majority, but it is inconsistent and no movement is large against its uncertainty. The negative *result* — nothing registers — stands; the mechanism claimed for it does not. §39b |
 | §33b's significance figures — "4.9σ", "2.8σ", "5.3σ". | **Not supportable at that precision.** They use a standard error estimated over **three seeds**; the six-cell convention gives 2.5σ where 4.9σ was quoted. A standard error from n=3 carries ~40% relative error itself. Report direction and magnitude; do not quote these σ. §39b |
-| §0/§11c: local charts "transfer within a continent (R² 0.76–0.90 on held-out cities)". | **Largely interpolation.** The median held-out city is **31 km** from its nearest fitted city under random folds. Under a spatially blocked split (810 km) the same probes on the same tables score **−0.15 to −0.54**, while a synthetic table with a perfect global frame holds **+1.000** under both. The charts are neighbourhood-sized, not region-sized. §35f |
+| §0/§11c: local charts "transfer within a continent (R² 0.76–0.90 on held-out cities)". | **The random-fold figure measures a short transfer distance, and the claim's scale does not survive a long one.** *(Wording revised by Task 65, §61: the fact is kept, the dismissal "largely interpolation" is removed — §51b already established that interpolation IS generalisation, and the field's standard probe split is exactly this random one.)* The median held-out city is **31 km** from its nearest fitted city under random folds (28–32 km under §61's 80/20 split). Under a spatially blocked split (810 km) the same probes on the same tables score **−0.15 to −0.54**, while a synthetic table with a perfect global frame holds **+1.000** under both. The charts are neighbourhood-sized, not region-sized. §35f |
 | Open since §11: whether the residual stream registers regions globally even though the table does not. | **Answered: it does not.** The blocked-region split at every layer is negative throughout (−0.49 at L0 to −0.40 at L6), beside an untrained model at −0.49 to −0.54. "No global frame" is a claim about the model, not about storage — so §33 and the abstract need no rescoping on this account. §38c |
 | §8: "PC1 is a remoteness scalar — r = 0.543 with the mean log label." | **Does not hold at the selected operating point.** On the pop≥50k corpus PC1 correlates **−0.033 / −0.086 / −0.082** with remoteness across three baseline seeds, and is not a coordinate either (best true axis r ≈ +0.10). The characterisation was established at V=2,092 and must not be carried forward. §40b |
 | §35f went as far as "the charts are neighbourhood-sized". The chart *model* itself is now refuted. | **T3 — an independent random rigid rotation of true coordinates per region, i.e. literal local charts — reads +1.000 under the blocked split**, indistinguishable from T1. The trained tables read −0.15 to −0.23 on the same split, far closer to a random table (−0.50) than to any chart model. "Local charts" is therefore retired as a *description of the embedding table*, not merely qualified in scope. Replacement statement: the trained table supports a position read out to a **coherence length of 604 ± 88 km** (baseline, 3 seeds) and not beyond, against **1007 ± 57 km** for `prior_injected` and no crossing at all for T1/T3 out to 1546 km. §41a, §41b |
@@ -644,7 +676,64 @@ Recorded deliberately: each of these was asserted before being measured, and eac
 | Implicit: that §37's Stage 1 trajectory statements hold across readers and designs. | **Now checked, and they do — with one word withdrawn.** The 40-job cross landed 2026-08-30 03:38. All three `prior_injected` seeds decay in **all eight** design × reader × alignment combinations; alignment changes nothing beyond the third decimal in all 80 comparisons; design sets the level but not the shape (the same step-0 table reads **+0.96** under `four_fit_one` and **+0.07** under `one_fit_one`). What does *not* hold is **strict monotonicity**: only 8 of 32 arm × cell trajectories are non-increasing throughout. Say "net decay", not "monotone decay". §41g |
 | "§33's `t43sk` seed-0 transfer cells." | Withdrawn as unreproducible. `runs/aug28/t43_transfer.json` was written **2 h 35 m 55 s before** the checkpoint it describes; that run was relaunched and the checkpoint it actually scored no longer exists. Baseline and `t43dr` re-score **bit-identically** (0 of 1,584 and 0 of 1,659 leaves differ); `t43sk` differs in **280 of 1,659 leaves by up to 1,235**. Replaced by `runs/aug29/t45_t43_transfer_rescored.json`. §41e |
 | "`water_barrier` rises +0.625 → +0.841 with depth under `city_random`." | Withdrawn as evidence of a learned barrier representation. A one-hot lookup on source identity alone, with no model activation anywhere, reaches balanced accuracy **0.7695** under `city_random` and **exactly 0.5000** under `four_fit_one` — reproducing both halves of the published pattern. The `four_fit_one` chance result is the honest one and stands. §41c |
+| §28c-i: "the local CUDA failure is a dead GPU, and it needs root." | **Half right, and the wrong half was load-bearing.** The dead card is real — `0000:b1:00.0` (UUID `b63c46fb`, device minor 2) is wedged with PCI `Mem-`, `BusMaster-` and every BAR `[virtual]`, and reviving *it* does need root. But the conclusion drawn from that — that gpusrv11 is CPU-only — does not follow, and cost the project ~2 weeks of a 3-GPU host. The kernel module registers four GPUs where `nvidia-smi` shows three, so `cuInit(0)` walks all four minors and aborts with error 101 **before `CUDA_VISIBLE_DEVICES` is ever consulted** — which is why every attempt to select around it failed. Masking minor 2 inside an unprivileged mount namespace (`scripts/gpurun`) restores all three healthy GPUs with no root at all. §44a |
+| §42: "the Task 46 transformer arms ran 0.49–0.51% stalled." | **True of seeds 1 and 2 only** (0.72%, 0.58% at 60k). **Seed 0 finished at 14.8%** — above the 10% abort threshold Task 47's own brief sets, so Task 46 Arm 1 seed 0 is a run that would not have been accepted under the later gate. Nothing in §42's accuracy or ablation numbers depends on wall-clock, and stall changes neither the data nor the model; but the figure was mis-stated and seed 0's timing is not comparable to seeds 1 and 2. Recorded in §43's body since 2026-08-31 and **never entered here** until 2026-09-02 — the register is the artifact, so a correction that lives only in prose has not been made. §43, §45a |
+| §42: `subspace_pinned` is "the fastest arm measured, ahead of `prior_injected`'s 1,433". | **Withdrawn. Restate as "indistinguishable from `prior_injected`".** Steps to loss < 0.10 are 1,200 / 1,300 / 1,400, but the 1,200 is seed 0 at **14.8% stall**. Excluding it leaves **1,350 (n=2)** against `prior_injected`'s **1,433 (n=3)** — and the clean seeds are **{1,300, 1,400} against {1,300, 1,400, 1,600}**, identical but for a single 1,600 outlier that drives the entire gap. Against a seed spread of ~150 steps, 83 steps is below this project's own non-difference threshold. Noted separately: steps-to-loss is a **step count**, so stall arguably should not disqualify a seed for this metric at all — the claim fails either way, which is why it is withdrawn rather than re-scoped. §45a |
+| §43: the capacity crossover, C1 0.7939 vs C3 0.7407 (+0.0532), read as evidence that a pinned frame pays off under capacity pressure. | **Single-seed and confounded; labelled suggestive, not established.** The seed sd on the pinned arms is 0.0183, so a single-seed +0.0532 is under 3 sd with n=1 and no interval. Worse, the two cells differ in **two** things: C1 carries `d_embed=11` against C3's **8**, so C1 has three extra dimensions and all three are free coordinates. It cannot separate "a frame helps when squeezed" from "three more dimensions help". **Task 48 supersedes it** by sweeping width with no pinning and no mismatch. §43, §45 |
+| Implicit: that a gated analysis stage runs once its gate passes. | **It does not, and nothing noticed.** Task 48's whole post-sweep chain — T6 per width, 15 scorings, coherence, the report — was gated on completed run manifests. The manifests landed at 16:34; the parent process had already exited, so **the gate never re-fired** and `t48_report.json` sat as a 1,017-byte dry-test stub advertising "no manifest" for runs that had been complete for over an hour. Same family as `check_runs.py` reading a clobbered log (§44b) and A7 scoring a checkpoint that had been replaced (§41e): in each the artifact exists, looks answerable, and is stale. A stage whose gate has passed but which has produced no output is now itself a checkable condition. §45b |
+| Implicit: that a scorer which returns a value for a requested field has measured it. | **A reader can emit `null` for a field that does not exist and never error.** `t48_score.effective_dim` asked `frames.pca_spectrum` for `dim_95` and for an `explained_variance`/`eigenvalues` key. `pca_spectrum` returns none of them — only `top10_var_frac`, `var_frac_top3` and `participation_ratio` — so `dict.get` produced `dim_95: null` and skipped `entropy_dim` entirely, silently, for every snapshot scored. The artifacts parsed, validated and looked complete; two of §4's three requested effective-dimensionality readings were simply absent. Same silent-failure family as the gate that never re-fired (§45b) and A7's stale checkpoint (§41e): **the artifact exists, is well-formed, and does not contain what it claims to.** Repaired by computing the spectrum from the table rather than from a dict that was never going to hold it, with `participation_ratio` cross-checked against the production function so the two cannot drift; 150 blocks back-filled under hash verification. §45f |
+| §51b: "gpusrv11 has no usable GPU for this project's torch build **regardless of launcher**." | **False, and §13 already contained the answer when it was written.** The Error 101 measurement was right — `cuInit(0)` aborts on all three devices with `CUDA_VISIBLE_DEVICES` unset — but §44a had already explained it: the kernel module registers **four** GPUs where `nvidia-smi` shows three, so `cuInit` walks all four minors and aborts **before** `CUDA_VISIBLE_DEVICES` is consulted, and `scripts/gpurun` masks the dead minor in an unprivileged mount namespace. Verified 2026-09-08: `gpurun python -c "torch.cuda.is_available()"` → **`True`, 3 devices, allocation OK**. The conclusion was drawn without ever testing the launcher §13 names as the fix, and it cost this project a 3-GPU host for a second time (§44a records the first, ~2 weeks). §51b was also wrong to call §50b's `gpurun` attribution wrong. **Consult §13 before concluding, not after** — which is what the standing rule says. §51b, §52h |
+| Implicit in §49 and §51: that "gradient-set participation ratio" names one quantity. | **It names a one-parameter family, and the two sections read it at opposite ends.** PR of the same gradient set, same checkpoints, same windows, same picks, rises monotonically with the finite-difference displacement: **2.0 at δ = 0.03 RMS → 3.7 at δ = 0.5 → 4.8 at δ = 1.0** (3 model seeds). §49's **4.28** is the δ ≈ 1.0 reading; §51's **~1.6–2.1** is the δ → 0 (autograd) limit. Neither is wrong; quoting them against each other is. **PR may only be compared across subjects at a single stated δ.** The metric-scaling *slope* has no such problem once the differentiation slot is matched (§49 −0.712 ± 0.038; autograd at §49's slot −0.746 ± 0.078). §52e |
+| Implicit in §49: that the gradient-set PR ordering model 4.28 > null 2.52 > untrained 1.00 is a property of the models. | **Partly an artifact of displacement.** The null and untrained controls are displacement-INSENSITIVE (their directional-derivative fit R² is 1.000 at every δ — their response is linear); the model and the pinned arm are strongly displacement-SENSITIVE. At a matched δ → 0 the ordering **reverses**: model **2.10 ± 0.72** against the null's **2.55**. And the δ at which the model reaches 4.28 is the δ at which **99.1% of probe points are out of distribution** (in-distribution fraction 0.990 at δ = 0.5 → **0.009** at δ = 1.0 → **0.000** at δ ≥ 2.0, measured with §49's own `OODGuard`). §49 b5's "0% in distribution at ±3 RMS" applies to the headline PR statistic itself. §52e |
+| Implicit in §42, §49 d1, §49 d2 and §51 b2: that a LINEAR positive control licenses a null from a LINEAR instrument. | **It does not, and three findings currently rest on one.** Every causal and behavioural positive control in this project is §42's `subspace_pinned`, which carries a linear frame by construction, while the probe ladder has had a nonlinear reference since §47 c2 (T8). So (i) §51 b2's "bearing is never constructed at any depth", (ii) §49 d1's gradient-fraction test, and (iii) §49 d2's invented-city result are each demonstrated only against linearly-encoded position. NLPIN-a (§52b) supplies a nonlinear control for **(i) only**; NLPIN-b, which would test (ii) and (iii), was **not built**. Until it is, (ii) and (iii) must be read as **linear-only**. NOT affected: §50's inversion (no pinned control at all — it optimises against the model's own outputs and validates by held-out-window transfer) and §51 b3's metric slope (a property of any metric regardless of encoding). §52b, §52i |
+| Implicit in the Task 55 brief and §51f: that a "random direction carrying matched variance" is a constructible control for PC1. | **It is not, and the impossibility is the point.** PC1 *is* the maximum-variance direction, so by the Rayleigh quotient the greatest table energy attainable by any direction orthogonal to it is exactly PC2's share (0.187 against a 0.287 target). Any "matched" control would therefore be partly PC1 and circular. The constructor correctly returned `None` on every draw for every seed. **PC2 and PC3 are the substitute and the stronger test** — and they are what show PC1 to be unremarkable among its neighbours (PC2 costs *more* accuracy on *less* variance). Recorded rather than patched. §51f, §52j |
+| Implicit: that passing `--out` to a script sends its output where you asked. | **A script with no `argparse` silently ignores every flag.** `scripts/t54_reportE.py` takes **no command-line arguments at all** and always rebuilds `runs/sep06/t54_E.json` from **every** subject present under `runs/sep05/t53_e`. Invoked here as `t54_reportE.py --subjects ... --out runs/sep08/...`, it accepted both flags without error, ignored both, and **overwrote Task 54's artifact**. No data was lost — the rebuild is a strict superset and §50e's values reproduce exactly from it (L60 **0.0438 ± 0.0013**, baseline **0.0466 ± 0.0021**, null **0.1214**, all checked against the register before anything was cited) — but the write was unintended and nothing in the command's output revealed it. Same silent-success family as §45f (a reader returning `null` for a field that does not exist) and §45b (a gate that never re-fired): **the command succeeded, printed plausible output, and did something other than what was asked.** Task 56 now keeps its own copy at `runs/sep08/t56_blockC_behavioural.json` with the provenance recorded in the artifact, so a later `t54` re-run cannot silently change what §52i cites. §52i, §52k |
+| §51 b2: "bearing is never constructed at any depth." | **Rescoped, on a positive control built for the purpose.** NLPIN — §42's pinned arm with the frozen frame carrying §47 c2's T8 warp instead of linear coordinates — provably encodes position **globally**: no finite coherence length (R² **+0.99 → +0.89** out to 1,546 km, **0/300** bootstrap crossings, the T1/T3 signature), registration gap **+5.727 ± 0.047** against the baseline's −2.181, and **86.8%** of the input-slot gradient inside the frozen subspace against a 4.69% chance level. §51 b2's linear bearing regression nonetheless returns **−0.008 to −0.066 at every site** on it — indistinguishable from the trained model's null — while firing at **+0.180 at L3** on the LINEARLY-encoded pinned arm. The instrument therefore **cannot distinguish "no bearing" from "warped bearing"**. §51 b2 licenses **"bearing is not LINEARLY decodable from the source-slot gradient at any depth"** and nothing stronger. The MLP reader was run as the deciding control and **failed on every subject including the linear positive** (−0.20 to −0.79, overfitting under region-blocked CV), so no claim is made that a nonlinear reader recovers it — only that the linear one nulls on a known positive. §52m |
+| Implicit in §49 d1 and §49 d2: that the gradient-fraction and invented-city tests are validated for the encodings the model might actually use. | **Validated only for encodings inside a FIXED 3-D linear subspace.** §49 d1 survives NLPIN-a's warp (gradient fraction **0.868** vs 0.0469 chance) — but NLPIN-a keeps a fixed linear subspace by construction, which is the case d1 was always going to handle. The case it cannot handle is a **curved manifold with no fixed subspace to project onto**, which is NLPIN-b, and NLPIN-b **was not built** in Task 56. Until it is, §49 d1 and d2 must be read as linear-subspace-only. §52b, §52m |
+| §41b's 604 ± 88 km and §50k's 332 km [279–408] both describe the 128×6 baseline's coherence length. | **CLOSED, §53a. §50k's LABEL is wrong, not its arithmetic.** 332 km [279–408] is a correct measurement of `t50_S` **seed 0** read at the **60k checkpoint of a 120k schedule** — a different training run from §41b's `t39_d64` (a 60k schedule read at its end), a **single seed** quoted as an arm (per-seed 332.1 / 465.6 / 558.2, arm mean 452.0 ± 113.7), and a **within-seed city bootstrap** compared against a **seed sd**. The protocol is byte-identical, so §52l's recorded hypothesis — "a different sweep point-set or fold construction" — is **REFUTED**. **§41b's 604.5 ± 88.8 km stands unchanged.** Fixed at §50 (three sites), §51, §52l. Methodological residue: coherence length has a 1.7× seed spread in both arms, so no single-seed coherence length may be quoted without a seed sd. §53a, §54g d4 |
+| Implicit in every registration number in this project: that `four_fit_one` detects a global frame. | **It detects a frame in a FIXED 3-D SUBSPACE and nothing else.** On a table whose content IS the frame, registration reads a *curved* complete frame at gap **+5.71 ± 0.01** (`krr_rbf`), 63% of a linear frame's — so it is not blind to curvature. But on the *trained* NLPIN-b arms, which provably carry a complete curved frame and are the only realistic control, the best admissible reader reads **+0.167 ± 0.527**, statistically **indistinguishable from isotropic noise** (t = 0.55, p = 0.64), against the linear pinned arm's **+9.043** and NLPIN-a's **+5.650**. Retention at the curved rung: **−10.9% / +1.8% / −10.7%** for `linear` / `krr_rbf` / `mlp_reg`. **The primary cell cannot distinguish "no global frame" from "a curved global frame".** The boundary is not linear-vs-nonlinear: `T8_nonlinear` — a nonlinear encoding in a fixed subspace — reads **+8.849 (97.9%)**. Every registration number stands as measured; each is a claim about **frames in a fixed 3-D subspace**. §54a, §54b, §54c |
+| §33 / §35 / §37 / §38 and the §0 summary: "no global frame" is a claim about the model. | **NARROWED again** (§50 narrowed it once, to exclude "no location information"). What `four_fit_one` licenses is: **no single linear rule fitted on four regions transfers to a fifth.** A model may hold a global frame this task does not induce a probe to find, and — per §54a — may hold a curved one this instrument reads at the floor. Affected phrasings audited and listed at §54e; 22 sections carry a registration number and 8 have a headline resting on a registration null. NOT affected: §20's graph-connectivity sense of the phrase, and §51's T3_charts, true by construction. §54e |
+| §37: "A correct global frame is not merely unreached by this objective — it is unrewarded" — recorded as the strongest single result in the project. | **NARROWED.** The injected frame was T1-linear, so what decays from +0.963 to −1.609 is a *linearly-encoded* frame's readability under a fixed-subspace instrument. §54c shows the mechanism directly: training in the other 60 directions costs a linear frame **0%** of its registration, a warped fixed-subspace frame **~36%**, and a curved frame **all of it** (+5.70 → +0.17). The decay is real; what it is a decay *of* is narrower than stated. §54c, §54e |
+| §51 b2 / §52m: the bearing reader licenses a conclusion about whether the model represents bearing. | **It licenses NOTHING about that.** On a curved manifold the best admissible reader retains **21%** of its sensitivity and cannot separate the trained model (**+0.095 ± 0.034**) from a model provably carrying a complete curved frame (**+0.136 ± 0.085**): **Welch t = 0.773, p = 0.503**. The reading moved three times — original claim, §52m walk-back to "not linearly decodable", and now non-separation — and the low-power **−0.041** was a **power artifact**, not a signed result. Naming defect also recorded: "+0.651 at L3" is a mislabel; 0.651 is a peak over sites and occurs at **L0** (L3 reads +0.408). §54g d1 |
+| §41 / §50 / §52: "coherence length", and the world as a count of "patches". | **Both framings WITHDRAWN.** They imply a structure with edges and nothing has established one; the patch count is **area arithmetic on top of a distance**, not a result. Report instead: *embedding similarity decays with geographic separation, and a global readout retains predictive value out to roughly N km.* This matches §47a — similarity is driven by window co-occurrence out to ~600 km and shared routes beyond, with geographic position leading at **no** distance band. The 820/578/246 and 653/382 covers are struck through in place, arithmetic left visible. §54g d2 |
+| Implicit wherever the readout distance is quoted: that a longer distance means a better model. | **It does not — the NULL reads FURTHER under four of six readers.** Pair-MLP null vs the model's three-seed mean: `linear` **875 vs 604.5 ± 88.8**, `krr_poly` 867 vs 709.8, `poly2` 849 vs 652.3, `mlp_reg` 854 vs 697.8 (only `krr_rbf` and `poly3` go the other way). A model at chance on the task has the longer readout. Same anti-correlation as the probe-error and UMAP-purity results, and it must be stated wherever the distance appears. §54g d3 |
+| §53 / §52: "NLPIN-b never crosses" in the coherence sweep. | **True of the `NLPINb_init` table, FALSE of the trained arm.** The trained NLPIN-b arms cross at **942 / 731 / 935 km** (`linear` / `krr_rbf` / `mlp_reg`) where every fixed-subspace complete frame — T1, T7, T8, NLPIN-a, the linear pinned arm — crosses nowhere out to 1,546 km. So the sweep is curvature-**tolerant**, not curvature-**proof**: a finite crossing establishes the absence of a global frame **in a fixed subspace**, not the absence of a global frame. Under `krr_rbf` a provably complete curved frame crosses at 731 km against the model's 642 ± 70 — **inside one seed sd**. §54d |
+| Implicit in §46 and §52: that nothing in this project has ever flattened. | **BOTH 240k arms have.** At their full horizon `S240` (128×6) and `L240` (384×8) are below §46's band of −2.4e−5 to −1.8e−4 per 1k at every window. Over the final 20,000 steps S240 reads **+3.4e−6 [−1.8e−6, +8.7e−6]** (indistinguishable from zero) and L240 **−7.3e−6 [−1.24e−5, −2.16e−6]** (still falling, at a quarter of the band's shallow edge); over the final 10,000 neither is distinguishable from zero. **240k is where this setup runs out of descent at both body sizes**, the larger body getting there later. ⚠ **Self-correction within Task 58:** L240 was written up mid-run at step 206k as "has not flattened" (−4.5e−5 to −5.1e−5, in band) — true of that checkpoint, false of the arm. Separately: `t50_score.py`'s `performance.flattened` flag thresholds at 1e−4/1k, **inside** §46's band, so it returns True for ordinary descent and must not be quoted. Single seed each. §54h |
+| §11: "Set identity is constant within a set, so it cannot help here. **This is the honest column.**" — the centroid-subtracted target, on which every depth-curve number in the project rests. | **True of SET COMPOSITION, false of CITY IDENTITY, and the difference is most of the signal.** Centroid subtraction does kill the composition leak completely (set-composition reference 0.905 against absolute position, **0.027** against the centroid-subtracted one, at V=9,521). But the source is a *uniformly drawn set member* (`generate.py:309`), so `x_source` is a one-sample estimate of the centroid: a no-model reference given only the TRUE coordinates of the token city and the source city scores **+0.538 (linear) / +0.821 (`mlp`)** on the "honest" target, and the pair-MLP null's input site — literally `[e_source ; e_dest]`, no set information at all — scores **+0.950**. The depth curve was read against an implicit floor of zero; the real floor is 0.54/0.82. Independently confirmed by Block C: source displacement predicts centroid displacement at R² **0.488**. §56e |
+| §11: "**Depth curve shape: rising then flat.** The transformer nearly triples its city-specific positional content from L0 to L4 (0.265→0.752)." | **The shape is wrong at this operating point and L4 is not the peak.** At V=9,521 the curve rises steeply to **L1–L2** and then **declines monotonically**: `mlp` 0.322 → 0.951 → **0.957 (L2)** → 0.945 → 0.929 (L4) → 0.918 → 0.920; `linear` 0.101 → 0.433 → **0.444 (L2)** → 0.413 → 0.387 (L4) → 0.368 → 0.357. Peak at L1 or L2 in 3/3 seeds under both readers. Every statement that singles out L4 as the site where position is maximal is quoting a site already past the maximum. The L0 value (0.265 → 0.322) is the one part that reproduces. §56f |
+| §11: "The set-blind control starts *higher* at L0 and then **declines** — it discards position as it computes, because it only ever needed one scalar." Reported as the cleanest single contrast in the project. | **Survives as SHAPE, fails as LEVEL, and the failure is the load-bearing half.** The decline reproduces (0.950 → 0.499 across its four sites). But the pair-MLP null's INPUT site — `[e_source ; e_dest]`, a pure function of the two city identities with **no set information at all** — scores **+0.950** on the centroid-subtracted target, which is the transformer's **peak** (L1 +0.951, L2 +0.957). It declines from a level the transformer never exceeds. Its embedding table reads absolute position at **+0.9967** on held-out cities (classical MDS from pairwise distances) while scoring **0.540** adversarial accuracy — near chance. A set-blind pairwise lookup builds the better map and cannot use it. §56f |
+| §11 and everything downstream of it: the **L4 residual-stream value** (0.752, later 0.929) as evidence that city-specific position is assembled in context. | **WITHDRAWN AT L4 — the cell does not discriminate.** Calibrated against four foils at V=9,521 under the `linear` reader, against a model mean of +0.3873 ± 0.0142: T3-50 fragmented **+0.01 σ**, NLPIN-b curved **+0.12 σ**, T6-perm **+0.65 σ**, and **T6-frozen −0.45 σ** — an arm whose embedding is a frozen isotropic random table (bit-identical to §48/§55/§58's T6, pin residual 2.6e−07 over 60k steps) that **cannot contain position**, yet reads the same as the trained model. Train R² 0.391, so the cell is valid, not void. Pre-registered branch 56a fired and Block D was correctly gated out. The instrument is NOT dead: at L1 the same foils separate by **−14.2 σ** (T6-frozen), **+3.7 σ** (T3-50) and **+5.6 σ** (NLPIN-b). **L4 is the worst site in the curve and is the only one that has ever been quoted.** §56h, §56i |
+| Implicit in §11: that position becoming readable with depth shows a stored map being read out. | **A model with no map builds the same readable quantity.** T6-frozen climbs −0.006 → +0.381 (`linear`) and −0.325 → +0.856 (`mlp`) across the seven sites with an embedding that provably carries no position, and by **L5 it reads HIGHER than the trained model** (+4.3 σ). The rise measures position being *computed* from set co-occurrence and the task, not retrieved. Fourth instrument to show the §13 null-reads-further sign, after the coherence readout, the probe error and UMAP purity. §56i |
+| §51 b3: "The untrained control never walks: **−0.257, −0.188, −0.125, −0.124, −0.127, −0.135, −0.148** across the same sites." | **Those are not slopes. Every one of them came off a log-log fit with R² ≈ 0.001.** §51 b3 regressed ‖∇ log d̂‖ on the model's OWN PREDICTED distance, which is self-referential: a subject whose predictions are unrelated to the world still produces a number against its own output. Re-run on TRUE separation at 24,000 pairs the untrained transformer reads **+0.001 / +0.001 / −0.001 / −0.001 / −0.001 / −0.001 / −0.001 with fit R² 0.000–0.002**. The direction of §51's reading — "the walk is a property of training, not of the architecture" — is *strengthened*: the untrained control is not weakly walking, it is measuring nothing. The seven untrained cells are the only cells in Task 61 below the 0.05 fit floor; every other cell reads R² 0.56–0.86. **§51 b3 reported no fit statistic at all**, which is why this was invisible. §57d, §57e |
+| §51 b3, as read: the metric walk is evidence about what the model REPRESENTS, and is now the project's primary depth evidence. | **The numbers reproduce 7/7 within one seed sd and the reading does not survive the ladder.** The pre-registered gate fires — T6-frozen, whose embedding is a random table frozen bit-exact for 60k steps, differs by >2 seed sd at 5 of 7 sites — so the walk is the first instrument in Tasks 58–61 to pass its own gate. But **T6-frozen still walks** (−0.819 → −1.231, two thirds of the model's excursion, still crossing −1.000), and **T1 — a provably perfect global linear frame — is at +0.2 σ (L1), −0.0 σ (L4), +0.7 σ (L5)**, with T3-50 and NLPIN-b inside 2 σ nearly everywhere. The walk separates a no-position floor from the model and cannot separate the model from a correct map. Same shape as §54, §55 and §56: the instrument discriminates somewhere, and not at the site the headline is quoted from. §57f, §57g |
+| Implicit in §51 b3 and in every comparison of the walk with the depth curve: that the two instruments report on the same seven sites. | **They cannot.** The head is position-wise, so `d(pred[j])/d(h[source])` is **identically zero** once no attention layer remains between them — measured at exactly 0.0 for every subject at `L6` and at `final`. The gradient walk's readable sites are `embed, L0, L1…L5`; the depth probe's are `embedding(=L0), L1…L6`. They overlap in five. §51 b3's table stops at L5 and did not say why. A depth claim from the walk and a depth claim from the probe are not claims about the same stack. §57b |
+| Implicit in §56's L1 finding, and in the reading of every probe score in this project: that a direction a probe recovers is a direction the model uses. | **At L1, the site where the depth curve is strongest, it is not.** The L1 linear probe reads the centroid-subtracted target at test R² **+0.434**; displacing the source's L1 activation along the direction that probe recovers moves the model's predicted distances with slope **+0.000 ± 0.000** — identical to a **random direction of matched norm** (+0.000), over 1,019,967 observations, symmetric in sign and flat across a 10× magnitude range. Not an instrument failure: a real city substitution returns **+1.059** (R² 0.871) and the *empirical* relocation direction injected at the same slot returns **+0.183**. Mechanism: the probe's 3-d readout subspace receives **0.0073** of the source-slot gradient against **0.0265** for a random 3-d subspace, and is orthogonal (cos **+0.006**) to the direction a real relocation actually moves the activation. §57j |
+| Implicit in §51 b3's PR/bearing/slope trio: that the pair-MLP null's hidden sites can be read on the same axis as the transformer's. | **Its last hidden site cannot be read at all.** `h3` feeds a single `Linear(→1)`, so `d(pred)/d(h3)` is that layer's weight vector for *every* pair, ‖grad‖ has zero variance, and the "slope 0.000, R² nan" it returns is an arithmetic identity rather than a measurement. Flagged as `structurally_constant`. A second, distinct degeneracy from the structural zero, and the same lesson: **a degenerate cell and a null cell look identical in a slope column.** §57b |
+| §52i e2 / §58's reference block: the baseline's **negative-eigenvalue share 0.073** "matches truth" (0.079). | **Single-seed, and the reading flips with the correction.** 0.073 is seed 0 alone; three seeds give **0.0750 ± 0.0022** against truth's **0.0789** — a ~1.8 sd gap and the WEAKEST cell in that row, not a match. The "matches to three decimals" phrasing belongs to the **MDS residual curve** (k=4 0.0563 vs 0.0557; k=6 0.0350 vs 0.0350; k=10 0.0185 vs 0.0188; k=20 0.0068 vs 0.0067), which §59f confirms survives its full calibration ladder. §59i |
+| §48d, as quoted downstream: "the null's table probes better than the model's — **462 vs 728**", carried as one comparison. | **It crosses two measurements.** Both are §48d's, in different columns: the **pooled MLP probe** reads model **514 / 430 / 364** against the null's **462** — the null INSIDE the model's three-seed spread, and §48d's own text says the margin "has not shrunk — it has gone"; the **per-region `city_random` LINEAR** folds read model **728 / 623 / 615** against the null's **462**. "462 vs 728" pairs the two linear cells while the surrounding text discusses the MLP probe, on which the same tables read 462 against 449 / 492 / 418 — indistinguishable. Correct statement: **the null's table is never worse than the model's and is better on several measures; on the pooled MLP probe the two are indistinguishable.** §59i |
+| §13 (this row, entered by Task 63) / §56f: the pair-MLP null's table "reads absolute position at **+0.9967** on held-out cities **via classical MDS**". | **The +0.9967 is an MLP PROBE on `position_xyz` — a SUPERVISED reader with true coordinates as its target. "Classical MDS" was a gloss, and no unsupervised MDS had ever been run on any table here.** Run properly (§59e), classical MDS on the null's row distances recovers **+0.0182** against the model's +0.0182 — identical — and **T1, a provably perfect frame, reaches only +0.3794**, because only 42% of its row-distance eigenmass lies in the top 3 dimensions. The instrument is weak on 64-d rows; the figure must never be restated as an MDS result. §59e |
+| §47: "the table is organised by exposure, not geography." | **Overstated as a claim about absence.** The three families' partial R² sum to **~0.12 against a total R² of 0.42** — two-thirds of explained variance is shared and credited to nobody — and GEO and SAMPLING are collinear by construction. Geography also leads at **no band below 3,000 km**, and at 3000+ GEO **0.224 ± 0.038** ties ROUTING **0.219 ± 0.017** on a total R² collapsed to **0.070**. Supportable form: **"exposure explains variance that position cannot"**. §59j |
+| §58·14 (Task 62 A4): the transplanted null table "recovers **96.2%** of the baseline's adversarial accuracy". | **A RAW RATIO, and retracted as a usefulness figure.** 96.2% is 0.7926 / 0.8243, which credits the table with everything the BODY earns on its own: a random frozen table (T6-frozen) already reaches **0.6632** on the same exam with a fresh body, so 80.5% of that ratio is floor, not table. On the correct metric — share above the random table, computed WITHIN one split — the transplant reads **81.0%** (seenwin) or **81.5%** (heldwin), not 96.2%. ⚠ **A second, smaller error rides on the first: 0.6632 is T6-frozen's HELDWIN accuracy** (`runs/t60_T6frozen_transformer_seed0/summary.json`; its seenwin is **0.6572**), so the widely-quoted ladder pairs seenwin values for baseline and A4 with a heldwin floor. Mixing splits inside a ratio moves the figure by 0.7 points. Split-matched references are now carried in `scripts/t64_armscore.py` (`REF`), and every share is computed within one split. The verdict A4 drew (the null's table is nearly as useful as the model's) is NOT overturned by the correction, but it was stated ~16 points too strongly, and the raw ratio must never be quoted again. Task 64 Block B measures what the remaining gap is made of. §60·4 |
+| Implicit in the Task 63 brief's Block B: "beyond 3,000 km no example ever contains both cities, so no gradient ever related them." | **False at this operating point, and measurably so.** Against the §51 per-pair replay tally, co-occurrence is **≥0.9999 in EVERY separation band** and **98.5%** of pairs beyond 4,500 km were actually LABELLED during training — the §13 row "a 3,000 km *radius* window admits pairs up to 6,000 km apart" in its sharpest form. What decays is supervision DENSITY (co-occurrence count 9,165 → 2,670, label count **90 → 18**), so Block B tests density, not co-occurrence versus frame. §59g |
+| Implicit in scoring a separation curve by R² per band. | **Variance restriction makes it uninterpretable.** The target's sd falls **0.728 → 0.116** in log units across the bands, and R² is taken against each band's own mean, so a narrow band is punished for being narrow: **T1 — a provably perfect frame — reads −0.87 / −6.13 / −8.62 / −8.65** above 1,000 km and would have tripped the brief's "T1 also decays, withdraw Block B" branch on an artifact. Scale-free median relative error is the admissible statistic. §59g |
+| §58·4 / §60·3 / §60·6 claim 4: A2 "destroys **74–76%** of the injected frame's global linear R²", "discards ~75% of the frame it was handed", "accuracy RISES as the frame decays". | **RETRACTED — the frame was not lost.** The 0.900 → 0.22 statistic (`t62_a2_backfill.lin_r2`) is R² of true xyz → TABLE, i.e. the frame's **share of table variance**. Decomposed: the frame's absolute variance **grew** 51–69% (0.0230 → 0.035–0.039) while off-frame variance grew **×50** (0.0026 → 0.126); the share fell because its denominator grew. In the decoding direction, held-out linear R² of true position goes **0.994 → 0.855 (−14%)**, MLP 0.995 → 0.973 (267 → 376 km). The brief's proposed replacement, "linear coordinate decodability fell 74–76%", is **also false** and was not written. §61·4 |
+| §47i: the model's table reads MLP **+0.971** (median 364–514 km) — quoted as its nonlinear positional content. | **In-sample, and not a held-out figure.** Under the field's standard random 80/20 city split with a CV-tuned 256-unit MLP, held-out R² is **+0.711 ± 0.015** (seed sd), median error **1,614 km**; the null reads **+0.811 / 1,140 km**. §47i's recipe reproduces its own in-sample number (+0.970), so the gap is the split, not the reader. Quote the held-out number. §61·3 |
+| §60·3 / §60·6: A2's accuracy "costs nothing"; "no cost" of the injected frame. | **Not licensed at three seeds.** A2 − baseline = −0.17 pts, 95% CI [−2.49, +2.16]; TOST at ±1.0 point fails (90% CI [−1.82, +1.49], p = 0.149). Say "not distinguishable from the baseline; equivalence within ±1 point not established". §61·2 |
+| §60·6: "A4's '96.2%' is withdrawn and replaced by **80.3%**". | **80.3% is itself the mixed-split figure** (seenwin numerator over the 0.6632 heldwin floor). Split-matched: **81.0% seenwin / 81.5% heldwin** (§60·13, §13 row above). Corrected in place. §61 |
+| §60·13's decomposition row "cost of FREEZING −2.10". | **Relabelled "freezing plus head start, confounded."** FROZEN-OWN's table had 60k steps of training before its fresh body trained 60k more; the baseline had 60k in total. What 60k extra steps buy at this width is +3.4 pts (S240, 60k → 120k, one seed, mid-schedule) or +3.9 pts (annealed 120k vs annealed 60k, 3 seeds each) — against a difference that is **+1.44 pts [+0.18, +2.71] at three seeds** (the one-seed 2.10 was high). The head start alone could account for all of it; freezing's own effect is not separable here. §61·5 |
+| §60·13 / §60·16: "the null's table is **~5.3 points** less useful than the model's own" (one seed per arm). | **Replicated and resized at three seeds: +4.31 pts seenwin, 95% CI [+2.69, +5.93]; +3.98 heldwin [+2.79, +5.18].** The dissociation holds; quote 4.3, not 5.3. The three TRANSPLANT seeds share null seed 0's table (no other parameter-matched null exists), so null-table variance is unmeasured. §61·5 |
+| §0 / §6: "the embedding table holds no global map". | **Qualified: no LINEARLY readable global map.** Held-out linear R² +0.205 (4,112 km); a one-hidden-layer MLP recovers +0.711 (1,614 km) on held-out cities, against ≤ 0 on every no-position control. The table holds little *linearly* readable position and a partial, nonlinearly readable one. §61·3 |
+
+
 ## §14 — Code changes and defects found  [INFRASTRUCTURE]
+
+### Defects found in Task 58
+
+| File | Defect | Fix |
+|---|---|---|
+| scripts/t50_score.py | `performance.flattened` thresholds at &#124;slope&#124; < 1e−4 per 1k, which sits **inside** §46's own tail-slope band (−2.4e−5 to −1.8e−4), so it labels ordinary ongoing descent as flattened | Not fixed in place (the flag is quoted in existing artifacts); **superseded** — `t58_blockB_report.py` refits the tail over three windows with 95% CIs and reports all three. The boolean must not be quoted. §54h |
+| scripts/stage_check.py | `newest()` called `.stat()` on gate paths without checking existence, while `stage_pairwise` already tolerated a missing gate in its status logic — so registering a stage gated on an in-flight run's later checkpoints crashed the entire checker | Fixed: `newest()` now skips paths that do not exist, so an unproduced gate reports GATE OPEN. §54i |
+| scripts/t57_blockC.py | The invented row was built once from NLPIN-b's curved frame and handed to every subject, making the linear pinned **positive control** a second negative control | Fixed before Task 58 (each subject's row is built from its own frame) and the corrected run is scored at §54f, where it is written up as a **methods worked example** rather than a §13 row |
 
 ### New modules
 
@@ -698,7 +787,7 @@ Three of the above — the run-name mismatch, the pipeline success banner, and t
 
 - **Scaling grid in flight** — d64 body-6.3M @120k, d64 body-1.2M @120k, and d16 body-6.3M at both 30k and 120k. The last isolates *body capacity*, the one axis never varied: d16→d64 added only 8.7% of parameters (all in the embedding table) yet +6.7 points, so "1M parameters is too few" is currently unsupported as a diagnosis. Watch train/held-out divergence — at 6.5M parameters against 18.3M labelled slots the binding constraint may switch to corpus size.
 
-- **Bilinear probe** — fit a bilinear/kernel readout from embedding *pairs* to log travel distance, held out on unseen pairs. If it succeeds where xyz probing fails, that identifies the frame as a warping optimized for log-distance readout rather than Euclidean geometry, converting the null into a positive RQ2 answer.
+- **Bilinear probe** — ✅ **BUILT AND ANSWERED, §59 (Task 63). It does not convert the null into a positive.** The readout has real power (T1 **+0.774** against T6-frozen **−0.003**, the widest calibration margin in the project) and the model reads a genuine **+0.629 ± 0.017** on unseen pairs and **+0.615** on unseen cities — but it ranks the subjects exactly as the per-city probes do (Spearman **+0.886**) and places the model **seventh of eight**, **0.118 R² below the set-blind null**. The frame is not a warping optimised for log-distance readout that coordinate probing missed; it is the same deficit, seen through a second target. Do not re-propose.
 
 - **Residual probe across seeds and interventions** — currently seed 0 only; d64 and long60k should be probed at depth given §10.
 
@@ -709,6 +798,8 @@ Three of the above — the run-name mismatch, the pipeline success banner, and t
 - **Never built** — §6.3 achievability ceiling at 1:10m coastline; §6.5 exposure analysis (data exists; 94/800 cities had zero exposure at V=800); `test_shard_roundtrip.py`; models on the `winf`/`w0`/`nullctl` controls.
 
 ## §16 — Suggested claim structure  [FOR THE PAPER]
+
+⚠ **SUPERSEDED BY §59l (Task 63), which is now the maintained claim spine.** The list below is kept for provenance only. It carries four values that are no longer current: **+29.2 points** (now +31.4, and against a *realisable lookup* rather than the retracted class-wide bound — §46a, §13), behavioural disparity **0.105** (now **0.0466 ± 0.0021** at this operating point — §57 c4), **"85% as positional"** (the margin is gone entirely — §48d), and it cites §37's registration decay for the unrewarded claim, which §54c narrowed to a fixed-subspace reading and **§58 A2 has since re-established on global linear R²**. Read §59l instead.
 
 Ordered by how well the evidence supports each, strongest first.
 
@@ -6292,6 +6383,13 @@ being measured by the same instrument.
 
 ### 35f · The diagonals are interpolation, and this is the finding that costs the most
 
+> ⚠ **Wording revised by Task 65 (§61).** The measurements below stand. The framing "is
+> interpolation" as a *dismissal* is withdrawn: a held-out city 31 km from a fitted one is
+> still a held-out city, a table with no location structure scores −0.00 on the same split
+> (§51b), and the random split is the literature's primary probe design (§61). Read this
+> section as "random-fold success holds over ~31 km and fails over ~810 km", not as
+> "random-fold success is an artifact".
+
 `swm/probes.py` has warned since V=800 that random city folds get easier as the vocabulary
 grows — "~100 km to the nearest fitted neighbour at V=800, and ~38 km at V=5000". Measured
 at V=9,521 for the first time, per cell:
@@ -6325,7 +6423,7 @@ The trained models are still well above the untrained model on the blocked diago
 (−0.20 against −0.50), so there is real sub-regional structure. But **"local charts,
 excellent within region" overstates what is there.** The charts are local in a much
 stronger sense than "region-sized": they are neighbourhood-sized, and most of the
-within-region diagonal is nearest-neighbour interpolation.
+within-region diagonal holds over the ~31 km random-fold distance and not over ~810 km. *(Task 65 wording: previously "is nearest-neighbour interpolation", read as a dismissal.)*
 ### 35g · Alignment ablation — `align_from_fit` against raw, everywhere
 
 **Verdict, over all 84 comparisons (21 tables × 2 designs × 2 readers): the alignment step
@@ -7632,8 +7730,9 @@ the trained numbers.
 **The answer: yes, Stage 3's number needs the same caveat.** Under a blocked holdout the
 trained arms land at **12.9–14.0** (MDS) against **untrained's 11.65** — that is, at or
 slightly *worse than* the no-structure reference, on blocks where a real global frame
-scores 0.0000. The local structure §40 measured is interpolation between fitted
-neighbours, exactly as the probe diagonal said.
+scores 0.0000. The local structure §40 measured holds between fitted neighbours ~31 km
+apart and not across an ~810 km block, exactly as the probe diagonal said. *(Task 65
+wording; the fact is unchanged.)*
 
 Two honest qualifications:
 
@@ -7930,3 +8029,10552 @@ so seeds 1 and 2 carry reportable timings and seed 0 does not. Arm 2's stalls ar
 93% / 94% / 88%: the pair-MLP is generation-bound, as the 742-wide null already was
 at 94.3%, so **no efficiency claim is reportable for either null** and their wall-clock
 measures the data pipeline rather than the model.
+
+## §43 — Task 47: the pinned-frame dose-response sweep  [KEY RESULT · METHOD · CORRECTIONS]
+
+Three axes on Task 46 Arm 1's operating point — rank of the pinned frame, initial signal
+fraction, free capacity — asking three things §42 raised and could not answer. Q-RANK: is
+the thing the model uses a 3-D coordinate system or a coarse scalar? Q-DOSE: is 0.302 a
+resting point the objective regulates toward, or an artifact of starting at 0.900?
+Q-CAPACITY: does the model build the warped local map because it needs it, or because it
+has 61 spare dimensions?
+
+Everything below shares §42's frozen operating point, the same `R = frames.random_R(64,
+3, 12345)` (asserted by sha `c4507027a1a6ec1b` before use), the same `X` (sha
+`3907782cacde29a1`), the same region file (`da1ccf45741825eb`), and — verified, not
+assumed — the **same frozen exam**, 6,239 seenwin / 5,882 heldwin adversarial triples,
+reached by pointing every cell at `--shared-run t46sp`.
+
+### 43a · The rank ladder, and what the model is actually handed
+
+`X` is ECEF, so a raw coordinate axis is not a spatial variable anybody would hand a model
+on purpose. The nested ladder is therefore built on the PCA rotation of `X` (`V`, forced
+to a proper rotation by flipping only its last column, so ranks 1 and 2 do not depend on
+that convention), with the pinned map at rank r being `S_r = (X V)[:, :r] @ R[:, :r]ᵀ` —
+the **first r columns of the one frozen R**, so span(R₁) ⊂ span(R₂) ⊂ span(R₃).
+
+| rank | var. of X | r(lat) | r(sin lon) | r(cos lon) | r(mean log dist) | reading |
+|---|---|---|---|---|---|---|
+| PC1 | 57.8% | +0.26 | **+0.95** | −0.49 | +0.08 | east–west |
+| PC2 | 26.4% | −0.15 | +0.28 | **+0.83** | **+0.50** | Eurasia ↔ Americas |
+| PC3 | 15.8% | **−0.95** | +0.00 | −0.23 | −0.14 | latitude |
+
+**This is worth stating plainly because it constrains what P1 can conclude.** Rank 1 hands
+the model an *east–west* scalar, not a remoteness scalar and not latitude. PC1 and PC2
+together span the equatorial plane; latitude only arrives at rank 3. The remoteness signal
+that §8's retracted PC1 claim was about lives mostly in PC2 (r = +0.50), not PC1
+(r = +0.08). So "rank 1 suffices" and "the model uses a remoteness scalar" are *different*
+statements here, and the second does not follow from the first.
+
+At r = 3 the ladder spans the **same** 64-dim subspace §42 pinned: `X V Rᵀ` and `X Rᵀ`
+differ by the orthogonal map `V` acting inside span(R). Checked rather than argued — the
+rank-3 initialiser's complement is bit-identical to Task 46 Arm 1's, its row norms are
+identical, and its pinned part is related to Task 46's by exactly `V` (orthogonality error
+1.8e-08). A linear reader is invariant to that, so registration and the ablation are
+unchanged; only the coordinates *inside* the subspace are relabelled.
+
+### 43b · Construction: seven initialisers, both tolerances exact
+
+`E = √f·a·S_r + F`, `F` projected onto the complement of span(R_r) and rescaled. Because
+`pinned` and `F` are row-wise orthogonal, rescaling `F` to `(1−f)c²` lands **both**
+constraints exactly rather than approximately.
+
+| cell | rank | f | d_embed | d_free | row-norm RMS err | signal-fraction err | init residual | complement leak |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 1 | 0.900 | 64 | 63 | **0.0e+00** | 1.1e-16 | 1.3e-16 | 7.8e-18 |
+| A2 | 2 | 0.900 | 64 | 62 | **0.0e+00** | 0.0e+00 | 3.0e-16 | 1.9e-17 |
+| B1 | 3 | 0.300 | 64 | 61 | **0.0e+00** | 0.0e+00 | 3.3e-16 | 4.0e-17 |
+| B2 | 3 | 0.600 | 64 | 61 | **0.0e+00** | 0.0e+00 | 3.2e-16 | 3.3e-17 |
+| C1 | 3 | 0.900 | 11 | 8 | **0.0e+00** | 1.1e-16 | 1.7e-16 | 1.4e-17 |
+| C2 | 3 | 0.900 | 24 | 21 | **0.0e+00** | 0.0e+00 | 1.2e-16 | 1.1e-17 |
+| C3 | — | — | 8 | 8 | (no pinned frame — capacity control) | | | |
+
+Row-norm RMS matches the width-matched baseline's *bit for bit* (identical float), not to
+16 dp. The target `c` is measured from a real `SetTransformer` at the cell's own d_embed
+— 0.15986292 at 64, 0.09797992 at 24, 0.06650685 at 11 — so a narrow arm starts at the
+scale a narrow baseline starts at, which is the invariant that makes C1/C2 readable
+against C3.
+
+**Deviation, stated:** `R` is 64×3 and is not conformable at another width, so C1 and C2
+redraw it by the same generator at the new width, `frames.random_R(d, 3, 12345)`. This is
+forced by the fact that d_embed *is* the changed variable on that axis. The particular
+random 3-dim subspace of R^d is arbitrary at init in any case — the model has no preferred
+basis before training — so nothing is smuggled in, but the C1/C2 pinned subspace is not
+literally the A/B cells' subspace and must not be quoted as if it were.
+
+### 43c · Q-RANK, part 1: the per-rank ablation, on §42's own checkpoints
+
+No new training. Task 46 pinned `S = X Rᵀ` on raw ECEF axes; the rank ladder is the PCA
+rotation of the same subspace, so coordinate direction `v_j` maps to embedding direction
+`q_j = R v_j`, and `Q = R V` is orthonormal with span(Q) ≡ span(R) (asserted in code, not
+argued). Ablating `Q[:, :k]` on a Task 46 checkpoint is exactly "remove what a rank-k arm
+would have been handed". Control at each k: a random k-dim subspace **of the complement**,
+5 draws. Seenwin, 3 seeds, mean ± seed sd.
+
+| k | pinned-arm drop | control drop | ratio | **share of k=3 effect** | baseline drop | baseline ratio |
+|---|---|---|---|---|---|---|
+| **1** (east–west) | **0.1698 ± 0.0212** | 0.0046 | **36.8×** | **80.5%** | 0.0065 ± 0.0037 | 0.5× |
+| **2** (+ Eurasia–Americas) | **0.2778 ± 0.0445** | 0.0064 | **43.7×** | **131.7%** | 0.0086 ± 0.0069 | 0.3× |
+| **3** (+ latitude) | **0.2109 ± 0.0229** | 0.0082 | **25.7×** | 100.0% | 0.0255 ± 0.0122 | 0.7× |
+
+The k=3 row **reproduces §42b exactly** (0.2109, control 0.0082, 25.7×), which is the
+consistency check on the rank machinery: had `Q` not spanned `R`, it would not.
+
+Two results, and the second was not predicted by anyone.
+
+**P1's antecedent holds.** The task recorded ">60% of the rank-3 effect at rank 1" as the
+threshold at which "the model uses a global frame" overstates the case. Rank 1 recovers
+**80.5%**. One direction — carrying 17.4–18.8% of total table energy against a 1/64 =
+1.6% null — does four fifths of the work. On the ablation evidence, what a rank-3-trained
+model leans on is **substantially a single scalar**, and B1's phrasing needs narrowing.
+With the caveat 43a insists on: that scalar is an **east–west** coordinate, not remoteness.
+
+**Removing two of the three pinned directions hurts more than removing all three.**
+0.2778 against 0.2109, in every seed individually (ratios 1.22, 1.34, 1.38), heldwin too
+(0.2344 vs 0.1744). A partially-ablated frame is *worse than an absent one*. The natural
+mechanism — offered as a hypothesis, not a result — is that at k=2 the model still sees a
+frame, but one with the entire longitude plane zeroed, so every city collapses onto a
+latitude line and the frame reports confidently wrong east–west separations; at k=3 there
+is no frame left and the complement's local map takes over unopposed. If that is right,
+the 25.7× of §42b *understates* reliance, because the k=3 ablation lets the model fall
+back cleanly.
+
+**Scope, explicitly.** This is a *reliance decomposition on rank-3-trained models*. It
+measures what a model that had all three directions leans on. It is **not** the same
+question as whether a model *given only* rank 1 trains as well — that is the A1/A2 axis,
+and it is running. The two can disagree, and P1 is not settled until they are read
+together.
+
+### 43d · Q-DOSE, sharpened: the absolute energy cannot move
+
+The task asked whether the fraction converges or the absolute energy converges, to
+distinguish "regulates a ratio" from "regulates a magnitude". Measuring it on §42's own
+snapshots settles half the question before any new run finishes: the energy in span(R_r)
+is **218.9881 at every one of the ten checkpoints, in all three seeds** — the pin holds it
+fixed by construction, at exactly `f·c²·V`. It is not a free quantity and never was.
+
+So the only thing that moves is the complement, and the test restates cleanly. At 60k,
+f = 0.3 / 0.6 / 0.9 pin the numerator at 73.0 / 146.0 / 219.0. If the three arms land on a
+**common fraction**, their complements must have grown to *different* absolute sizes to
+get there, and the objective is regulating a ratio. If instead they land on a **common
+complement magnitude**, the fractions must differ (≈0.13 / 0.23 / 0.31), and the ratio is
+incidental. §42's numbers reproduce exactly under this instrument — 0.900 → 0.3019 /
+0.3256 / 0.3252, complement grown 4.56× / 4.32× / 4.32× — so the B-axis reads against a
+verified baseline.
+
+### 43e · Method notes and one correction to §42
+
+**A silent CPU fallback nearly cost the sweep.** `gpusrv11`, this project's usual host,
+enumerates four `/dev/nvidia*` nodes but has three GPUs (minor numbers 0, 1, **3**);
+`cuInit()` returns 101 (`CUDA_ERROR_INVALID_DEVICE`) and `torch.cuda.is_available()` is
+False for every ordinal, every UUID, and no mask at all. `nvidia-smi` is entirely healthy,
+so nothing looks wrong. `train_fresh.py` prints `warning: CUDA unavailable, training on
+CPU` and **carries on**, which unattended converts an 18-hour sweep into nothing. Every
+Task 47 cell now runs behind a preflight that aborts instead, and the post-run audit greps
+the log for the fallback string and marks the run void. The sweep runs on gpusrv07/10/13.
+
+**Correction to §42's stall figure.** The Task 47 brief quotes "Task 46 transformer arms
+ran 0.49–0.51% stalled". That holds for seeds 1 and 2 (0.72%, 0.58% at 60k) but **not for
+seed 0, which finished at 14.8%** — above the 10% figure the same brief sets as an abort
+threshold. Task 46 Arm 1 seed 0 is therefore a run that would not have been accepted under
+Task 47's own gate. Nothing in §42's accuracy or ablation numbers depends on wall-clock,
+and stall does not change the data or the model, only how long the run waits; but the
+figure was mis-stated and seed 0's timing is not comparable to seeds 1 and 2.
+
+**Throughput, and why the config diff stayed at 2 entries.** Seven concurrent cells over
+140 cores across three hosts does not work at the baseline's 20 generation workers: the
+hosts saturate (load 83/80 and 43/40) and `gen_stall` crossed the 10% abort gate on three
+cells (c1 10.3%, b2 11.2%, c3 11.1%), with c2 alone on a 20-core host reaching **27.9%**.
+The obvious fix — thin each cell to 13 workers — is **wrong, and measurably so**:
+generation, not CPU contention, is the binding constraint, and 13 workers cannot feed the
+GPU. The cells ran at **1.4 it/s and 46% stall** against **3.2 it/s and 4.5%** at 20. The
+lever that controls stall is how many cells share a host, not how thin each one is. The
+sweep therefore runs **5 concurrent cells at the baseline's 20 workers** (gpusrv10 ×4,
+gpusrv13 ×1), which keeps the machine diff against the §33 baseline at exactly **2 real
+entries** for A1/A2/B1/B2 — the same two §42 reported — 3 for C1/C2 (+`d_embed`) and 1 for
+C3 (`d_embed` alone). Audited per cell on the **key set**, not on a count, since what the
+brief forbids is an *unexplained* entry.
+
+**Orphaned generation workers, and a stall figure that was not real.** Killing a
+`train_fresh` parent leaves its `multiprocessing-fork` children with PPID 1, still
+spinning at 100% CPU and matching no obvious pattern. **238 of them** survived one restart
+of this sweep and silently starved the relaunched cells to 0.95 it/s at 52% stall — a
+number that looked like a generation-capacity result and was an artifact of the previous
+round's corpses. `.scratch/reap_orphans.sh` (PPID-1 workers only, so it cannot touch a
+live arm) now runs at the end of every cell. **Any stall figure measured while a previous
+round's workers were still alive is void**, which covers the 46%/52% readings above; they
+are quoted here only as the diagnosis, never as capacity measurements.
+
+### 43f · Step-0 registration: P4's first half confirmed, and a ceiling the rank axis imposes
+
+Measured on the seven initialisers before any training, through `task45_traj.measure`
+unchanged. Primary transfer cell throughout: (embed_table, four_fit_one, linear,
+ecef_abs, align_from_fit), split_rng 0, region file @ `da1ccf45741825eb`.
+
+| cell | rank | f | d_embed | **registration @0** | Procrustes global | per-region median |
+|---|---|---|---|---|---|---|
+| A1 | 1 | 0.900 | 64 | **−7.245** | 0.4238 | 0.4134 |
+| A2 | 2 | 0.900 | 64 | **−3.339** | 0.1594 | 0.3381 |
+| B1 | 3 | 0.300 | 64 | **+1.0000** | 0.0002 | 0.5885 |
+| B2 | 3 | 0.600 | 64 | **+1.0000** | 0.0000 | 0.1178 |
+| C1 | 3 | 0.900 | 11 | **+1.0000** | 0.0000 | 0.1123 |
+| C2 | 3 | 0.900 | 24 | **+1.0000** | 0.0000 | 0.0591 |
+| rank 3 / f 0.900 / d 64 | 3 | 0.900 | 64 | **+1.0000** | 0.0000 | 0.0043 |
+| *Task 46 Arm 1's own initialiser* | 3 | 0.900 | 64 | ***+1.0000*** | — | — |
+
+**P4's step-0 half holds.** Every rank-3 cell reproduces Task 46 Arm 1's step-0
+registration exactly, at every f and every width — which is the check that the PCA
+relabelling inside span(R) changed nothing a linear reader can see. (The brief asks for
+"+0.963 territory". That figure is **`prior_injected`'s**, from §37 — an *unpinned* table.
+Task 46 Arm 1's own step-0 registration is **+1.0000**, and §42 already flags it as an
+identity rather than a measurement: the constraint holds `E R ≡ P R`. The two should not
+be conflated, and the rank-3 cells match the right one.)
+
+**Registration is not comparable across the rank axis, and now we know by how much.** A
+rank-r arm pins r of the three coordinate directions, so an `ecef_abs` reader can recover
+at most r of them from the frozen part and must find the rest in a complement that at step
+0 is pure noise. The ceiling therefore falls with rank — **+1.000 → −3.34 → −7.25** as
+r goes 3 → 2 → 1 — and A1's −7.25 at *initialisation* sits near the random-init endpoint
+(§37: baseline −9.98, shuffled control −9.21) while carrying a perfectly clean east–west
+coordinate. **A1's registration trajectory must be read against −7.245, not against zero
+and not against the other cells.** Quoting the rank axis in one registration column
+without this row would manufacture a decay that is an artifact of the design.
+
+### 43g · Q-RANK settled on the existing checkpoints: it is a 3-D frame, and the nested ladder ranks it backwards
+
+43c's nested series says rank 1 recovers 80.5% of the full ablation effect, which by the
+brief's rule (">60% ⇒ substantially a scalar") would force B1's phrasing to narrow. Two
+further measurements on the same checkpoints say that reading is an **artifact of the
+ordering**, and both point the same way.
+
+**Weight mass, per direction** (`proj.weight`, the only layer that reads the table;
+squared mass on q_j, null 1/64 = 1.56%). **Single-direction ablation**: q_j removed *on
+its own*, control = one random direction in the complement, 5 draws. 3 seeds, seenwin.
+
+| direction | table energy | **read-out weight mass** | **ablated alone** | × control |
+|---|---|---|---|---|
+| **q1** east–west (PC1, 57.8% of X's variance) | **0.1834** | 0.1112 (7.1× null) | 0.1698 ± 0.0212 | 64.9× |
+| **q2** Eurasia–Americas (PC2, 26.4%) | 0.0840 | 0.1421 (9.1× null) | 0.2228 ± 0.0247 | 85.1× |
+| **q3** latitude (PC3, 15.8%) | **0.0502** | **0.1677 (10.7× null)** | **0.2932 ± 0.0169** | **112.0×** |
+| *control (1 random dim)* | — | — | *0.0026* | 1× |
+| *all three removed together* | 0.3176 | 0.4210 | *0.2109 ± 0.0229* | 25.7× |
+
+Baseline arms, same directions: 0.0065 / 0.0041 / 0.0134 against their own 0.0082 control
+— nothing, as they should be.
+
+**Three things follow.**
+
+**1. The model uses a genuine 3-D frame, not a scalar.** Every direction individually
+costs 65–112× its control, and read-out weight is spread across all three (11.1 / 14.2 /
+16.8 %, each 7–11× null) rather than concentrated on one. A model using an east–west
+scalar would leave q2 and q3 near the 1.56% null; they are an order of magnitude above it.
+**P1's antecedent holds on its stated test and its conclusion does not follow.** The
+">60% at rank 1" rule is confounded: it measures how much *spatial variance* the
+PCA-leading direction carries, not how much the model *relies* on it.
+
+**2. Reliance runs opposite to spatial variance.** The model writes the most energy into
+east–west (0.183) and the least into latitude (0.050), but reads latitude hardest
+(weight mass 0.168) and is hurt most by losing it (0.293). Weight mass and single-direction
+ablation agree on the ordering exactly — q3 > q2 > q1 — which is the *reverse* of the PCA
+ordering the rank ladder is built on. Two instruments, one conclusion, and neither is the
+nested series.
+
+**3. A mutilated frame is worse than no frame.** Removing q2 alone (0.2228) or q3 alone
+(0.2932) costs **more** than removing all three (0.2109), and so does the nested q1+q2
+(0.2778). This generalises 43c's k=2 anomaly: whenever the model is left a frame with some
+axes zeroed, it reads confidently wrong positions from it; when the frame is gone entirely
+it falls back on the complement's local map. So **§42b's 25.7× understates reliance** —
+the full-subspace ablation is the *gentlest* of the seven ways to break this frame.
+
+**Consequence for the rank axis, stated before its runs land.** A1 hands the model rank 1
+= east–west, **the direction it relies on least**; latitude arrives only at rank 3. So the
+A1/A2 arms test "does the PCA-leading direction suffice", not "does one direction
+suffice", and a weak A1 would be evidence about *which* coordinate was handed over, not
+about dimensionality. This is a property of the nested-PCA design the brief specifies
+(§2, "rank 1 = the single direction of greatest spatial variance"), it is not fixable
+after the fact, and the rank axis must be reported with it attached.
+
+### 42e · Arm 2 — the width-matched null, and what it does to §11/§12
+
+`null_width128` is the pair-MLP null retrained at hidden width **128** — the transformer's
+residual-stream width — three seeds, same corpus, same 60k steps, same frozen exam. This
+breaks parameter matching on purpose, so the 742-wide parameter-matched null is reported
+beside it and never merged with it.
+
+**Parameter counts, all three configurations:**
+
+| configuration | total params | embedding table | body |
+|---|---|---|---|
+| transformer (d_embed 64, 128×6) | 1,807,809 | 609,344 | 1,198,465 |
+| pair-MLP, hidden 742 (**parameter**-matched) | 1,808,417 | 609,344 | 1,199,073 |
+| pair-MLP, hidden 128 (**width**-matched) | 659,009 | 609,344 | **49,665** |
+
+Width-matching shrinks the null's *body* **24×**. Neither matching is neutral: one equalises
+capacity and mismatches width, the other equalises width and mismatches capacity by more
+than an order of magnitude. Any claim has to name which it rests on.
+
+`pos_vs_setmean`, MLP reader, 3 seeds (the null now has three checkpoints — §38's
+defect (e), "3 transformer seeds against 1 null", is closed):
+
+**`city_random`:**
+
+| model | width | L0 | L1 | L2 | L3 | L4 | L5 | L6 |
+|---|---|---|---|---|---|---|---|---|
+| null_width128 | 128 | +0.943 ±0.006 | +0.886 ±0.008 | +0.710 ±0.020 | +0.636 ±0.036 | — | — | — |
+| null 742 (1 seed) | 742 | +0.935 | +0.913 | +0.651 | +0.719 | — | — | — |
+| transformer | 128 | +0.264 ±0.017 | +0.950 ±0.013 | +0.958 ±0.008 | +0.947 ±0.007 | +0.935 ±0.007 | +0.918 ±0.010 | +0.914 ±0.011 |
+
+**`four_fit_one`: every cell negative for both models at both widths** — null_width128
+−0.720…−0.856, null 742 −0.660…−0.842, transformer −0.381…−0.664. No depth claim rests on
+this design.
+
+Slopes with bootstrap CIs, and heights, reported separately:
+
+| series | slope / layer | CI95 | height |
+|---|---|---|---|
+| null_width128, L0–L3 | **−0.1098** | [−0.1765, −0.0568] | +0.794 |
+| null 742, L0–L3 | −0.0908 | [−0.2614, +0.0681] | +0.805 |
+| transformer, L1–L6 | **−0.0090** | [−0.0138, −0.0043] | +0.937 |
+| transformer, L0–L6 | +0.0665 | [−0.0123, +0.1783] | +0.841 |
+
+**Three conclusions.**
+
+1. **The width was never the explanation.** Retrained at the transformer's own residual
+   width, the null lands on top of the 742-wide one — +0.943 vs +0.935 at L0, +0.710 vs
+   +0.651 at L2 — and declines at a statistically indistinguishable rate. §11a's confound
+   is real as a methodological defect but is **not** what produced the level comparison.
+   A4's PCA read said the same thing by a different route; the retrain confirms it.
+2. **§11/§12's null still does not replicate, and this rules out the last benign
+   explanation.** §11 had the null declining **0.341 → 0.101**; here it runs
+   **0.943 → 0.636** at matched width, three seeds, tight seed sd (0.006–0.036). The
+   discrepancy survives retraining, so it is a property of the operating point (V=9,521,
+   n=250, 3,000 km windows), not of the null's architecture. §11/§12's heights should not
+   be carried forward.
+3. **"Opposing-sign curves" is withdrawn.** Compared like-for-like — hidden layers against
+   hidden layers — **both slopes are negative**, and the transformer's L1–L6 CI excludes
+   zero. The transformer only "rises" if L0 is included, and its L0–L6 slope has a CI
+   spanning zero. L0 is a pre-attention embedding site with no counterpart among the
+   null's hidden layers, so including it is not a like-for-like comparison. **What is
+   real and robust is the decline *rate*: the null falls 12× faster** (−0.110 vs −0.009),
+   with non-overlapping CIs, and sits 0.14 lower in height.
+
+### 43h · Round A: four of seven cells, seed 0 only
+
+A1, B1, C1 and C3 completed 60,000 steps (4.5–4.6 h each, **gen_stall 0.6–1.3%**, pin
+residual max 1.1–2.2e-07 over 60 assertions, no CPU fallback, config diff exactly the
+named keys). A2, B2 and C2 did not launch — the driving session ended before the second
+round was dispatched — so **every cell below is single-seed**, against a pinned-arm seed
+sd of 0.0183 (§42). Nothing here is a two-point claim; the cells are quoted as single
+observations and the sd bar is the one that matters when reading them.
+
+| cell | rank | f | d_embed | d_free | **seenwin** | heldwin | steps→loss<0.10 | weight mass on span(R_r) | null |
+|---|---|---|---|---|---|---|---|---|---|
+| **A1** | 1 (east–west) | 0.900 | 64 | 63 | **0.7931** | 0.7950 | 1,400 | 7.38% | 1.56% |
+| **B1** | 3 | 0.300 | 64 | 61 | **0.8173** | 0.8137 | 1,600 | 31.77% | 4.69% |
+| **C1** | 3 | 0.900 | 11 | 8 | **0.7939** | 0.7837 | 2,200 | 55.58% | 27.27% |
+| **C3** | — | — | 8 | 8 | **0.7407** | 0.7351 | 2,900 | — | — |
+| *reused: rank 3 / f 0.900 / 61 free* | 3 | 0.900 | 64 | 61 | *0.8131 ± 0.0183* | — | *1,200/1,300/1,400* | *42.10%* | *4.69%* |
+| *§33 baseline* | — | — | 64 | 64 | *0.8243 ± 0.0033* | — | *1,900* | *4.25–4.79%* | *4.69%* |
+
+**Q-DOSE: P2 is refuted, in both of its directions.** The dose axis at matched rank and
+matched free capacity:
+
+| f_init | fraction in span(R) @60k | absolute (pinned, fixed by construction) | complement ‖·‖_F | total ‖·‖_F |
+|---|---|---|---|---|
+| **0.300** | **0.0700** | 73.00 | **31.15** | 32.30 |
+| **0.900** | **0.3176 ± 0.0136** | 218.99 | **21.70** | 26.27 |
+
+The fractions do not converge (0.070 vs 0.318), so the objective is **not regulating a
+ratio**; the complement magnitudes do not converge either (31.15 vs 21.70), so it is
+**not regulating a magnitude**. **0.302 is not a resting point — it is what f = 0.900
+gives.** The recorded prediction offered "converges ⇒ target" or "f=0.300 stays near
+0.300 ⇒ capacity-driven"; neither happened. f = 0.300 falls *proportionally further*
+(4.3×) than f = 0.900 does (2.8×).
+
+And the sign is the informative part: **the arm handed less frame builds a bigger free
+representation** — complement 31.15 against 21.70, total table norm 32.30 against 26.27,
+1.5× the total energy. The model substitutes for a weak frame rather than settling toward
+a fixed one. Consistent with that, B1's usage ratio is **2.0×** (drop 0.0713, control
+0.0355) against the f=0.900 arm's 25.7×, on the seed-matched baseline's 0.99× — at
+f = 0.300 the model largely does the work itself, and lands **0.8173**, the closest to
+baseline of any pinned arm.
+
+**Q-CAPACITY, the readable half.** C1 and C3 are matched on *free* capacity (8 dimensions
+each) and differ in whether a 3-D frame is bolted on. **C1 0.7939 vs C3 0.7407: the pinned
+frame is worth +0.0532** at severe bottleneck, where at 61 free dimensions it was worth
+nothing (§42: free, deficit inside the seed sd). Weight mass on the frame rises to
+**55.6%** — but its null rises too (3 of 11 = 27.3%), so the ratio over null *falls* to
+2.0× from the wide arm's 9.0×. Steps-to-loss ordering is monotone in how much usable
+structure the model starts with: 1,200–1,400 (rank 3, wide) < 1,400 (rank 1) < 1,600
+(f=0.300) < 1,900 (baseline) < 2,200 (C1) < 2,900 (C3). **C2 did not run, so the capacity
+axis has two of its three points and the C1/C2/C3 triple the brief requires is
+incomplete.**
+
+**Rank axis, read against 43f's ceiling.** A1's registration goes −7.245 → −7.918, i.e.
+flat against its own rank-1 ceiling, while C3 (no frame at all) goes −7.772 → −8.691.
+B1 and C1 hold +1.0000 throughout, the identity §42 already flagged. A1's accuracy
+**0.7931** is 0.0312 below baseline, 1.7× the pinned seed sd — the largest deficit of any
+d_embed=64 pinned arm, and exactly what 43g predicted from handing over the direction the
+model relies on least. **A2 did not run**, so the rank axis has rank 1 and rank 3 and not
+the middle point.
+
+### 43i · The complete seed-0 grid, and the five recorded predictions
+
+All seven cells reached 60,000 steps, verdict OK from their own manifests: **gen_stall
+0.5–1.3%**, **pin frame residual max 1.1–2.2e-07** over 60 assertions each against the
+1e-4 abort threshold, no CPU fallback, config diff exactly the named keys (2 for A1/A2/B1/
+B2, 3 for C1/C2, 1 for C3). **Every cell is single-seed**, against a pinned-arm seed sd of
+**0.0183** (§42) — 5.5× the baseline's 0.0033. Nothing below is a two-observation claim.
+
+| cell | rank | f | d_emb | d_free | **seenwin** | heldwin | steps→<0.10 | weight mass | null | × null | ablation drop | control | ratio | energy@60k | complement ‖·‖ | complement coherence @60k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 1 | 0.900 | 64 | 63 | 0.7931 | 0.7950 | 1,400 | 7.38% | 1.56% | 4.7× | +0.0898 | +0.0071 | 12.7× | 0.1858 | 30.98 | 787 km [743, 820] |
+| A2 | 2 | 0.900 | 64 | 62 | 0.8024 | 0.7948 | 1,300 | 24.58% | 3.12% | 7.9× | +0.1765 | +0.0121 | 14.6× | 0.2473 | 25.82 | 453 km [429, 482] |
+| *reused* | *3* | *0.900* | *64* | *61* | *0.8131 ± 0.0183* | — | *1,200–1,400* | *42.10%* | *4.69%* | *9.0×* | *+0.2109* | *+0.0082* | *25.7×* | *0.3176* | *21.70* | *418 km [304, 485]* |
+| B1 | 3 | 0.300 | 64 | 61 | **0.8173** | 0.8137 | 1,600 | 31.77% | 4.69% | 6.8× | +0.0713 | +0.0355 | **2.0×** | **0.0700** | 31.15 | 518 km [485, 540] |
+| B2 | 3 | 0.600 | 64 | 61 | **0.8189** | 0.8101 | 1,300 | 43.76% | 4.69% | 9.3× | +0.2164 | +0.0158 | 13.7× | **0.1891** | 25.02 | 313 km [220, 389] |
+| C1 | 3 | 0.900 | 11 | 8 | 0.7939 | 0.7837 | 2,200 | 55.58% | 27.27% | **2.0×** | +0.2265 | +0.0915 | 2.5× | 0.3449 | 8.48 | **102 km [46, 144]** |
+| C2 | 3 | 0.900 | 24 | 21 | 0.8064 | 0.8052 | 1,600 | 42.65% | 12.50% | 3.4× | +0.2811 | +0.0762 | 3.7× | 0.2750 | 14.73 | 353 km [126, 378] |
+| **C3** | — | — | 8 | 8 | **0.7407** | 0.7351 | 2,900 | — | — | — | — | — | — | — | 15.85* | 194 km [57, 419]* |
+| *§33 baseline* | — | — | 64 | 64 | *0.8243 ± 0.0033* | — | *1,900* | *4.25–4.79%* | *4.69%* | *1.0×* | — | — | *0.5–1.0×* | *0.037–0.045* | — | *604 ± 88* |
+
+\* C3 has no pinned frame; those two figures are the **whole table**, not a complement.
+
+**P1 (Q-RANK) — antecedent holds, conclusion refuted.** §43g settled this on three seeds
+before the rank arms landed: the nested rank-1 ablation recovers 80.5%, but read-out weight
+mass and single-direction ablation both order reliance q3 latitude > q2 > q1 east–west,
+the reverse of the PCA ladder, and each direction alone costs 65–112× its control. The
+training arms agree: **accuracy rises monotonically with rank (0.7931 → 0.8024 → 0.8131)
+and so does usage (12.7× → 14.6× → 25.7×)**. A rank-1 arm is the *worst* wide arm, not an
+equal one. **B1's phrasing stands: the model uses a global frame, not a scalar.**
+
+**P2 (Q-DOSE) — refuted.** Energy in span(R) at 60k is **0.0700 / 0.1891 / 0.3176** for
+f = 0.300 / 0.600 / 0.900. Three distinct values, near-linear in f_init (gaps 0.119,
+0.129), no common resting point. The complement magnitudes do not converge either — they
+run the *other* way, 31.15 / 25.02 / 21.70 — so it is neither a regulated ratio nor a
+regulated magnitude. **0.302 is not a target; it is what f = 0.900 produces.** The arm
+handed the least frame builds the largest free representation and barely uses what it was
+given (ratio **2.0×** at f = 0.300 against 25.7× at f = 0.900), and lands **0.8173** —
+with B2's 0.8189, the two closest cells to baseline in the whole sweep.
+
+**P3 (Q-CAPACITY) — confirmed on both clauses, with a caveat that reverses its meaning.**
+As d_free shrinks 61 → 21 → 8, complement coherence falls **418 → 353 → 102 km**
+(CIs [304,485], [126,378], [46,144] — the 61-vs-8 separation is clean, the middle point
+overlaps both), and raw weight mass on span(R_r) rises **42.10% → 42.65% → 55.58%**,
+above 42.1% as predicted. But the *null* rises faster (4.69% → 12.50% →
+27.27%), so **relative** concentration collapses, **9.0× → 3.4× → 2.0×**. The model is not
+substituting toward the frame; it simply has fewer dimensions to put anything in.
+What the squeeze does change is whether the frame is worth having: **C1 0.7939 vs C3
+0.7407, +0.0532** at 8 free dimensions, where at 61 free dimensions the same frame was
+free (−0.0112, 0.61× seed sd). **The warped local map is not a spare-capacity artifact —
+but the frame's usefulness is entirely a capacity phenomenon.**
+
+**P4 (consistency) — holds.** Every rank-3 cell reproduces Task 46 Arm 1's step-0
+registration exactly (+1.0000, §43f), and the rank-3 cells at other doses land within the
+pinned seed sd of it (B1 0.38×, B2 0.30×).
+
+**P5 (accuracy) — fails for three of six.** Deficits against baseline in units of the
+pinned seed sd: A1 **1.70×**, C1 **1.66×**, A2 **1.20×** (outside); C2 0.98×, rank 3
+0.61×, B2 0.30×, B1 0.38× (inside). "All arms with rank ≥ 1 land within the pinned arm's
+seed sd of baseline" is **false**: it holds at rank 3 and at low dose, and fails at rank 1,
+rank 2, and severe bottleneck. Single-seed, so each verdict is one observation.
+
+**One result nobody predicted: the optimisation speed-up is not graded by how much
+geometry you supply.** Steps to loss < 0.10: rank 1 **1,400**, rank 2 **1,300**, rank 3
+1,200–1,400 — flat within resolution, and all well under baseline's 1,900. One pinned
+direction buys essentially the entire speed-up while buying only 40% of the accuracy
+recovery and half the usage. Dose behaves the same way (f = 0.600 reaches 1,300, matching
+f = 0.900). What is graded by rank and dose is *reliance*, not *convergence speed*.
+
+**Not run:** seeds 1 and 2 for every cell, and the A1L arm (rank 1 pinned on **latitude**
+instead of PC1) whose three initialisers are built and which §43g argues is the only clean
+test of the rank axis, since the nested PCA ladder hands over the model's least-relied-on
+direction first. Both are the obvious next task.
+
+#### 42e-i · Target scope, and the comparability audit against A4
+
+**Target: `pos_vs_setmean` only.** Verified from the artifact — `t46_b_depth.json` contains
+exactly one target across all 90 cells. Neither `position_xyz` (+0.909 identity-only) nor
+`water_barrier` (0.7695 / 0.5000) enters Arm 2 at any layer, under either design, for
+either null. The two targets §41c found identity-contaminated are absent by construction,
+not filtered afterwards, so no Arm 2 number needs a contamination caveat. `pos_vs_setmean`
+is the target that **passed** the identity control (+0.028 source-only, −0.760 under the
+full 8,405-column design, against an observed +0.9).
+
+A4 and Arm 2 attack the same question by different routes — reduce the wide null's
+dimension, versus retrain it narrow. For them to be read against each other everything
+except the manipulation has to match. Audited:
+
+| axis | A4 | Arm 2 | |
+|---|---|---|---|
+| target | `pos_vs_setmean` | `pos_vs_setmean` | ✔ |
+| fold designs | `city_random`, `four_fit_one` | `city_random`, `four_fit_one` | ✔ |
+| readers | linear + MLP | linear + MLP | ✔ |
+| site sample | `acts_seed{s}.npz`, 40,000 destination tokens | same file, same 40,000 | ✔ |
+| city folds | `folds_for(design, cid, region, n_cities, seed=0)` | identical call | ✔ |
+| fit / eval tokens | 10,000 / 6,000 | 10,000 / 6,000 | ✔ |
+| token draw | `default_rng(12345)` | `default_rng(12345)` | ✔ |
+| **seeds** | **1 (seed 0)** | **3 (seeds 0,1,2)** | ✘ |
+| **site transform** | **PCA to k, fitted on fit rows (whitens)** | **raw activations** | ✘ (the manipulation) |
+
+Two differences, both deliberate. A4 is single-seed because its grid is 5 k × 11 sites × 2
+designs and the MLP reader costs minutes per fold; Arm 2 is three-seed because the null
+was retrained. And A4's sites are whitened by construction — that is what "reduce to k"
+means here — while Arm 2's are raw. Everything else is bit-for-bit the same pipeline.
+
+#### 42e-ii · Both nulls at every layer, and which matching a claim rests on
+
+`city_random`, `pos_vs_setmean`, MLP reader:
+
+| layer | null_128 (**width**-matched) | null_742 (**parameter**-matched) | transformer (128) |
+|---|---|---|---|
+| L0 | +0.943 ±0.006 (n=3) | +0.935 (**n=1**) | +0.264 ±0.017 |
+| L1 | +0.886 ±0.008 (n=3) | +0.913 (**n=1**) | +0.950 ±0.013 |
+| L2 | +0.710 ±0.020 (n=3) | +0.651 (**n=1**) | +0.958 ±0.008 |
+| L3 | +0.636 ±0.036 (n=3) | +0.719 (**n=1**) | +0.947 ±0.007 |
+| L4–L6 | — | — | +0.935 / +0.918 / +0.914 |
+
+⚠ The 742 column is **one checkpoint** (`t39_d64_pairmlp_seed0`) read once per seed loop.
+Its zero dispersion is an artifact of that, not agreement across seeds, and it is written
+n=1 here for that reason. Only `null_128` has genuine seed variation.
+
+**Which matching a claim rests on.** Neither comparison is clean alone. *Width*-matched
+puts the null's body at 49,665 parameters against the transformer's 1,198,465 — a 24×
+capacity deficit. *Parameter*-matched puts its sites at 742 dimensions against 128 — the
+§11a confound. **The claim "the width confound does not explain the level comparison" rests
+on the pair**: both nulls start near +0.94 at L0 and fall to +0.64/+0.72 by L3, so moving
+between the two matchings changes the curve by less than the effect being explained. Any
+single-matching claim should name its matching.
+
+One substantive difference between them: **the width-matched null declines monotonically**
+(+0.943 → +0.886 → +0.710 → +0.636) while **the parameter-matched null does not** — it dips
+to +0.651 at L2 and rises to +0.719 at L3. The retrained null gives the cleaner curve, and
+its slope is correspondingly better determined (CI excludes zero; the 742 null's does not).
+
+#### 42e-iii · Do the two routes agree? Yes.
+
+Slope of R² against layer index, `city_random`, MLP reader, transformer fitted over L1–L6:
+
+| route | null slope | CI95 | transformer slope | CI95 | ratio |
+|---|---|---|---|---|---|
+| A4, k=8 | −0.1703 | [−0.2136, −0.1368] | −0.0091 | [−0.0386, +0.0176] | 18.8× |
+| A4, k=16 | −0.1867 | [−0.2398, −0.0756] | −0.0388 | [−0.0719, −0.0068] | 4.8× |
+| A4, k=32 | −0.1782 | [−0.2598, −0.0400] | −0.0303 | [−0.0434, −0.0171] | 5.9× |
+| A4, k=64 | −0.1685 | [−0.2701, −0.0282] | −0.0155 | [−0.0209, −0.0124] | 10.9× |
+| A4, k=128 | −0.1212 | [−0.1749, −0.0167] | −0.0054 | [−0.0111, −0.0021] | 22.4× |
+| **Arm 2, null_128 retrained** | **−0.1098** | **[−0.1765, −0.0568]** | **−0.0090** | **[−0.0138, −0.0043]** | **12.2×** |
+| Arm 2, null_742 raw | −0.0908 | [−0.2614, +0.0681] | −0.0090 | [−0.0138, −0.0043] | 10.1× |
+
+**The two routes agree, and not weakly.** Every null slope is negative and lands in
+−0.09…−0.19; every transformer L1–L6 slope is negative and lands in −0.005…−0.039; the
+null falls 5–22× faster on both routes, and Arm 2's retrained-null CI [−0.177, −0.057]
+sits inside the envelope A4's k-sweep traces. Reducing a wide null's dimension and
+retraining a narrow one give the same answer, which is the strongest form this conclusion
+could take: **the width mismatch was a real methodological defect but was never the cause
+of the level comparison.**
+
+The one place they differ is precision, not direction: A4's k=128 whitened column and Arm
+2's raw 742 column both estimate the same object and give −0.121 and −0.091, but the raw
+742 slope's CI spans zero because that null's curve is non-monotonic at L3. That is a
+property of the 742 checkpoint, visible in both routes, and is the reason the retrained
+128-wide null is the better instrument even though it is the one with the capacity deficit.
+
+## §44 — Task 48: the embedding-dimension sweep on the registration axis  [CAPACITY · KEY RESULT · INFRASTRUCTURE]
+
+*Status: infrastructure landed 2026-09-02; Stage 0 (ladder parameterisation) and the 15-run
+sweep follow below as they complete.*
+
+The question. Every number in this project comes from `d_embed=64`, chosen before
+registration was a measured quantity. §29b measured **accuracy** across widths (d16→d64
++6.67 pp at 4.0 σ; d64→d128 +0.27 pp at 0.6 σ, question closed). **Registration has never
+been measured at any width but 64.** A5 established the two axes are decoupled —
+registration spans 9.10 points against 0.0191 of accuracy, the slope CI contains zero and
+the sign flips — so §29b constrains this sweep not at all, and "64 is best" is a statement
+about accuracy only.
+
+The hypothesis comes from §43's capacity cells: at 61 free dims a pinned frame is worth
+−0.0112 (0.61 sd, a non-difference); at 8 free dims the same frame is worth +0.0532
+(C1 0.7939 vs C3 0.7407). That comparison is **single-seed against a seed sd of 0.0183, and
+C1 carries `d_embed=11` against C3's 8** — three extra dimensions, all of them free
+coordinates. It cannot carry the claim and is labelled suggestive, not established, in §43.
+Task 48 asks the question properly, with no pinning and no width mismatch: **does an
+ordinary model, given less room, build a global frame it was never handed?**
+
+### 44a · gpusrv11's GPUs were never dead, and the fix needs no root
+
+§28c-i concluded that gpusrv11's CUDA failure was a dead GPU requiring admin, and the
+project treated the host as CPU-only from 2026-08-20 onward — including in §28d, which
+listed its "40 idle cores" as slack reachable only through cross-host streaming that was
+never built. **The dead card is real; the inference from it was wrong**, and it cost a
+3-GPU host for about two weeks.
+
+What is actually true, read from the driver rather than from `nvidia-smi`:
+
+| source | GPUs seen |
+|---|---|
+| `/proc/driver/nvidia/gpus/` (kernel module) | **four** — `3d:00.0`, `60:00.0`, `b1:00.0`, `da:00.0` |
+| `nvidia-smi` | **three** — `3d:00.0`, `60:00.0`, `da:00.0` |
+
+`0000:b1:00.0` (UUID `b63c46fb…`, **device minor 2**) is registered with the kernel module
+and invisible to `nvidia-smi`. `lspci -vv` shows it wedged: `Mem-`, `BusMaster-`, every BAR
+`[virtual]` — the kernel never mapped it.
+
+The failure mode that matters is the ordering. `cuInit(0)` itself returns **101**, and it
+enumerates every device minor **before `CUDA_VISIBLE_DEVICES` is applied**. That is why the
+error is invariant to the variable — measured at `0`, `1`, `2`, `3` and `0,1,2`, all 101 —
+and why every attempt to select around the dead card failed. It is not a torch fault
+(`libtorch_cuda.so` is an intact 906 MB cu121 build), not driver/toolkit skew (580.159.04 /
+CUDA 13.0, backward compatible), and not MIG (Turing does not support it:
+`No MIG-supported devices found`). `torch.cuda.get_arch_list() == []` is downstream of the
+failed init, not evidence of a CPU-only build.
+
+**Fix, no root:** mask the dead minor inside an unprivileged mount namespace —
+`unshare -rm`, then bind a healthy device node over `/dev/nvidia2`. Installed as
+`scripts/gpurun`. Masking the `/proc` entry instead does **not** work; CUDA asks the driver
+by ioctl, not through `/proc`.
+
+Verified after the mask: `cuInit → 0`, three devices, **three distinct correct UUIDs**
+(`b26260d2`, `24e34190`, `ca978e76` — exactly the healthy three, no aliasing), `sm_75` in
+the arch list, matmul agreeing with CPU on all three, a 300-step optimiser loop, pinned-host
+H2D, and a 1.4 GiB allocation. Under a real `train_fresh.py` load all three GPUs drew work
+(94% / 24% / 97% utilisation, 3,655 MiB each).
+
+This also unblocks §27e's standing note that the n=35→n=250 GPU ratio "could not be
+measured — CUDA does not initialise on this box".
+
+**Standing rule this produces:** when `nvidia-smi` and `/proc/driver/nvidia/gpus/` disagree
+on GPU count, the surplus entry is a `cuInit` poison pill and `CUDA_VISIBLE_DEVICES` cannot
+route around it. Check the two against each other before concluding a host is unusable.
+
+### 44b · A trainer can spin invisibly for six days after its queue drains
+
+`t39_d128 seed0` was found running on gpusrv12 having consumed **6 d 09 h** of wall-clock
+for a job whose measured cost is 5 h 37 m. Its 18 surviving generation workers were at
+**0.0% CPU in aggregate** with one defunct; the parent was pinned at 100% in `Rl`, holding
+3,648 MiB of GPU. The queue had drained and the consumer was spinning on it forever.
+
+It was invisible for two compounding reasons, and both are the reportable part:
+
+1. **Its log was truncated out from under it.** `run39.sh` opens the log with `>`, keyed on
+   `{tag}_{arch}_seed{seed}` only — not on host. When the same arm was relaunched on
+   gpusrv09 it clobbered `logs/t39_d128_transformer_seed0.log`, and the gpusrv12 process
+   kept writing to an unlinked-in-effect offset. The completed gpusrv09 run's `EXIT=0`
+   sits in that file, so every check said the arm was done.
+2. **Nothing watches `stall_fraction` for saturation.** A stall of 100% is
+   indistinguishable from a slow host in the only place it is recorded.
+
+Killed 2026-09-02. No result depended on it — the arm's reportable numbers came from the
+gpusrv09 run. Detection checks required by §7 of the Task 48 spec, so this failure class
+costs minutes rather than six days:
+
+- log paths carry `$(hostname)` and the PID, and are opened with `>>` not `>`;
+- a run whose `stall_fraction` exceeds 0.98 over any two consecutive report intervals
+  aborts with a non-zero exit rather than spinning;
+- the run manifest is written atomically at end and is the *only* success artifact — an
+  `EXIT=0` line in a shared log is not evidence that a specific host's run completed.
+
+### 44c · The cluster is gpusrv01–17, and cores are the binding resource
+
+§28d-iii's scan (2026-08-25) recorded gpusrv01–12. **The fleet is 01–17**; 13–17 were never
+surveyed and are among the best hosts available. Re-scanned 2026-09-02:
+
+| host | logical cores | GPUs | other users | note |
+|---|---|---|---|---|
+| gpusrv14 | 40 | 4× Quadro RTX 4000 | none | clean |
+| gpusrv15 | 40 | 4× Quadro RTX 4000 | none | clean |
+| gpusrv11 | 40 | 3× Quadro RTX 4000 | none | usable via `gpurun` (§44a) |
+| gpusrv13 | 40 | 4× Quadro RTX 4000 | zwf8qy | idle |
+| gpusrv16 | 40 | 4× Quadro RTX 4000 | pw7nc | idle |
+| gpusrv12 | 40 | 4× Quadro RTX 4000 | none | freed by §44b |
+| gpusrv10 | 80 | 4× Quadro RTX 4000 | as8hu, rge9ts | best generation host |
+| gpusrv09 | 40 | 4× RTX 4000 Ada | qgg5se, qxc4fh | |
+| gpusrv01 | 20 | 4× Quadro RTX 4000 | none | core-starved |
+| gpusrv02–08, 17 | 20 | 4× RTX 4000 Ada | 1–4 each | core-starved; 17's GPU0 in use |
+
+**`d_embed` does not move wall-clock; cores do.** From the §29b sweep logs, controlled for
+host and concurrency (gpusrv10, two concurrent runs): d16 = 3.64 / 3.69 it/s, d64 = 3.68 /
+3.72 it/s — d64 marginally *faster*, within noise. What moves wall-clock is the generation
+stall:
+
+| run | host | stall | it/s | wall (60k) |
+|---|---|---|---|---|
+| d64 seed1 | gpusrv10, 2-up | 0.5% | 3.68 | **4 h 34 m** |
+| d64 seed2 | gpusrv10, 2-up | 0.5% | 3.72 | **4 h 31 m** |
+| d16 seed0 | gpusrv10, 2-up | 1.6% | 3.64 | **4 h 36 m** |
+| d16 seed1 | gpusrv10, 2-up | 1.6% | 3.69 | **4 h 33 m** |
+| d16 seed2 | gpusrv04, 20 cores | 47.8% | 3.07 | 5 h 27 m |
+| d32 seed0 | gpusrv08, 20 cores | 48.8% | 3.01 | 5 h 34 m |
+| d128 seed0 | gpusrv09 | 49.1% | 2.99 | 5 h 37 m |
+
+Rule of record: **~40 logical cores per concurrent run** for sub-2% stall. 20-core hosts sit
+at ~48% and cost an extra hour per run, so they are excluded from Task 48 entirely. Sweeps
+are sized on cores, never on width.
+
+### 44d · Stage 0: the ladder is width-parameterised, and d=64 reproduces bit-for-bit
+
+`task45_stage0.py:93` built the shared subspace as `R = F.random_R(64, 3, R_SEED)` — a
+literal 64. Since every synthetic table is `X @ R.T` and `R` is (d, 3), the whole ladder
+was pinned to one width, and `table_random(n, d, row_norms, …)` additionally matches T6's
+row norms to a reference table. **The ladder is therefore a different instrument at every
+width and cannot be copied**, which is the open item Task 48 had to clear before any
+registration number at a new width meant anything.
+
+`d` is now a parameter of `load_world`, `real_table` and `build_table`, with the default
+held at 64. T6 refuses to build at a width whose trained table does not exist yet rather
+than silently matching another width's norms; the untrained row is built at the width
+being scored. Scoring goes through the unmodified production path — the same
+`transfer_matrix` / `transfer_blocked` / `F.diagonal`, same regions, same `split_rng`,
+same folds, same readers. No parallel scorer was written.
+
+**G1 — the positive control holds at every width.** T1 under the primary cell
+(`embed_table`, `four_fit_one`, `linear`, `ecef_abs`, `align_from_fit`):
+
+| d | 4 | 8 | 16 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|
+| T1 `four_fit_one` linear | **+1.0000** | **+1.0000** | **+1.0000** | **+1.0000** | **+1.0000** | **+1.0000** |
+| positive cells | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+
+**No width is dropped.** This is the expected structural result rather than a lucky one:
+T1 is a linear isometric embedding of the same 3-D map into d dimensions, so a linear
+reader inverts it exactly at any d ≥ 3, and `numpy.linalg.matrix_rank(T1)` is 3 at every
+width. It is worth stating explicitly because it means **P5 has no work to do** — every
+width in the sweep has a working probe — and because a T1 that did *not* read +1.000
+would have indicted the parameterisation rather than the width.
+
+**G2 — d=64 reproduces Task 45 Stage 0.** Checked not against the eight numbers that
+reached §35b but against **every scored cell of every stored artifact** in
+`runs/aug29/t45_s0` — 2,784 numeric cells per table. Headline agreement:
+
+| table | §35b | re-scored | Δ |
+|---|---|---|---|
+| T1 `4f1` linear | +1.000 | +1.0000 | 1.11e-16 |
+| T1 `1f1` MLP | −5.017 | −5.0174 | 0.00 |
+| T2_mid `4f1` linear | +0.5006 | +0.5006 | 7.77e-16 |
+| T6_random | −7.805 | −7.8053 | 0.00 |
+| untrained | −7.802 | −7.8016 | 0.00 |
+| T3_charts | −19.434 | −19.4339 | 1.47e-11 |
+| baseline seed 0 | −9.84 | −9.8369 | **0.00** |
+| baseline seed 1 | −9.57 | −9.5682 | **0.00** |
+| baseline seed 2 | −10.54 | −10.5414 | **0.00** |
+
+σ reproduces at 0.0665 / 0.1337 / 0.1724, and `R` at d=64 is byte-identical to the
+original literal. **All eight required tables reproduce, over 22,272 numeric cells**, and
+the three real checkpoints are bit-identical — as they must be, since a checkpoint row
+does not depend on `R` at all (`real_table` loads it from disk) and therefore exercises no
+parameterised code. Stage 0 ran 01:36→02:36, one hour against a three-hour time box.
+
+**One methodological correction to the gate itself.** The first version compared all
+fields under a single absolute tolerance of 1e-4 and reported T1 as FAILING at 1.28e-03.
+The whole discrepancy was in `offset_km` on the inadmissible `latlon` target — a quantity
+in **kilometres**, where 1.28e-03 is 1.3 metres against a ~1,000 km value, a relative
+error of 1e-9. Every *dimensionless* field (R², spread ratios, counts) agreed to
+≤7.1e-08. Judging a distance in kilometres by a tolerance written for a correlation is a
+units error, not a strict test; the gate now holds km-valued fields to a relative
+tolerance and dimensionless ones to the absolute 4 dp asked for.
+
+**Cost, for sizing future sweeps.** T1_global (the expensive `FULL` variant, which also
+computes both city-fold diagonals and the latlon target) costs **12.3–13.2 CPU-min per
+width at d ≤ 32**, essentially flat in d. The d=64 tables are far more expensive — the
+MLP reader's cost scales with input width, and the three real checkpoints dominate the
+whole Stage 0 wall-clock. **The ladder is cheap at exactly the widths this sweep needs
+it** and expensive only at the width already on disk.
+
+### 44e · The init rule holds per-element sd constant, so row norms vary 4× across the sweep
+
+§1 required this to be stated rather than discovered later. `ModelConfig.embed_init_std`
+is **0.02** and `nn.init.normal_(self.embed.weight, std=cfg.embed_init_std)` applies it
+per element, unconditioned on width. So the rule holds **per-element sd constant**, not
+row-norm and not 1/√d, and row-norm RMS therefore scales as 0.02·√d:
+
+| d | 4 | 8 | 16 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|
+| achieved row-norm RMS | 0.04016 | 0.05669 | 0.08006 | 0.11314 | 0.13844 | **0.15986** |
+| 0.02·√d | 0.04000 | 0.05657 | 0.08000 | 0.11314 | 0.13856 | 0.16000 |
+| ratio to d=64 | 0.251 | 0.355 | 0.501 | 0.708 | 0.866 | 1.000 |
+
+The d=64 figure reproduces the 0.15986 on record for the baseline exactly.
+
+**This is a confound and must be visible in every norm-based reading.** Row norms span
+**3.98×** across the sweep, so `emb_row_norm_mean`/`sd`, `frac_rows_norm_moved_50pct`
+(which thresholds on a *relative* move and is therefore the safer of the two), and T6 —
+whose whole construction is row-norm matching — are all width-dependent by construction
+before any training happens. Registration under the primary cell is invariant to a global
+rescaling of the table, so the headline axis is not affected; anything reported in raw
+norm units is.
+
+### 44f · The ladder is width-invariant — which had to be measured, not assumed
+
+Stage 0 built the full ladder at every width. Primary cell throughout
+(`embed_table`, `four_fit_one`, `linear`, `ecef_abs`, `align_from_fit`); each column is
+that width's OWN ladder, built on the same `R_SEED=12345` so the ladder is nested:
+
+| table | d=4 | d=8 | d=16 | d=32 | d=48 | d=64 | spread |
+|---|---|---|---|---|---|---|---|
+| **T1** global | +1.0000 | +1.0000 | +1.0000 | +1.0000 | +1.0000 | +1.0000 | 0.0000 |
+| **T2_hi** (→0.9) | +0.9000 | +0.9000 | +0.9000 | +0.9001 | +0.9001 | +0.9001 | 0.0001 |
+| **T2_mid** (→0.5) | +0.5000 | +0.5000 | +0.5001 | +0.5002 | +0.5004 | +0.5006 | 0.0006 |
+| **T2_lo** (→0.1) | +0.1002 | +0.1008 | +0.1011 | +0.1030 | +0.1049 | +0.1084 | 0.0082 |
+| **T3** charts | −19.4367 | −19.4435 | −19.4203 | −19.4180 | −19.4260 | −19.4339 | 0.0255 |
+| **untrained** | −7.7683 | −7.7714 | −7.7774 | −7.7879 | −7.7938 | −7.8016 | 0.0333 |
+
+The σ each T2 rung needs is near-identical across widths (hi 0.0654–0.0667, mid
+0.1319–0.1337, lo 0.1706–0.1749), and every rung hits its target to four decimals.
+
+**Every rung of the ladder sits in the same place at every width.** T3 — the chart model
+that the whole registration axis is calibrated against — moves by **0.026 across a 16×
+range of d**, against a baseline seed sd of **0.51**. The untrained rung moves 0.033.
+
+**Why this matters, and why it still had to be built.** The spec's requirement to rebuild
+at every width was correct and is now *vindicated rather than falsified*: the question
+"does a probe reading 16 numbers read the same as one reading 64" had never been asked,
+and the answer turns out to be yes to within 1/15th of a seed sd. That converts a
+methodological worry into a measured fact, and it has a strong consequence for how Task 48
+is read — **a change in registration across widths is attributable to the model, not to
+the instrument.** Had the ladder moved by points rather than hundredths, the entire sweep
+would have been confounded and no cross-width comparison could have been quoted at all.
+
+Two caveats kept explicit:
+
+1. **T6 is the one rung that may not be width-invariant**, and it is deferred by
+   construction: it matches row norms to *that width's trained table*, and §44e measured
+   row norms varying 3.98× across the sweep. It is built once the sweep lands.
+2. The `ck_untrained` rung drifts slightly but **monotonically** with d (−7.768 → −7.802
+   from d=4 to d=64). The magnitude is negligible against seed sd; the monotonicity is
+   noted because it is the same direction the trained tables would move under a pure
+   dimensionality effect, and anything sub-0.05 in the trained curve should therefore not
+   be read as a model effect.
+
+**Cost, measured, for sizing future sweeps.** The whole per-width remainder — σ
+calibration by bisection plus T2×3, T3 and untrained — completed on a single 20-core host
+per width in well under an hour, run five-wide across `gpusrv02`–`gpusrv06`. Stage 0 end
+to end was **01:36 → 02:36, one hour against a three-hour box**, and the dominant cost was
+not the new widths at all but re-scoring the three d=64 *checkpoints* for G2, because the
+MLP reader's cost scales with input width. **The ladder is cheap exactly where this sweep
+needs it.**
+
+## §45 — Task 49: scoring out the width sweep, and three corrections  [METHOD · CORRECTIONS]
+
+### 45a · §42's stall figure, and the withdrawal of "the fastest arm measured"
+
+§42 reported that "the Task 46 transformer arms ran 0.49–0.51% stalled". Read from the
+histories, that is true of seeds 1 and 2 (0.72%, 0.58% at 60k) and **false of seed 0,
+which finished at 14.8%** — above the 10% abort threshold Task 47's own brief sets, so
+Task 46 Arm 1 seed 0 is a run the later gate would have rejected. This was recorded in
+§43's body on 2026-08-31 and **never entered the §13 register**, where retractions are
+supposed to live. A correction that exists only in prose has not been made; it is entered
+now.
+
+**The efficiency claim it supports does not survive.** §42: `subspace_pinned` crosses
+loss < 0.10 at 1,200 / 1,300 / 1,400, "mean 1,300, the fastest arm measured, ahead of
+`prior_injected`'s 1,433". Per seed, with stall:
+
+| arm | seed 0 | seed 1 | seed 2 | mean | mean excl. stall > 10% |
+|---|---|---|---|---|---|
+| `subspace_pinned` | 1,200 *(stall 14.99%)* | 1,300 | 1,400 | 1,300 | **1,350 (n=2)** |
+| `prior_injected` | 1,300 | 1,400 | 1,600 | **1,433** | 1,433 (n=3) |
+| `shuffled_coords` | 1,800 | — | — | 1,800 | 1,800 |
+
+Excluding the stalled seed leaves 1,350 against 1,433 — still ordered the same way, but
+the clean seeds are **{1,300, 1,400} against {1,300, 1,400, 1,600}**: identical but for a
+single 1,600 outlier that supplies the entire gap. Against a seed spread of ~150 steps,
+83 steps is below this project's own non-difference threshold. **Restated: `subspace_pinned`
+is indistinguishable from `prior_injected` on convergence speed.** Both remain clearly
+ahead of `shuffled_coords` (1,800) and baseline (1,900); that part stands.
+
+Noted separately, because it cuts the other way: **steps-to-loss is a step count, not a
+wall-clock**, so stall arguably should not disqualify a seed for this metric at all. On
+all three seeds the mean is 1,300 against 1,433 — a 133-step gap, still under the seed
+spread. The claim fails under either treatment, which is why it is withdrawn outright
+rather than re-scoped to the clean seeds.
+
+### 45b · A gated stage whose gate passed and which never ran
+
+Task 48's entire post-sweep chain — T6 at five widths, fifteen scorings, the coherence
+sweep, the report — was gated on completed run manifests. The fifteen manifests landed at
+**16:34**. The parent process had already exited, so **the gate never re-fired**, and
+`runs/sep02/t48_report.json` sat as a 1,017-byte dry-test stub reporting "no manifest" for
+runs that had been complete for over an hour. Every component worked. Nothing errored.
+
+This is the third instance of one failure family:
+
+| | the artifact | why it looked fine |
+|---|---|---|
+| §41e (A7) | a §33 cell scored from a checkpoint later replaced | the JSON existed and parsed |
+| §44b | `EXIT=0` in a log another host had truncated | the line was real, from a different run |
+| §45b | a report stub for completed runs | it correctly said "no manifest" — for a state 1 h stale |
+
+In each case the artifact exists, is well-formed, and is stale, and **"not yet" is
+indistinguishable from "never" without asking when the gate passed.** `scripts/stage_check.py`
+now makes that a checkable condition: a stage is flagged when its gate is satisfied AND
+its output is missing, or older than the newest input the gate names. Run against the
+state that produced this section it flags all five Task 48 stages, which is the point.
+
+### 45c · The floor does NOT move with width — the §1 artifact concern does not arise
+
+Task 49 §1 set out a reasonable worry: T6 and untrained might not be width-invariant,
+because a random d=4 table has fewer directions along which a probe can extrapolate
+off-scale, so a d=4 floor might sit far closer to zero than d=64's −7.805. If so, **raw
+registration rising as d falls would be the null rather than the hypothesis**, and the
+whole sweep would have to be read as a gap above each width's own floor.
+
+Measured, with T6 built at every width against that width's own trained table:
+
+| d | 4 | 8 | 16 | 32 | 48 | 64 | spread |
+|---|---|---|---|---|---|---|---|
+| **T6** random | −7.7748 | −7.7704 | −7.7749 | −7.8017 | −7.8219 | −7.8053 | **0.0515** |
+| **untrained** | −7.7683 | −7.7714 | −7.7774 | −7.7879 | −7.7938 | −7.8016 | **0.0333** |
+| **floor** = max | −7.7683 | −7.7704 | −7.7749 | −7.7879 | −7.7938 | −7.8016 | **0.0333** |
+| T1 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | 0.000 |
+| T3 | −19.4367 | −19.4435 | −19.4203 | −19.4180 | −19.4260 | −19.4339 | 0.0255 |
+
+**The floor moves by 0.033 across a 16× range of width, against a baseline seed sd of
+~0.5 — one fifteenth of the noise.** The premise does not hold.
+
+The mechanism the brief anticipated is real; it simply is not what sets the level. §35's
+P3 established that these large negatives are dominated by the **fit/eval centroid
+offset** — granting the offset moves T3 from −19.43 to a constant −0.905 while the raw
+value swings with the offset magnitude. That offset is a property of the region geography,
+not of the embedding width, so the floor inherits the geography's width-independence.
+Dimensionality governs how much *room* there is to extrapolate; the centroid displacement
+governs how far the probe actually goes, and it is the second that dominates.
+
+**Consequence for how Task 48 is read.** The gap is still the quantity to lead with —
+it is the formulation that stays correct if the floor ever does move, and it costs
+nothing — but with a flat floor it carries the same information as the raw value, and
+**the raw curve is not an artifact of the metric.** The report computes the floor range
+explicitly and states which case it is in, rather than assuming either.
+
+### 45d · Task 47's C3 reproduces against the width-matched ladder
+
+C3 (`d_embed=8`, `embed_pin: None`) is an ordinary unpinned model at width 8 — the same
+cell as Task 48's d=8 arm. Its registration was measured at **−8.6906**, but before any
+d=8 ladder existed. Re-read against d=8's own floor (−7.7704): **gap −0.9201**,
+normalised −0.1049.
+
+Against this sweep's three independent d=8 cells (−9.1568 / −8.7383 / −8.7487, mean
+**−8.8813 ± 0.2387**), C3 sits **0.80 seed sd away** (delta +0.1907). Provenance verified
+identical on both sides before comparing. **Two independent realisations of the same cell
+agree**, which is the outcome that was wanted and is worth recording as such: it is the
+first direct cross-task reproduction of a registration number in this project.
+
+### 45e · Task 48 read out: registration improves as width falls, and no width builds a frame
+
+*Provenance for every cell below: (site=`embed_table`; fold_design=`four_fit_one`;
+reader=`linear`; target=`ecef_abs`; alignment=`align_from_fit`; split_rng=0;
+region_file=`t43_region.npz`@`da1ccf45741825eb`; d_embed as stated; 3 seeds per width).
+Every width is read against **its own** ladder. All 15 runs completed with
+stall ≤ 0.61%, so no efficiency claim is voided.*
+
+**The headline table.** `floor = max(T6, untrained)` at that width; `gap = trained − floor`;
+`normalised = (trained − floor) / (T1 − floor)`.
+
+| d | **gap** | seed sd | normalised | raw | floor | accuracy (seen) | coherence km |
+|---|---|---|---|---|---|---|---|
+| 4 | **−1.109** | 0.206 | −0.126 | −8.877 | −7.768 | 0.6563 ± 0.0154 | 94 ± 41 |
+| 8 | **−1.111** | 0.239 | −0.127 | −8.881 | −7.770 | 0.7495 ± 0.0133 | 374 ± 234 |
+| 16 | **−1.258** | 0.523 | −0.143 | −9.033 | −7.775 | 0.7687 ± 0.0111 | 471 ± 54 |
+| 32 | **−1.685** | 0.790 | −0.192 | −9.473 | −7.788 | 0.8014 ± 0.0190 | 346 ± 105 |
+| 48 | **−2.038** | 1.238 | −0.232 | −9.832 | −7.794 | 0.8193 ± 0.0037 | 525 ± 128 |
+| 64 | **−2.181** | 0.503 | −0.248 | −9.982 | −7.802 | 0.8243 ± 0.0033 | 604 ± 88 † |
+
+† d=64's coherence is §41's reference, not re-run here. d=64 is reused from t39 and has no
+step-wise trajectory (§44d), so it contributes an endpoint only.
+
+**P1 — the direction holds, is statistically real, and does not amount to building a
+frame.** The gap is **monotone across all six widths**, and the trend survives the test
+this project uses for a width effect (A5's precedent: does the slope CI contain zero?).
+Regressing the 18 seed-level gaps on log₂(d): **−0.287 per doubling, 95% CI
+[−0.502, −0.072], CI excludes zero**, Spearman ρ = −0.564. The crude range/sd heuristic
+would have called this flat (1.072 points against a pooled seed sd of 0.583, 1.8 sd) and
+would have been wrong — range discards the ordering, and with a monotone six-point curve
+the ordering is most of the evidence.
+
+**But the gap is negative at every width, including the tightest squeeze.** The best any
+width manages is **−1.109 at d=4**. A negative gap means the trained table transfers
+*worse than a random table of the same width* — the §35 finding, reproduced at every
+width. Squeezing moves the model **toward** its floor and never across it. On the
+normalised ladder the model travels from −0.248 to −0.126: it closes half its distance to
+a random table and gets nowhere near T1's +1.000.
+
+**So the capacity hypothesis is answered, and the answer is no.** A squeezed model does
+not build a frame it was never given. What capacity pressure buys is a real but small
+reduction in how badly the table misregisters — 1.07 points out of the 8.8 that separate
+the trained table from T1 — and it is bought at **16.8 pp of adversarial accuracy**
+(0.8243 → 0.6563 from d=64 to d=4). That is the trade the sweep was built to price, and
+it is a bad one.
+
+**The §1 artifact concern does not arise (§45c).** The floor moves 0.033 across the sweep,
+so raw and gap carry the same information here; the gap is reported because it is the
+formulation that stays correct, not because it changed the answer.
+
+**P2 — holds.** Accuracy falls monotonically with width on both exam splits: seenwin
+adversarial 0.6563 → 0.8243, heldwin 0.6663 → 0.8146 across d=4→64, with seed sd
+0.003–0.019. **Cross-check against §29b:** measured d16→d64 is **+0.0556** against §29b's
+**+0.0667** — agreeing in sign and magnitude, 1.1 pp apart, comfortably inside the
+combined seed spread. No disagreement to flag.
+
+**P3 — holds.** Coherence length falls with width, A2 protocol exactly (nearest-fitted
+sweep, bootstrap CI over cities, R²=0 crossing, 10/25 km skipped as unreachable):
+**+90.6 km per doubling of d, 95% CI [+25.8, +155.4]**, CI excludes zero, ρ = +0.564.
+`outside_fit_extent_frac` is **0.000–0.003 out to 810 km** and only 0.043 at 1,546 km, so
+as in A2 the collapse is *structure running out*, not extrapolation failure. The d=4 value,
+**94 ± 41 km**, sits essentially on Task 47's C1 complement (102 km at 8 free dims). The
+curve is not monotone — d=32 (346 km) dips below d=16 (471 km) — and the d=8 seed spread
+is enormous (104 to 530 km), so per-width values below d=16 should not be quoted without
+their intervals.
+
+**P4 — PR sits far below d at every width, and never saturates.** Participation ratio
+1.99 / 3.12 / 4.00 / 4.82 / 6.44 / 7.17 at d = 4 / 8 / 16 / 32 / 48 / 64; as a fraction of
+width, **0.50 → 0.39 → 0.25 → 0.15 → 0.13 → 0.11**. `dim_95` runs 3 / 6 / 11 / 21 / 33 / 44
+and `entropy_dim` 2.5 / 4.1 / 6.2 / 8.8 / 12.7 / 15.3. The prediction was that PR would
+saturate at large d; instead it **keeps growing sub-linearly and never plateaus**. There is
+no width at which extra capacity visibly stops being used — the model spreads into whatever
+it is given, at a steadily diminishing rate. P4 as stated does not hold; the honest
+statement is that PR is *always* far below d and the ratio falls smoothly with width.
+
+**The plateau prediction is refuted, in the opposite direction.** §4 attributed the
+training plateau to collapsing high-dimensional scatter onto a low-dimensional arrangement,
+predicting that a narrower table should shorten it. Steps to train loss < 0.10:
+**4,133 / 2,933 / 2,467 / 2,333 / 1,933 / 1,900** at d = 4 / 8 / 16 / 32 / 48 / 64. The
+plateau is **2.2× LONGER at d=4 than at d=64** — it lengthens as d falls. Whatever sets the
+plateau, it is not high-dimensional scatter that a narrow table escapes.
+
+**Diagonals.** Within-region readout, median linear R²: `city_random` **+0.281 / +0.463 /
++0.535 / +0.597 / +0.689 / +0.748** and `city_blocked` **−0.744 / −0.427 / −0.662 /
+−0.799 / −0.487 / −0.195** across d = 4 → 64. The random-fold diagonal degrades steadily as
+width falls; the blocked diagonal is negative at every width and does not order cleanly in
+d. Procrustes disparity against true coordinates is **0.982–0.990 at every width** — flat,
+and near the 1.0 that means "no better than the centroid".
+
+**Trajectory.** The gap is ≈0 at step 0 at every width (the untrained table *is* the
+floor), separates by ~5k steps, and is essentially settled by 20k. Width ordering emerges
+early and persists: at 5k the gap is already −1.14 at d=4 against −1.66 at d=48.
+
+**What this supersedes.** §43's capacity crossover (C1 0.7939 vs C3 0.7407) is single-seed
+and confounded by an 11-vs-8 width mismatch (§13). Task 48 asks the question with no
+pinning and no mismatch across six widths and three seeds, and finds a real but small
+directional effect that never reaches the floor. **The capacity reading of §43 does not
+survive.**
+
+### 45f · A reader that returns `null` for a field it never had
+
+`t48_score.effective_dim` asked `frames.pca_spectrum` for `dim_95` and for an
+`explained_variance` / `eigenvalues` key. **`pca_spectrum` returns none of the three** — it
+yields `top10_var_frac`, `var_frac_top3` and `participation_ratio`. `dict.get` therefore
+produced `dim_95: null` and skipped `entropy_dim` altogether, with no exception and no
+warning, for every snapshot scored. The score artifacts parsed, validated, carried correct
+transfer cells, and were missing two of §4's three requested effective-dimensionality
+readings.
+
+This is the third form of one failure, and the register now holds all three:
+
+| | looked like | actually was |
+|---|---|---|
+| §41e (A7) | a scored cell | scored from a checkpoint since replaced |
+| §45b | a completed report | a stub for a state one hour stale |
+| **§45f** | a measured field | `null` from a key that never existed |
+
+**In each case the artifact exists, is well-formed, and does not contain what it claims
+to.** A schema check would have passed all three.
+
+Repaired by computing the spectrum from the table itself rather than from a dict that was
+never going to hold it, with `participation_ratio` taken from the production function *and*
+recomputed locally so the two cannot drift apart unnoticed (`pr_agrees` is stored per
+block, and is true at every width). 150 blocks were back-filled under hash verification
+against the manifest, 0 problems.
+
+**A second instance of the same family was caught during this task and is worth recording
+because nothing external would have flagged it.** The coherence sweep was first attached to
+the report by a post-hoc merge step. Regenerating the report to add `d_embed` to the
+provenance tuple silently discarded it: `P3` and every `coherence_km_mean` vanished, and
+the report was still well-formed. Coherence is now read as an **input** to the report and
+its slope test computed there, so it cannot be regenerated away. A derived artifact
+assembled by a merge that its own producer does not read is stale by construction the
+moment the producer runs again.
+
+**Standing rule.** A field that is requested and absent must fail loudly. Prefer indexing
+(`d["k"]`) over `.get()` for fields the caller believes are guaranteed, and cross-check any
+quantity that two code paths can both produce.
+
+## §46 — Task 50: does scale change anything?  [SCALE · KEY RESULT · CORRECTIONS]
+
+*Launched 2026-09-03 01:28 EDT with an 18-hour hard budget (deadline 19:28, last 90
+minutes reserved for measurement and write-up). Fleet clocks verified in sync to 1 s
+across gpusrv09–16 before any timing was recorded.*
+
+The standing claim after Tasks 43–49 is that a global frame is **representable** (T1
+transfers at +1.000), **usable** (42.1% weight mass, 25.7× ablation ratio, §42),
+**free to keep** (Welch t = 1.04, §42), and **never built** — because no training example
+ever spans two regions, so the loss cannot distinguish a model that has a frame from one
+that does not. That claim is scale-invariant: no amount of capacity creates a gradient
+that does not exist in the data. Task 49 closed the last mechanism reachable from the
+embedding table (squeezing to d=4 leaves the gap negative at every width, best −1.109).
+Task 50 tests the prediction from the other side — a **12× body** and a **2× step
+budget** — and closes the first objection any reviewer raises against a negative result:
+*"you used a small model."*
+
+### 46a · Stage 1 — the set-blind gap, recomputed. The number the project has been quoting is not a number about this operating point.
+
+**This is the headline quantity of the whole project and it had no trustworthy current
+value.** The figure in circulation — *provable bound 96.2% / realisable pair-mean lookup
+79.7% / model 73.8%* — was carried forward from §22 without its provenance. Read back:
+
+| quoted | where it is actually from | frame | V |
+|---|---|---|---|
+| bound **96.2%** | §22b row `n=250 r3000 uncapped` (96.24), §22d col `pop≥250k` | pop ≥ 250k | **2,092** |
+| lookup **79.7%** | §22b same row (79.68) | pop ≥ 250k | **2,092** |
+| model **73.8%** | §5 — the model trained on the **old** corpus, n∈[20,50], r∈[1.5k,6k], α=3 | pop ≥ 250k | 2,092 |
+
+Two of the three come from a corpus the project rejected (§22f: *"the §21g operating
+point is not usable"*), the third from a **different** corpus again, and none from the
+selected pop≥50k operating point. §22d's own trend said so at the time: the bound falls
+96.24 → 83.45 when V goes 2,092 → 5,034, and *"closing the rest needs a larger vocabulary
+again — pop≥50k is 9,521 cities"*. That vocabulary was then selected and **the figure was
+never recomputed there.** It is recomputed here, from scratch, and it is retracted as a
+statement about the current operating point.
+
+**Provenance for everything below** — (site=`exam`; corpus=`cities_cities15000_wdedup_pop50000`,
+V=9,521; n=250, r=3,000 km, k=6, W=50, `winlocal`, α=**19.0247** asserted at launch;
+exam=`runs/t28_shared` frozen, seenwin 6,239 / heldwin 5,882 adversarial of 105,633 /
+105,937 triples; training sample = fresh draws from the 8,569 **training** centres,
+8 independent shards, seeds 5001–5008; model = `t39_d64` seeds 0/1/2 at 60k steps,
+`ckpt_final.pt` sha16 `827d4b60…` / `4a9a508c…` / `02d330c8…`).
+
+#### The sanity gate (e), run before anything else
+
+| | seenwin | heldwin | required |
+|---|---|---|---|
+| haversine, adversarial | **0.000000** | **0.000000** | ~0 by construction |
+| graph oracle, adversarial | **1.000000** | **1.000000** | 1 exactly |
+| haversine, overall | 0.9409 | 0.9445 | — |
+
+Both pass exactly. The exam harness and the generator agree; the pipeline is not the
+explanation for anything below.
+
+#### The gap
+
+The estimator was run at four sample sizes, **1.60 M / 8.00 M / 16.00 M / 32.00 M**
+training examples (8 independent shards, seeds 5001–5008, hosts gpusrv09–16,
+1,330–1,497 examples/s per shard). The two larger sizes are the ones the comparison
+needs: **16,003,072 ≈ 60,000 steps × 256**, exactly what the baseline model was shown,
+and **32,002,048 ≈ 125,000 steps × 256**, more than this task's entire 120k data budget.
+An adversary given the model's own data budget is the realisable lookup table.
+
+**Sample size settles the estimator, and it converges to chance.**
+
+| N (training examples) | pair-mean, seen adv | majority T≥1, seen adv | majority T≥20, seen adv | T≥20 coverage | median obs / triple (all covered) |
+|---|---|---|---|---|---|
+| 1,601,536 | 0.5078 | 0.4831 | 0.3409 | 10.6% | 3 |
+| 8,003,584 | 0.5079 | 0.4943 | 0.4150 | 33.3% | 13 |
+| 16,003,072 | 0.5084 | 0.4913 | 0.4570 | 60.8% | 26 |
+| **32,002,048** | **0.5107** | **0.4887** | **0.4765** | **79.6%** | **51** |
+
+At 32 M examples every queried pair is covered (99.95%), **98.9% of adversarial triples
+recur at least once and 79.6% recur at least 20 times, at a median of 51 observations**,
+and 1,194,502 of the 1,198,089 queried pairs carry ≥10 observations at a mean of 633 each.
+This is a saturated lookup table, not a starved one — and **it stops moving**: the
+pair-mean estimator travels 0.5078 → 0.5107 across a 20× increase in data. More data does
+not help it, because a per-pair scalar cannot express a subset-conditional ordering at
+all.
+
+**The converged comparison, at N = 32,002,048:**
+
+| estimator | seenwin adv | heldwin adv | seenwin overall | heldwin overall |
+|---|---|---|---|---|
+| **model** (t39_d64, 3 seeds, 60k) | **0.8243 ± 0.0033** | **0.8146 ± 0.0029** | **0.9844 ± 0.0001** | **0.9841 ± 0.0005** |
+| realisable pair-mean lookup | 0.5107 | 0.5442 | 0.9628 | 0.9665 |
+| majority ordering, T ≥ 1 (98.9% cov) | 0.4887 | 0.5259 | 0.9618 | 0.9659 |
+| majority ordering, T ≥ 20 (79.6 / 76.4% cov) | 0.4765 | 0.5062 | 0.9624 | 0.9669 |
+| selection-aware ceiling, T ≥ 20 | 0.5235 | 0.5062 | — | — |
+| haversine | 0.0000 | 0.0000 | 0.9409 | 0.9445 |
+| chance | 0.5000 | 0.5000 | — | — |
+
+**THE GAP — the headline quantity of the project, at the current operating point on the
+current frozen exam: +31.4 points on seenwin and +27.0 on heldwin, model over the
+realisable pair-mean lookup, on adversarial triples.** Against the majority-ordering
+estimator at T≥20 it is +34.8 / +30.8. On the full exam it is +2.2 / +1.8 points, which
+is the expected shape — straight-line distance alone already scores 0.941/0.944 there and
+§5's standing note is that the overall column is near-useless as a discriminator.
+
+The model is scored on the **identical** covered subsets rather than on the full exam:
+0.8275 at T≥1, 0.8271 at T≥5, 0.8274 at T≥20 (seed 0, seenwin) against a full-exam
+0.8277. The gap is not a coverage artifact — the covered subset is the exam.
+
+**DECISION GATE: case 1 fired — the model is far above the realisable lookup and nowhere
+near saturation. There is headroom. The scaling task proceeds.** The gate's second branch
+("model at or below the lookup → stop") was written against the §22 figure. Against the
+recomputed one it is not close: the lookup sits at chance.
+
+#### Three corrections to how a "provable bound" can be stated at all
+
+**1. On the adversarial subset there is no non-vacuous bound over all set-blind methods.**
+An adversarial triple is *defined* as one where the straight-line ordering disagrees with
+the travel ordering. Straight-line distance is itself set-blind. Therefore **negated
+haversine — also set-blind — scores exactly 1.000 on the adversarial subset, by
+construction.** Any claim of the form "no set-blind method can exceed X% on adversarial
+triples" is false as stated. What is bounded, and what the table reports, is what a
+set-blind method **fit to the training distribution, with no sight of the exam's
+construction**, achieves. The overall-exam columns carry no such degeneracy and are
+reported beside it. Since a set-blind method is a scalar per pair, negating it reverses
+every ordering at once, so the majority rule's complement is itself realisable and the
+**selection-aware ceiling** max(p, 1−p) is reported too. At 32 M it buys 2.4 points
+(0.4765 → 0.5235) and stays at chance.
+
+**2. The below-chance majority was a small-sample selection effect, not a mechanism.**
+At 1.6 M examples the majority estimator read 0.4831 at T≥1 falling to **0.3409** at T≥20,
+which invites a story about selection against the training majority. It is not that.
+Conditioning on high recurrence *in a small sample* selects short-separation,
+dense-region triples — the same selection §22d flagged for its subsampled arms — and at
+32 M, where T≥20 covers 79.6% of the exam rather than 10.6%, the number is **0.4765**.
+The apparent trend was the filter, not the estimator. **Recorded because the 1.6 M
+reading was written into this section before the larger samples landed and had to be
+withdrawn from it.** No bound or lookup figure in this project may be quoted without
+(triple population, recurrence threshold T, **sample size**, coverage) — §26c's rule as
+extended by `draw_oracle_sample.py`, and this is the second time the sample-size term has
+been the one that mattered.
+
+**3. §22's corpus-internal construction includes the query's own observation.** The
+`task39_report.ceiling` path draws queries *from* the tallied sample, so each triple's
+majority is taken over a set that contains the triple being scored. That is why
+`runs/t39_bound.json` reads 0.8665 at T≥1 — the leak is total at T=1 — against 0.6424 at
+T≥2 and 0.4403 at T≥5 on the same 200k sample. The construction used here has no such
+leak: the frozen exam is an independent draw (`draw_frozen_eval`, seed 90000+) and is not
+part of the training stream. Numbers from the two constructions are not comparable, and
+§22's are the leaky ones.
+
+#### (f) The task has not degenerated into a lookup
+
+At N = 32,002,048, over **1,194,502** pairs with ≥10 observations at a mean of 633 each:
+
+| pairs with ≥ n observations | 2 | 5 | 10 | 30 |
+|---|---|---|---|---|
+| pairs | 1,197,454 | 1,196,435 | 1,194,502 | 1,183,333 |
+| mean within-pair sd(log) | 0.1608 | 0.1608 | **0.1609** | 0.1613 |
+| median within-pair sd(log) | 0.1446 | 0.1446 | 0.1447 | 0.1451 |
+| between-pair sd of means | 0.8565 | 0.8560 | 0.8552 | 0.8514 |
+| mean observations | 631.0 | 631.6 | 632.6 | 638.4 |
+
+**Within-pair label variance is 0.1609 at the ≥10 convention — statistically on top of
+§22's "current corpus" reference of 0.1614, and far above the 0.1176 of the rejected
+V=2,092 n=250 arm whose lookup table beat the model.** The labels are still
+subset-specific: the same pair, drawn in a different window, still gets a materially
+different travel distance. Detour ratio (travel / great-circle) over **6.77 billion**
+labelled observations: mean **1.2994**, median 1.165, p75 1.325, p95 1.995, p99 3.315;
+**27.3%** of labels exceed 1.3× great-circle and only 15.0% fall within 5% of it. The
+routing structure the task is built on is intact. **The degeneracy branch of the gate does
+not fire.**
+
+**What this supersedes.** §22b/§22d's `n=250 r3000 winlocal` row (bound 96.27, lookup
+79.43) and §22f's verdict clause *"a realisable lookup table at 79.7%, above the model's
+own 73.8%"* are **statements about the pop≥250k frame at V=2,092 and must not be quoted
+for the selected operating point.** At V=9,521 the lookup is at chance and the model is
+31 points above it. §22's own reasoning predicted this — the bound fell 96.24 → 83.45 when
+V went 2,092 → 5,034, and §22d named pop≥50k as the next step — but the figure was never
+recomputed after that step was taken. §22's verdict about the *pop≥250k* configuration
+stands unchanged; what is retracted is its use as a current number.
+
+### 46b · Stage 2 — the pilot, the crossover, and the queue that was published from it
+
+**Every wall-clock number in this project comes from a generation-bound reading (§44c:
+d_embed does not move it/s, cores per run does), and none of it extrapolates to a 12×
+body.** Four bodies, 500 steps each, one at a time on uncontended hosts. The first pass
+put three arms plus a tally shard on one 40-core host, drove load to 54, and produced
+starved arms with 0% GPU utilisation; **those numbers were discarded and every arm was
+re-measured on its own idle host.** That is recorded because a contended pilot returns a
+well-formed it/s that is a property of the contention.
+
+| arm | body | body params | card | it/s steady | stall | peak GPU MiB | 60k | 120k |
+|---|---|---|---|---|---|---|---|---|
+| **S** | 128×6 | 1,198,465 | Quadro RTX 4000 8 GiB | **3.72** | 0.37% | — | 4.48 h | 8.96 h |
+| **M** | 256×6 | 4,756,225 | Quadro RTX 4000 8 GiB | 1.67 | 0.19% | 7,116 | 9.99 h | 19.98 h |
+| **M** | 256×6 | 4,756,225 | **RTX 4000 Ada 20 GiB** | **2.79** | 0.25% | 9,422 | 5.97 h | 11.94 h |
+| **L** | 384×8 | 14,222,209 | Quadro RTX 4000 8 GiB | **OOM** | — | — | — | — |
+| **L** | 384×8 | 14,222,209 | **RTX 4000 Ada 20 GiB** | **1.15** | 0.09% | 16,158 | 14.47 h | 28.94 h |
+| **D** | 128×12 | 2,388,097 | Quadro RTX 4000 8 GiB | 1.89 | 0.21% | 6,902 | 8.83 h | 17.66 h |
+| **D** | 128×12 | 2,388,097 | **RTX 4000 Ada 20 GiB** | **3.06** | 0.25% | 8,368 | 5.45 h | 10.89 h |
+
+*(Peak MiB is `nvidia-smi --query-compute-apps=used_memory`, i.e. reserved by the caching
+allocator, which grabs more when more is free — hence M reading 7,116 on an 8 GiB card and
+9,422 on a 20 GiB one for the same arm. The 8 GiB figure is the binding one. L asked for
+376 MiB it could not get at 7.30/7.60 GiB in use.)*
+
+**Which side of the crossover each arm is on.** Not the side the brief expected.
+
+- **Stall FALLS with body size** — 0.37% at S, 0.09% at L — instead of the generator
+  becoming the constraint. That is the signature of a GPU that has become slower than
+  the generator, not of a generator that has caught up.
+- **On the Quadro, S is already GPU-bound.** D has exactly twice S's layers and runs at
+  **1.89 against S's 3.72** — a factor of 1.97 for a factor of 2 in body FLOPs. If S were
+  waiting on examples that ratio could not hold. So §44c's reading — *"the GPU has been
+  idle waiting for examples, and the 4.6 h figure is the cost of FEEDING a run"* — does
+  not survive on these cards at this body size. The 3.72 it/s ceiling is the **card**.
+- **Every arm above S is GPU-bound on every card**, and moving from Turing to Ada buys
+  1.62–1.67× (M 1.67→2.79, D 1.89→3.06). Time now scales with FLOPs, so the pilot's
+  projections are the plan's arithmetic and not an extrapolation from the old regime.
+- **Measured directly, because the brief asks for the baseline's GPU utilisation.**
+  Sampling `nvidia-smi` on each live arm at 2 s intervals:
+
+  | arm | host / card | mean GPU util | max | samples ≥95% | steady peak MiB |
+  |---|---|---|---|---|---|
+  | **S 128×6 (the baseline body)** | gpusrv12 / Quadro 8 GiB | **98.5%** | 100% | **25/25** | 3,653 |
+  | M 256×6 | gpusrv06 / Ada 20 GiB | 98.7% | 100% | 19/20 | 7,198 |
+  | D 128×12 | gpusrv05 / Ada 20 GiB | 98.3% | 100% | 19/20 | 7,020 |
+  | L 384×8 | gpusrv07 / Ada 20 GiB | **99.7%** | 100% | 20/20 | 13,798 |
+  | L60 384×8 | gpusrv08 / Ada 20 GiB | 99.5% | 100% | 20/20 | 13,798 |
+
+  **There is no headroom before generation becomes the binding constraint, because
+  generation is not the binding constraint and was not at the baseline either.** The
+  answer to "how much headroom exists" is: none, and the question's premise is the thing
+  that fails. This is entered in §13 against §44c.
+
+**Fleet, with co-tenancy as found (2026-09-03 01:49 EDT).** 20 GiB Ada cards:
+gpusrv09 (40 cores), gpusrv02–08 and gpusrv17 (20 cores each). 8 GiB Quadro cards:
+gpusrv10 (80 cores), gpusrv11–16 (40 cores). Idle-but-logged-in users on 02/04/08/16/17;
+**one live GPU process not ours, gpusrv17 GPU 0 at 5,433 MiB** — gpusrv17 is therefore
+held out. gpusrv11 needs `scripts/gpurun` (dead-card mask, §44a). Every host carries the
+pilot's own generation rate, so 20-core hosts are **not** excluded here as they were in
+Task 48: at 20 workers a 20-core host supplies ~800 examples/s ≈ 3.1 it/s, which is above
+every GPU-bound arm's demand, and the measured stall on those hosts is 0.09–0.25%. §44c's
+"avoid 20-core hosts" rule was derived for a 3.68 it/s generation-bound run and does not
+transfer to a 1.15 it/s GPU-bound one.
+
+**THE PUBLISHED QUEUE** (launched 02:15 EDT; training window closes 16:30, leaving
+16:30–17:58 for measurement and 17:58–19:28 for the write-up):
+
+| # | arm | body | horizon | seed | host | card | it/s | reaches by 16:30 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **L** | 384×8 | 120k | 0 | gpusrv07 | Ada | 1.15 | ~59k *(mid-schedule)* |
+| 2 | **S** | 128×6 | 120k | 0 | gpusrv12 | Quadro | 3.72 | **120k** ✓ |
+| 3 | **M** | 256×6 | 120k | 0 | gpusrv06 | Ada | 2.79 | **120k** ✓ |
+| 4 | **D** | 128×12 | 120k | 0 | gpusrv05 | Ada | 3.06 | **120k** ✓ |
+| 5 | **L** | 384×8 | 120k | 1 | gpusrv03 | Ada | 1.15 | ~59k |
+| 6 | **L60** | 384×8 | **60k** | 0 | gpusrv08 | Ada | 1.15 | 60k, **annealed** |
+| 7 | **M** | 256×6 | 120k | 1 | gpusrv04 | Ada | 2.79 | **120k** ✓ |
+| 8 | **D** | 128×12 | 120k | 1 | gpusrv02 | Ada | 3.06 | **120k** ✓ |
+| 9–10 | **S** | 128×6 | 120k | 1, 2 | gpusrv13/14 | Quadro | 3.72 | **120k** ✓ |
+| 11 | **XL** | **512×6** | 120k | 0 | gpusrv09 | Ada | 1.06 | ~50k *(mid-schedule)* |
+| 12 | **S180** | 128×6 | **180k** | 0 | gpusrv16 | Quadro | 3.72 | **180k, annealed** ✓ |
+
+**Arms 11 and 12 are additions beyond the brief's list, launched at 02:46 once the
+brief's list was fully satisfied and hosts were still idle.** The brief's priority order
+runs out at "second seeds, in the same order", and arms 1–10 exhaust it: S has three
+seeds, M/D/L two each. Two hosts were left over, and the two extensions that most
+directly serve what the task is *for* are one bigger and one longer:
+
+- **XL, 512×6, 18,949,633 body params — 15.8× S**, extending the size axis half an order
+  of magnitude past L and making the "you used a small model" objection harder to
+  restate. `n_layers` stays at the baseline's 6, so its diff is 3 entries
+  (`d_model`, `d_ff`, `steps`). Measured on the Ada card at **1.06 it/s, 100% GPU
+  utilisation, 14,032 MiB** — it fits, and reaches ~50k by the cutoff, which is past the
+  ~20k at which §45e found the registration gap already settled.
+- **S180 — the baseline body at a 180k horizon, fully annealed**, i.e. a **3× step
+  budget** against t39_d64's 60k. Its diff is `train.steps` alone, 1 entry. This is the
+  step control the brief calls non-optional, taken further than the brief asked: without
+  it "bigger helps" and "longer helps" are not separable, and with S@120k *and* S180@180k
+  the duration axis has three annealed points (60k / 120k / 180k) at fixed body size.
+
+Neither displaces anything: both run on hosts that were otherwise idle, and neither
+touches a training or scoring host already allocated. Scoring is dispatched to
+gpusrv10/11/15/17 only.
+
+**Wall-clock projections at launch** (arms 1–10 from 02:15, arms 11–12 from 02:46;
+cutoff 17:00): S 30k 04:29 / 60k 06:44 / 90k 08:58 / 120k 11:13 · M 05:14 / 08:13 /
+11:12 / 14:11 · D 04:58 / 07:42 / 10:25 / 13:08 · L 30k 09:30, 60k 16:45 · L60 60k 16:45
+· XL 30k 10:39, ~50k at cutoff · S180 05:00 / 07:15 / 09:29 / 11:44 / 150k 13:58 /
+180k 16:12.
+
+**Why L60 exists, and it is the one deviation from the brief's arm list.** L cannot reach
+120k in the budget on any card available — 28.9 h against 14.25 h. The brief says to
+shrink L rather than drop it if memory forces it; here it is *time*, and shrinking is not
+the only option. `L60` is L at a **60k horizon**, so its cosine schedule completes and its
+endpoint is **fully annealed and directly comparable to `t39_d64`'s annealed 60k — the
+run that defines the −2.181 reference.** That is the sharpest available form of Q2's
+test: identical schedule, identical exam, **11.9× the body**. `L`@120k-horizon supplies
+the schedule-matched comparison against S/M/D at every step it reaches. Nothing was cut
+from the brief's list; one arm was added.
+
+**Config discipline, and what it caught.** Every arm inherits `t39_d64`'s seed-matched
+config and types only its body fields and horizon, with the expected number of real diff
+entries asserted **exactly** (`--config-diff-max` = 4 for L, 3 for M and L60, 2 for D,
+1 for S). The first launch set `--workers 18` on the 20-core hosts; **`stream.n_workers`
+is a config field**, so that was an unintended extra entry and the guard refused all four
+arms rather than training them. Workers were returned to the baseline's 20 — removing the
+difference rather than widening the cap to tolerate it — and the arms relaunched with the
+asserted counts. The realised diffs are exactly:
+`model.d_model`, `model.n_layers`, `model.d_ff`, `train.steps` (L);
+`model.d_model`, `model.d_ff`, `train.steps` (M);
+`model.n_layers`, `train.steps` (D);
+`model.d_model`, `model.n_layers`, `model.d_ff` (L60 — `train.steps` is unchanged at
+60,000);
+`train.steps` (S). Plus four schema no-ops in every arm.
+
+### 46c · Stage 3 — resume correctness, and why there is no resume
+
+**The brief names exact continuation as the one thing that can silently invalidate the
+task. It cannot be done with this checkpoint format, and the run design avoids needing
+it.** Two facts, both read out of the code rather than assumed:
+
+1. **The LR schedule is cosine-annealed to `cfg.steps`** with a 1,000-step linear warmup
+   (`src/swm/train.py:51-55`: `lr * 0.5 * (1 + cos(pi * min(1, (step-warmup)/(steps-warmup))))`).
+   Past its horizon it is *pinned at zero* — `min(1.0, t)` clamps the argument — so a run
+   extended past 60k would take no further steps at all, and a run extended by rebuilding
+   the schedule is a **warm start, not a continuation**.
+2. **`ckpt_*.pt` stores `{model state_dict, step, config}` and nothing else** — no
+   optimizer state, no AdamW moments, no RNG stream (`src/swm/train.py:616-627`). Even
+   with the schedule fixed, a restart resets Adam's moments and re-seeds the generator.
+
+So: **the horizon is set to the full 120,000 from the start, for every arm, and no arm is
+ever stopped and resumed.** Intermediate checkpoints are scored while the run continues.
+The consequence, flagged wherever it matters:
+
+- **S/M/L/D at any common step k are exactly comparable to each other** — identical
+  schedule, identical horizon, identical exam.
+- **The 60k point of these runs is NOT comparable to `t39_d64`'s 60k.** t39 is fully
+  annealed at 60k; these are mid-schedule with LR still at half its peak. The duration
+  control is therefore **S@120k (annealed) against t39_d64@60k (annealed)**, and the size
+  control is **L@k against S@k**. The mixed comparison is not made.
+- `L60` is the one arm whose endpoint is annealed at 60k, which is exactly why it exists.
+
+*Provenance tuple for every Stage 1 figure:* (site=`exam`; fold_design=n/a; reader=n/a;
+target=`log_travel_km`; alignment=n/a; split_rng=n/a; region_file=n/a;
+checkpoint=`t39_d64_transformer_seed{0,1,2}/ckpt_final.pt` sha16 `827d4b6025db3c74` /
+`4a9a508c0cc303fe` / `02d330c84a44be5c`; seed=0/1/2; d_embed=64; body=128×6;
+steps=60,000). Training sample: 8 shards × 4,000,256 examples, seeds 5001–5008,
+`runs/sep03/t50_tally/shard{A..H}_004000000.npz`, each hashed into
+`runs/sep03/t50_stage1.json`. Exam: `runs/t28_shared`, `triplets_seenwin.npz` sha16
+recorded in the same artifact.
+
+### 46d · The instrument, verified against the number it will be compared to
+
+Before any Task 50 arm is read, the scorer was pointed at **`t39_d64` itself** — the run
+that defines the −2.181 reference — and asked for the same cell. `t50_score.py` reads the
+table out of `ckpt_060000.pt`; `t48_score.py` read it out of `ckpt_final.pt`:
+
+| seed | t48_score raw | **t50_score raw** | t48 PR | **t50 PR** |
+|---|---|---|---|---|
+| 0 | −9.8369 | **−9.8369** | 8.00 | **8.00** |
+| 1 | −9.5682 | **−9.5682** | 7.12 | **7.12** |
+| 2 | −10.5414 | **−10.5414** | 6.38 | **6.38** |
+
+**Identical to four decimals on all three seeds.** Three-seed mean raw −9.9822
+against §45e's −9.982; gap −9.9822 − (−7.8016) = **−2.1806** against −2.181; PR 7.167
+against 7.17. The checkpoint-fallback path was separately verified table-by-table:
+`t48_d16` seed 0's `emb_060000.npy` and `ckpt_060000.pt` agree at **max absolute
+difference 0.0**, so reading L's table out of a checkpoint (which is the only way to get
+it, since L cannot reach a 60k *snapshot* inside the budget) is not a different
+measurement.
+
+`t39_d64` is also carried through the whole report as arm **BASE60** at 30k and 60k, so
+the annealed-60k trajectory sits in the same table as the mid-schedule arms and
+"mid-schedule at step k" cannot be confused with "smaller" or "shorter".
+
+### 46e · Stage 4 — the scaling result
+
+**Budget, stated first because it was exceeded.** The 18-hour clock expired at 19:28 EDT.
+The orchestrating session died at ~05:23, about three hours in; every job had been started
+under `setsid` and so survived, including the scoring supervisor, which is why the
+measurement is complete. Nothing was there to stop training at the deadline, so **`L`
+seeds 0/1 and `XL` ran roughly one hour past it** and were stopped by hand at 20:25
+(SIGTERM, EXIT=143, `complete=false` manifests recording the exact step). Nine of twelve
+arms had already reached their horizons before the deadline. The overrun affects only how
+far those three got; it is recorded here rather than absorbed.
+
+**Twelve arms, all of which ran.** Stall max is **0.11%–1.02%** across every run, so no
+efficiency claim is voided anywhere.
+
+| run | host | steps | wall | stall max | s→loss<0.10 | final loss | complete |
+|---|---|---|---|---|---|---|---|
+| S seed 0/1/2 | gpusrv12/13/14 | 120,000 | 9.05 / 9.08 / 9.17 h | 0.61% | 1,900 / 2,000 / 1,800 | 0.0137 / 0.0141 / 0.0146 | ✓ |
+| S180 seed 0 | gpusrv16 | 180,000 | 13.71 h | 0.60% | 1,800 | 0.0126 | ✓ |
+| D seed 0/1 | gpusrv05/02 | 120,000 | 11.08 / 11.10 h | 0.91 / 1.02% | 2,000 / 2,500 | 0.0123 / 0.0131 | ✓ |
+| M seed 0/1 | gpusrv06/04 | 120,000 | 12.06 h | 0.50% | 2,300 / 1,900 | 0.0133 / 0.0125 | ✓ |
+| L60 seed 0 | gpusrv08 | 60,000 | 14.41 h | 0.11% | 2,200 | 0.0143 | ✓ |
+| L seed 0/1 | gpusrv07/03 | **74,000 / 75,000** of 120,000 | 18.03 / 18.07 h | 0.12% | 2,100 / 2,400 | 0.0163 / 0.0164 | ✗ |
+| XL seed 0 | gpusrv09 | **66,000** of 120,000 | 17.45 h | 0.21% | 2,600 | 0.0171 | ✗ |
+
+**Steps to train loss < 0.10 sit at 1,800–2,600 across a 15.8× range of body size** —
+against 1,900 for the baseline. §45e found the plateau *lengthens* 2.2× as `d_embed`
+falls to 4; body size does not move it at all. The three incomplete arms have the largest
+values (2,100 / 2,400 / 2,600), i.e. if anything a bigger body converges marginally
+slower. No arm has flattened: tail loss slope is −2.4e−5 to −1.8e−4 per 1k steps
+everywhere, so **every comparison below is provisional in the sense the brief means** —
+loss is still falling at the last point reached, in every arm.
+
+#### The headline table
+
+Registration is the **GAP** above d=64's floor (`max(T6, untrained)` = −7.8016, from
+`untrained`); T1 = +1.000, so the ladder from floor to a perfect global frame is 8.80
+points wide. Accuracy is adversarial triplet accuracy on the frozen exam. `BASE60` is
+`t39_d64` itself. Cells marked *(1)* are single-seed — most of this task is single-seed
+and that is a real limitation, not a footnote.
+
+| arm | body | body params | step | schedule | n | **GAP** | seed sd | normalised | acc seen | acc held | PR | coherence km |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE60 | 128×6 | 1,198,465 | 60k | **annealed** | 3 | **−2.181** | 0.503 | −0.248 | 0.8243 | 0.8146 | 7.17 | 604 ± 88 † |
+| S | 128×6 | 1,198,465 | 120k | annealed | 3 | **−1.778** | 0.354 | −0.202 | 0.8635 | 0.8523 | 8.50 | 456 |
+| S180 | 128×6 | 1,198,465 | 180k | **annealed** | 1 | **−1.670** | *(1)* | −0.190 | **0.8864** | **0.8735** | **9.11** | 526 |
+| D | 128×12 | 2,388,097 | 120k | annealed | 2 | **−2.795** | 1.266 | −0.318 | 0.8830 | 0.8699 | 7.50 | 392 |
+| M | 256×6 | 4,756,225 | 120k | annealed | 2 | **−1.798** | 0.747 | −0.204 | 0.8766 | 0.8622 | 7.99 | 408 |
+| L60 | 384×8 | 14,222,209 | 60k | **annealed** | 1 | **−1.530** | *(1)* | −0.174 | 0.8606 | 0.8456 | 6.82 | 260 |
+| L | 384×8 | 14,222,209 | 70k | mid | 2 | **−1.122** | 0.188 | −0.127 | 0.8384 | 0.8278 | 7.62 | 281 |
+| XL | 512×6 | 18,949,633 | 65k | mid | 1 | **−0.628** | *(1)* | **−0.071** | 0.8259 ‡ | 0.8240 ‡ | 8.46 | 363 ‡ |
+
+† §41's A2 reference, not re-run. ‡ XL's accuracy and coherence are its 60k readings;
+65,000 is not an eval step.
+
+#### The five recorded predictions
+
+**Q1 — HOLDS for duration; NOT ESTABLISHED for size.** Accuracy rises steeply with steps
+at fixed body: S 0.7565 → 0.8635 over 30k → 120k, S180 0.7695 → **0.8864** at 180k, and
+every arm gains 0.07–0.12 points over its own step range. Against **body size at matched
+step and matched schedule** the effect is small and does not clear the test this project
+uses: at 60k the five 120k-horizon arms read S 0.8073, D 0.8210, M 0.8278, L 0.8210,
+XL 0.8259 — slope **+0.0039 per doubling of body, 95% CI [−0.0011, +0.0089], CI contains
+zero** (ρ = +0.56). Bigger is very slightly better and the evidence does not exclude no
+effect.
+
+**Q2 — FAILS AS STATED. The substance survives, and the direction is the opposite of the
+one that would matter.** This is the prediction the task was built around, so it is
+reported at full strength rather than rescued.
+
+- **The gap is not pinned at −2.181.** Across 35 cells at step ≥ 30k it spans **−2.795
+  (D at 120k) to −0.628 (XL at 65k)** — a range of **2.167 points, 4.31× the baseline's
+  own seed sd of 0.503**. "Does not move" is wrong.
+- **But 0 of 35 cells reach the floor.** Every arm, at every size and every step count,
+  transfers *worse than a random table of the same width* — the §35 finding reproduced
+  once more. On the normalised ladder the best cell anywhere sits at **−0.071** against
+  T1's **+1.000**. Nothing crosses zero, let alone approaches a global frame.
+- **The movement is toward the floor, not toward T1.** The slope of gap on log₂(body) is
+  **+0.289 per doubling at 60k, 95% CI [−0.088, +0.666]** — positive (less negative with
+  more body), ρ = +0.63, and the **CI contains zero at every step**, so by A5's own
+  precedent the size effect on registration is not statistically established either.
+  Where it points is the informative part: a larger body makes the embedding table *less
+  misregistered* by making it *more like a random table*, which is what "the body absorbs
+  the computation and the table carries less region-specific structure" looks like. It is
+  the same direction Task 48 found for *narrower* tables, reached by the opposite
+  intervention.
+- **So the flat-direction claim survives a 12× body and a 3× step budget in its
+  substantive form** — no model at any scale builds a frame — **and its literal form does
+  not.** The correct statement is not "registration is invariant to scale"; it is
+  **"registration never crosses its own floor at any scale; it is flat in training
+  duration, and what body size buys is movement toward the floor rather than toward a
+  global frame."** The "small model" objection is closed; the phrasing of Q2 is not.
+
+**Q2, refined — on the STEP axis the gap is genuinely flat, and that is where Q2 holds
+cleanly.** Regressing the gap on step within each arm, warm-up (step 2,000) excluded:
+
+| arm | n | slope per 30k steps | 95% CI | excludes 0 |
+|---|---|---|---|---|
+| S | 15 | −0.040 | [−0.239, +0.159] | no |
+| S180 | 7 | **+0.001** | [−0.021, +0.023] | no |
+| M | 10 | −0.095 | [−0.491, +0.301] | no |
+| D | 10 | −0.065 | [−0.802, +0.673] | no |
+| L | 8 | −0.066 | [−0.328, +0.196] | no |
+| L60 | 3 | −0.030 | [−0.096, +0.035] | no |
+| XL | 4 | +0.218 | [+0.069, +0.366] | **yes** *(single seed, 4 points)* |
+| **pooled** | **63** | **−0.084** | **[−0.248, +0.081]** | **no** (ρ = −0.18) |
+
+**S180 is the sharpest case: over 30k → 180k — a 6× range of training, during which its
+accuracy climbs 0.7695 → 0.8864 — its registration gap moves by +0.001 per 30k steps,
+with a 95% CI of ±0.02.** That is flat to two decimal places while the behaviour it is
+supposed to reflect improves by 11.7 points. The decoupling the task was built to look for
+is visible in one arm, on one axis, at high resolution. Only XL's slope excludes zero, and
+it is one seed over four points spanning 35k steps.
+
+**So Q2 splits cleanly by axis: FLAT in steps, MOVING in size.** The brief's phrasing
+bundled the two; the data does not.
+
+**Q2, refined — depth and width move registration in OPPOSITE directions, which is what
+the D arm was for.** Read at 60k, where all five 120k-horizon arms are on the identical
+schedule:
+
+| holding | arm | body | gap | seed sd | n |
+|---|---|---|---|---|---|
+| depth 6, **width up** | S | 128×6 | −1.743 | 0.430 | 3 |
+| | M | 256×6 | −1.723 | 0.730 | 2 |
+| | XL | 512×6 | **−0.633** | *(1)* | 1 |
+| width 128, **depth up** | S | 128×6 | −1.743 | 0.430 | 3 |
+| | D | **128×12** | **−2.687** | 1.320 | 2 |
+| both | L | 384×8 | −1.076 | 0.179 | 2 |
+
+**Widening moves the gap toward the floor (−1.74 → −0.63 over a 4× width); doubling depth
+moves it away (−1.74 → −2.69), and D is the worst cell in the entire task.** The brief
+included D precisely to separate depth from width, and it does: the non-monotonicity
+visible in the figure is not noise, it is the depth arm. Both effects are inside their
+seed intervals individually (D's sd is 1.32 on two seeds), so this is a direction, not a
+established magnitude — but it means "bigger body" is not one axis, and the aggregate
+slope on body *parameters* averages two effects with opposite signs. Neither direction
+reaches the floor.
+
+**Q3 — HOLDS decisively, and coherence CONTRACTS with body size.** Every one of 35 cells
+is below the baseline's 604 km. The maximum anywhere is **526 km (S180 at 180k)**, inside
+604 ± 88. Bigger bodies are *shorter*: L60 257–260 km, L 277–314, XL 363 (its 30k reading
+of 111 km is single-seed and erratic), against S 446–464 and S180 497–526. `outside_fit_extent_frac`
+is 0.000–0.009 out to 810 km in every sweep, so as in A2 this is structure running out,
+not extrapolation failure.
+
+**Q4 — HOLDS, and more strongly than predicted. "Longer, not bigger."** All three
+comparisons annealed, so the schedules are like-for-like:
+
+| intervention | comparison | Δ adversarial accuracy |
+|---|---|---|
+| **3× steps at fixed size** | S180@180k vs BASE60@60k | **+0.0620** |
+| **2× steps at fixed size** | S@120k vs BASE60@60k | **+0.0392** |
+| **11.9× body at fixed steps** | L60@60k vs BASE60@60k | **+0.0362** |
+
+**Tripling the step budget on the smallest model beats a 11.9× body outright, and even
+doubling it does.** The step control does not merely capture "a large share" of L's gain —
+it exceeds it. This reproduces the old scaling grid's finding that duration is the largest
+lever, now with the two axes separated cleanly rather than confounded.
+
+**Q5 — the value HOLDS, the mechanism does not.** PR does pass 7.17: 21 of 35 cells exceed
+it and the maximum is **9.11**. But the driver is **steps, not body size**, and at matched
+steps PR *falls* as the body grows. At 120k: **S (1.20M) 8.50 > M (4.76M) 7.99 > D (2.39M)
+7.50**; the single highest PR anywhere belongs to **S180, the smallest body run longest**.
+L60 at 14.2M params sits at 6.82, *below* the baseline. So the Task 49 question — "was the
+embedding being limited by the body rather than by its own width?" — is answered **no**:
+give the table a bigger body and it uses *fewer* effective directions, not more.
+`dim_95` tells the same story (S180 34, L60 45).
+
+#### The rest of the Stage 4 block
+
+**Diagonals.** `city_random` median linear R² falls with body size — BASE60 +0.748,
+S +0.750, S180 +0.764, M +0.705, D +0.674, L +0.586, L60 +0.583, XL +0.570 — so a within-
+region position read off the table gets *worse* as the body grows, consistent with Q5.
+`city_blocked` is negative everywhere (−0.195 to −1.054), as at every width in Task 48.
+
+**Procrustes.** Global disparity is **0.986–0.994** at every arm and every step — flat, and
+against the 1.0 that means "no better than the centroid". Per-region it runs 0.39–0.93
+with region 0 worst everywhere. A 15.8× body changes neither.
+
+**The set-blind gap, recomputed against the same exam (§46a, N = 32,002,048).** Every arm
+beats the realisable pair-mean lookup by a wide margin, and the margin grows with steps,
+not with size: BASE60 **+0.3137**, S@120k **+0.3528**, S180@180k **+0.3757**, M@120k
++0.3659, D@120k +0.3723, L60@60k +0.3499, L@70k +0.3277, XL@60k +0.3152 (seenwin;
+heldwin +0.2704 to +0.3293).
+
+#### What Stage 4's alternative branch was, and why it was not run
+
+The brief's §7.1 behavioural-reconstruction programme is conditioned on Stage 1's gate
+stopping the scaling task. **The gate did not fire** — case 1 did, with 31.4 points of
+headroom — so the primary Stage 4 was run instead and §7.1 was *not* started. It remains
+the outstanding item it was: stale, single-seed, on a superseded checkpoint at V=2,092.
+
+#### Figures
+
+`runs/sep03/plots/t50_setblind_gap.png` (§46a, the headline quantity),
+`t50_scale_decoupling.png` (accuracy and registration against body size on one figure),
+`t50_step_axis.png` (both against step). Every caption carries the provenance tuple.
+Artifacts: `runs/sep03/t50_report.json` (35 cells, all hashed), `t50_stage1.json`,
+`t50_pilot.json`, `t50_coherence.json`, and one `manifest.json` per run with every
+checkpoint hashed. `scripts/stage_check.py` registers all seven Task 50 stages.
+
+### 46f · A checker that cried wolf, and the §45b rule refined
+
+`stage_check.py` flagged five Task 50 scoring stages as **STALE** — the §45b condition —
+with eleven current score files named as evidence. They were not stale. The rule takes
+the **newest of all gate inputs** and compares every output against it, which is correct
+when each output is derived from every input (a report over a whole sweep) and **wrong
+when the mapping is one-to-one**. Task 50 scoring is one-to-one: `t50_score_030000.json`
+for arm S is derived from S's 30k table and nothing else. When the slow arms L and XL
+wrote *their* 30k snapshots five hours after S was scored, every earlier score file fell
+"behind the gate" and was reported stale.
+
+Fixed with `stage_pairwise`, which checks each output against **its own** gate input.
+All eleven Task 50 stages now read OK and the exit code is 0.
+
+**Worth recording as the fourth member of the §45b/§45f family, pointing the other way.**
+The three earlier cases were artifacts that existed, parsed, and were not what they
+claimed. This is a *detector* that existed, ran, and was not what it claimed: a checker
+that reports a §45b condition where none exists is worth exactly as much as one that stays
+silent where one does, because the response to both is to stop trusting it. The staleness
+rule now has to be told which of the two shapes it is checking, and Task 50's stages say
+so in their own note text.
+
+## §47 — Task 51: what organises the structure, and the first look at the embeddings  [KEY RESULT · MECHANISM · METHOD]
+
+The question stopped being "does the model have a coordinate system." Everything reachable
+from that framing is closed — coverage (§33), reachability (§37), cost (§42, Welch t=1.04),
+capacity (§43/§44), scale (§46, −0.084 per 30k with a CI containing zero over 63
+measurements). What survived it is positive and unexplained: location **is** recoverable
+from the table out to a coherence length of **604 ± 88 km** (§41b), and the model beats a
+saturated pair-mean lookup by **+31.4 points** on adversarial triples (0.8243 vs 0.5107,
+§46a). Nobody had asked what organises that, and nobody had ever *looked* at these
+embeddings — every result on file is a scalar.
+
+This task answers both, descriptively. §47n and §47o are audits of this section against the
+brief, added after the fact: **six** items the first pass did not produce or got wrong, now
+all filled. Three changed a reading here — the barrier variable (§47n), the travel variable
+(§47o), and a residual diagnostic that was vacuous as first written (§47n).
+
+**The one-sentence answer.** The trained embedding table is organised by **exposure**, not
+by position: how often two cities were drawn into the same 250-city window (out to about
+600 km), then whether they lie on shared shortest-path routes (600–3,000 km), with the raw
+per-city appearance counts larger than any pair-level explanation at every distance. On
+T1 — a table that *is* geography by construction, pushed through the identical battery —
+geography leads at every band under both a linear and a nonparametric instrument. On the
+model it leads at none.
+
+### 47a · The headline: partial R² on cosine similarity, by distance band
+
+Design: all 45,319,960 upper-triangle pairs banded by great-circle separation; equal-n
+Bernoulli subsamples per band (band populations recorded so any pooled statement can be
+reweighted); five similarity measures; predictors rank-transformed throughout (Spearman
+scale); every interval a **city-level vertex bootstrap** (200 replicates; cities resampled
+with replacement, a pair kept only when both endpoints survive — 79,608 of 199,322 pairs
+retained on average, the (1−1/e)² = 0.40 the design predicts). Ordinary standard errors
+are meaningless here — every city sits in 9,520 pairs — and are not reported.
+
+Window co-occurrence, on-path co-occurrence and label counts do not exist as data at this
+operating point: `regime = fresh_per_batch`, so there is no saved corpus, and §6's
+`exposure.npz` is per *city*. They were produced by replaying the production generator
+**2,400,000 accepted examples** (15.6% of the model's own 15.36M exposure; 24 shards, the
+centre split asserted bit-identical to t39's `centres_sha b11faccc43e2d0dd`). The only
+modification is a hook on `graph.on_path_exposure` that returns the production per-city
+counts — **verified element-for-element on 7,200 calls, 0 failures** — and additionally
+records the pair-level route tally the original discards.
+
+> **ROUTING'S NUMBERS IN THIS SUBSECTION ARE LOWER BOUNDS — see §47o.** The travel column
+> here is `t43_globalD`, the global k-NN shortest path, not the subset-specific label the
+> model was trained on. The two rank pairs at only 0.77–0.90 Spearman *within* a distance
+> band, so the term is attenuated. Refitting with the real label leaves every qualitative
+> conclusion below intact but raises ROUTING by up to 2.4× and lowers GEO further. §47o
+> carries the corrected table and is the one to quote.
+
+Model, seed 0, cosine similarity. Partial R² = R²(full) − R²(family dropped); GBM
+importance = drop in held-out R² when the family is permuted jointly.
+
+| band (km) | n pairs | R² | GEO | ROUTING | SAMPLING | GBM R² | GBM GEO | GBM ROUTE | GBM SAMP | GBM DEGREE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0–100 | 54,037 | 0.419 | +0.005 | +0.005 | **+0.116** | 0.752 | 0.095 | 0.068 | **0.230** | **1.087** |
+| 100–300 | 199,881 | 0.407 | +0.008 | +0.002 | **+0.088** | 0.728 | 0.140 | 0.063 | **0.341** | **0.729** |
+| 300–600 | 200,126 | 0.355 | +0.003 | +0.029 | **+0.071** | 0.699 | 0.111 | 0.213 | **0.457** | **0.578** |
+| 600–1200 | 199,322 | 0.335 | +0.005 | **+0.047** | +0.044 | 0.689 | 0.107 | 0.409 | **0.477** | **0.663** |
+| 1200–3000 | 198,877 | 0.185 | +0.015 | **+0.034** | +0.014 | 0.589 | 0.195 | **0.464** | 0.362 | **0.628** |
+| 3000+ | 199,950 | 0.070 | **+0.017** | +0.003 | +0.005 | 0.310 | 0.157 | **0.272** | 0.031 | **0.327** |
+
+95% city-bootstrap intervals on the model's partial R², cosine: GEO [+0.0044,+0.0076] at
+0–100 rising to [+0.0162,+0.0194] at 3000+; ROUTING [+0.0030,+0.0064] at 0–100, peaking
+[+0.0416,+0.0527] at 600–1200; SAMPLING [+0.1030,+0.1297] at 0–100 falling to
+[+0.0043,+0.0063] at 3000+. Two independent Bernoulli subsamples agree to three decimals
+in every band where they are genuinely independent (600–1200, 1200–3000, 3000+; the three
+closest bands are fully enumerated, so their "replicates" are the same pairs and no
+stability claim is made from them).
+
+Across all three seeds (GBM family importance, mean ± seed sd — the quantity the
+mechanism claim rests on, per §47b):
+
+| band | GEO | ROUTING | SAMPLING | DEGREE |
+|---|---|---|---|---|
+| 0–100 | 0.057 ± 0.034 | 0.053 ± 0.016 | **0.363 ± 0.120** | **1.278 ± 0.228** |
+| 300–600 | 0.081 ± 0.026 | 0.192 ± 0.030 | **0.468 ± 0.010** | **0.661 ± 0.071** |
+| 600–1200 | 0.097 ± 0.025 | 0.352 ± 0.052 | **0.485 ± 0.015** | **0.683 ± 0.081** |
+| 1200–3000 | 0.250 ± 0.086 | **0.382 ± 0.074** | 0.344 ± 0.024 | **0.569 ± 0.053** |
+| 3000+ | 0.200 ± 0.049 | **0.264 ± 0.020** | 0.046 ± 0.023 | **0.339 ± 0.017** |
+
+**Which prediction fired.** A1 (geography dominates, 604 km a limit on positional reach)
+**does not fire**: geography's partial R² is 0.003–0.017 and it is the leading family at no
+band under either instrument, on any seed. A2 (routing) and A3 (sampling) **both fire, at
+different scales.** Sampling is the largest pair-level family in the four bands below
+1,200 km and collapses beyond 3,000 km (0.485 → 0.046); routing is negligible below 300 km
+(0.053), rises **3.6×** entering the 300–600 km band and **1.8×** again by 600–1,200 km, and
+overtakes sampling above 1,200 km. Seed sd is 0.010–0.074 on both, so the ordering below
+1,200 km and above 1,200 km is stable; the two are within about one seed sd of each other in
+the 1,200–3,000 band, which is the crossover.
+
+A4 asked that whatever dominates have a natural scale near 604 km, and it does, though the
+transition is a band rather than a point. **The band in which routing first becomes a major
+term (300–600 km) and the band in which sampling peaks and then begins to fall
+(600–1,200 km) bracket the 604 ± 88 km coherence length** (§41b), which was measured by a
+completely different instrument — a spatially blocked probe fit, not a pair regression. Two
+instruments sharing no code and no design put the same scale in the same place. A4 is
+satisfied; there are not two unreconciled facts here.
+
+The nested ladder says the same thing with cruder arithmetic (DEGREE always included, so
+each row is that family's marginal value over the hub effects):
+
+| band | degree only | geography | routing | sampling | geo+routing | all | Δ routing \| geo | Δ geo \| routing |
+|---|---|---|---|---|---|---|---|---|
+| 0–100 | 0.211 | 0.291 | 0.290 | **0.337** | 0.296 | 0.419 | +0.005 | +0.006 |
+| 100–300 | 0.209 | 0.281 | 0.280 | **0.302** | 0.287 | 0.407 | +0.006 | +0.007 |
+| 300–600 | 0.148 | 0.215 | **0.257** | 0.235 | 0.261 | 0.355 | +0.046 | +0.003 |
+| 600–1200 | 0.124 | 0.235 | **0.282** | 0.173 | 0.288 | 0.335 | +0.053 | +0.006 |
+| 1200–3000 | 0.030 | 0.145 | **0.154** | 0.050 | 0.169 | 0.185 | +0.024 | +0.015 |
+| 3000+ | 0.010 | **0.062** | 0.031 | 0.047 | 0.065 | 0.070 | +0.003 | +0.034 |
+
+The same table on T1 reads `geography` 0.750 / 0.604 / 0.420 / 0.440 / 0.588 / 0.741 —
+above `routing` and `sampling` in every band. The model's ordering is not a property of
+the decomposition.
+
+**DEGREE is the largest single family for the model at every band** (GBM 0.33–1.09), and
+larger than geography, routing and sampling combined below 300 km. Per-city appearance
+totals were entered as a *control* — a hub city is similar to everything and that is not a
+pair effect — and they turn out to be the single biggest determinant of embedding cosine
+similarity in the trained table. On T1 the degree family is 0.12–0.50 and always below
+geography. This is a fourth answer the recorded predictions did not contain, and it is the
+one the data is most emphatic about.
+
+### 47b · What the T1 and T6 controls are for, and one thing they caught
+
+The identical battery on **T6 (random, row-norm matched)** and on the **untrained table**
+returns R² ≤ 0.0012, every family partial ≤ 0.0006, GBM held-out R² −0.001 to −0.003, in
+every band and every stratum. The brief's stop-and-report condition — *if any predictor
+looks important on T6, the pipeline is producing it* — is not met anywhere. The pipeline
+produces nothing.
+
+**T1 caught a real defect in the first version of this analysis.** With geography entered
+as 10 quantile-binned distance dummies, T1 — a table that is *pure geography* — attributed
+more partial R² to SAMPLING (+0.0665) than to GEOGRAPHY (+0.0293). Window co-occurrence is
+a smooth monotone function of separation *and* of local centre density, so against a coarse
+step basis it acts as a finer distance variable and absorbs geography's own partial.
+Raising geography to a 40-knot basis plus rank and log terms **did not fix it** (+0.0301 vs
++0.0625), which settles that this is genuine collinearity and not basis resolution. Under
+the nonparametric instrument the ordering is correct and decisive (T1 GBM: GEO 1.29 vs SAMP
+0.35 at 0–100; GEO 1.89 vs SAMP 0.007 at 3000+).
+
+**Consequence for reading the headline table: partial R² on collinear families is biased
+against the family carried by many columns, and the T1 row is the calibration that says by
+how much.** The GBM permutation importance is the instrument that recovers the truth on
+T1, and it is the one the mechanism claim rests on. Both are reported; they agree about the
+model and disagree about T1 in the direction the bias predicts.
+
+Where the predictors separate, measured rather than assumed: `route_log_travel` has VIF
+39.8 at 0–100 km (travel ≈ great-circle at short range) falling to 5.4 at 600–1200 km, so
+routing and geography are only distinguishable beyond a few hundred kilometres — which is
+precisely the range where routing takes over. `samp_label_count` VIF 8.0 at 0–100 rising to
+22.5 at 3000+. The two geographic scalars are collinear with their own step basis by
+construction (VIF capped) and are treated as one family throughout.
+
+### 47c · The 3,000 km cliff: A3's own discriminator, and it does not fire
+
+The window radius is 3,000 km, so two cities more than 6,000 km apart **cannot** co-occur:
+co-occurrence has a hard edge there and geography is smooth through it. The brief nominated
+this as the discriminator for A3. Measured on four 300 km-wide bands straddling it
+(~60,000 pairs each):
+
+| separation | mean window co-occurrences | frac with zero | frac ever labelled | model mean cosine | T1 mean cosine |
+|---|---|---|---|---|---|
+| 5,400–5,700 km | 195.0 | 0.122 | 0.300 | +0.0032 | +0.2997 |
+| 5,700–6,000 km | 41.5 | 0.387 | 0.097 | +0.0249 | +0.2407 |
+| 6,000–6,300 km | **0.0** | **1.000** | **0.000** | +0.0504 | +0.1713 |
+| 6,300–6,600 km | **0.0** | **1.000** | **0.000** | +0.0724 | +0.1098 |
+
+Co-occurrence falls 195 → 41.5 → 0 → 0 and supervision 30% → 10% → 0% → 0%. **The model's
+cosine similarity passes straight through with no discontinuity** — it rises smoothly and
+monotonically across the edge, in the opposite direction to T1's, which falls smoothly for
+purely geometric reasons. T6 is flat at ±0.001 throughout.
+
+**A3's strong form is refuted by its own stated test.** The structure is not an artifact of
+the 3,000 km sampling radius: the quantity with a hard cliff there produces no cliff in the
+representation. Two honest limits. (i) The effect size at that range is small — the model's
+R² is 0.09–0.13 in these bands against T6's 0.001 — so there is real structure to explain
+but not much of it. (ii) This tests the *edge*, not the *interior*: it says the sampling
+radius does not stamp itself on the table, and it does not rule out window co-occurrence
+being the organising variable within the range where it varies, which §47a says it is out
+to ~600 km.
+
+### 47d · Barrier, region and density strata
+
+**Barrier.** Pairs are split by whether the two cities sit on the same landmass.
+
+> **SUPERSEDED IN PART BY §47n.** The brief specifies barrier status as *"pairs whose
+> great-circle path crosses water"*; same-landmass is a proxy for it, adopted here because
+> the wet cache is only precomputed inside 3,000 km (§13). Measured afterwards, the cache
+> answers 100.0% of sampled sub-3,000 km pairs at 12 µs each, so the real variable was
+> cheap and is now computed — and the proxy **understates barrier exposure by 3–6×**
+> (43,961 sampled pairs at 300–600 km are on one landmass *and* cross water). §47n carries
+> the real measurement and a finding this table cannot show. The rows below remain correct
+> as a same-landmass split; they are the weaker instrument.
+
+Model, cosine, partial R²:
+
+| band | same landmass R² (n) | cross landmass R² (n) | SAMP same | SAMP cross | ROUTE same | ROUTE cross |
+|---|---|---|---|---|---|---|
+| 100–300 | 0.358 (190,662) | **0.447** (9,219) | +0.092 | +0.094 | +0.003 | +0.016 |
+| 300–600 | 0.288 (177,767) | **0.538** (22,359) | +0.057 | +0.096 | +0.032 | +0.033 |
+| 600–1200 | 0.257 (168,745) | **0.473** (30,577) | +0.034 | +0.064 | +0.055 | +0.033 |
+| 1200–3000 | **0.213** (153,866) | 0.158 (45,011) | +0.012 | +0.007 | +0.028 | +0.043 |
+| 3000+ | **0.151** (82,327) | 0.025 (117,623) | +0.001 | +0.003 | +0.010 | +0.002 |
+
+Below ~1,200 km, **cross-water pairs are the better-explained stratum, not the worse** —
+their similarity is more predictable from exposure than same-landmass pairs' is, and the
+extra predictability is sampling, not routing. Beyond 1,200 km it inverts and cross-water
+similarity becomes nearly unexplainable (R² 0.025 at 3000+). Read with §47f's b1: the one
+nearest-neighbour probe out of six whose embedding neighbourhood is not map-accurate is
+Fort-de-France, an island.
+
+**Region.** Cross-region pairs at 1,200–3,000 km read R² 0.512 with a DEGREE partial of
+**+0.389** — cross-region embedding similarity is very largely a hub effect and almost
+nothing else. Same-region at the same separation is 0.222.
+
+**Density (RQ4, never touched until now).** At 300–600 km, by the lower of the pair's two
+density strata: R² 0.277 / 0.378 / 0.514 for strata 0 / 1 / 2, with SAMPLING +0.037 /
++0.086 / +0.053. Denser regions are markedly better explained. The unexplained residual is
+largest exactly where cities are sparsest.
+
+### 47e · Norm carries information — and two of the five "similarity measures" are not distinct
+
+Two corrections to the measurement set, both arithmetic:
+
+* **Negative Euclidean on centred rows is identically negative Euclidean.** Subtracting a
+  constant vector from every row leaves all pairwise distances unchanged. The two columns
+  agree to every decimal in every cell, as they must. Four measures, not five.
+* **Rank-transformed cosine is identically cosine here**, because the outcome is rank
+  transformed before every fit anyway. Three distinct outcomes: cosine, Euclidean, dot.
+
+The three that are distinct **do disagree**, and §43's observation that row norms vary
+across arms is the reason. Model seed 0, partial R²:
+
+| band | measure | GEO | ROUTING | SAMPLING |
+|---|---|---|---|---|
+| 0–100 | cosine | +0.005 | +0.005 | **+0.116** |
+| 0–100 | −Euclidean | +0.009 | +0.010 | +0.053 |
+| 0–100 | dot | +0.001 | +0.000 | **+0.132** |
+| 600–1200 | cosine | +0.005 | +0.047 | +0.044 |
+| 600–1200 | −Euclidean | +0.006 | **+0.055** | +0.022 |
+| 600–1200 | dot | +0.004 | +0.030 | **+0.052** |
+
+**Norm carries information, and it carries the sampling signal specifically.** Moving from
+the norm-free measure (cosine) to the norm-sensitive one (Euclidean) roughly halves
+sampling's share and raises routing's; moving to the norm-*amplifying* one (dot product)
+does the reverse. A city drawn into many windows has a longer row, and that length is part
+of how exposure shows up in the table. The mechanism claim in §47a is stated on cosine —
+the measure that cannot benefit from this — and is therefore the conservative version.
+
+### 47f · Block B — the pictures, each one beside its ladder
+
+Six figures in `runs/sep04/t51_figs/`, every panel produced alongside T1, T3, T6 and
+untrained from the same code and the same settings. **Every "model" panel is seed 0 alone**
+— these are pictures, and rendering three seeds would have tripled the panel count without
+adding a comparison the scalar sections do not already make with a seed sd attached. Where a
+figure carries a number that also exists in Block A or C, the three-seed version is there
+and should be preferred. **No UMAP and no t-SNE anywhere**:
+both optimise local neighbourhood preservation and explicitly discard global structure, so
+they would render T1, T3 and the model as near-identical pictures — erasing exactly the
+distinction under investigation. PCA, classical MDS and Isomap only.
+
+**b2 — neighbour histogram (candidate paper figure).** For all 9,521 cities, the
+great-circle distance to that city's nearest neighbour *in embedding space*:
+
+| table | median km | < 100 km | < 604 km | p90 km |
+|---|---|---|---|---|
+| **model (t39_d64 s0)** | **43.6** | **0.802** | **0.959** | 168 |
+| T1 global | 26.5 | 0.928 | 0.999 | 84 |
+| T3 charts | 26.5 | 0.927 | 0.997 | 85 |
+| T6 random | 9,448.8 | 0.000 | 0.009 | 15,949 |
+| untrained | 7,737.7 | 0.001 | 0.018 | 14,372 |
+
+T1's 26.5 km is the floor set by how far apart these cities actually are. The model sits at
+43.6 km against that floor, with **95.9% of all 9,521 cities having their embedding-nearest
+neighbour inside the 604 km coherence length**. One figure, whole table, no probe, no fold
+design, no reader — and it is the strongest positive statement in the project.
+
+**b1 — nearest-neighbour maps.** Twenty embedding-nearest neighbours of six probe cities
+drawn on the real world. Median radius of that neighbourhood, model against T1:
+
+| city | stratum | model | T1 | T3 | T6 | untrained |
+|---|---|---|---|---|---|---|
+| Xingtai | dense | 121 km | 110 | 110 | 6,573 | 4,701 |
+| Khorramabad | dense | 130 km | 121 | 121 | 6,347 | 6,888 |
+| Changcheng | dense | 31 km | 31 | 31 | 3,714 | 5,467 |
+| Juruti | sparse | 365 km | 365 | 365 | 12,966 | 12,862 |
+| Celina | sparse | 61 km | 61 | 61 | 10,556 | 11,491 |
+| **Fort-de-France** | sparse | **1,295 km** | **547** | 628 | 14,009 | 13,602 |
+
+Five of six are indistinguishable from a perfect map. The exception is an island in the
+Caribbean, and it fails by 2.4×. **The barrier signature is visible by eye in the one place
+the geometry puts water around the probe.**
+
+**b5 — two-panel MDS (candidate paper figure).** Classical MDS of the embedding rows for a
+500 km neighbourhood (254 cities, extent 499.7 km) against a global sample of the same
+size, both aligned to true coordinates by Procrustes:
+
+| table | 500 km neighbourhood | global sample |
+|---|---|---|
+| model | 0.666 | 0.991 |
+| T1 | 0.0016 | **0.405** |
+| T3 | 0.0016 | 0.734 |
+| T6 | 0.9995 | 0.996 |
+| untrained | 0.996 | 0.997 |
+
+The ladder earns its place here: T1's global panel is **0.405, not 0.000**, because a
+2-D reconstruction of a whole sphere cannot be good — so "the global panel looks like
+noise" is only a finding to the extent the model (0.991) is worse than the sphere's own
+limit (0.405), and it is.
+
+**b3 — PCA scatter, coloured by latitude / longitude / region / mean log label.** §8b had
+PC1 as a remoteness scalar at r = 0.543 (V=2,092); §40b retracted that at this corpus. This
+says what PC1 *is* now, which nobody knew:
+
+| table | PC1 var frac | r(PC1, lat) | r(PC1, lon) | r(PC1, mean log label) | best true axis |
+|---|---|---|---|---|---|
+| model | 0.257 | +0.038 | −0.028 | **−0.033** | 0.107 |
+| T1 | 0.578 | −0.260 | −0.936 | −0.075 | 0.958 |
+| T3 | 0.600 | +0.582 | −0.491 | +0.023 | 0.580 |
+| T6 | 0.018 | +0.000 | +0.000 | −0.002 | 0.013 |
+| untrained | 0.018 | −0.023 | +0.009 | −0.012 | 0.024 |
+
+PC2 and PC3 are no better (model PC3: lat +0.163, best axis 0.145). **The model's leading
+principal component carries 25.7% of the table's variance and is not latitude, not
+longitude, not any coordinate axis, and not remoteness.** §40b established what PC1 is not;
+this adds three more things it is not and confirms the retraction directly. What it *is*
+remains open, and is now a specific, well-posed question rather than a vague one.
+
+**b4 — the one-axis test**, from the original project notes and never run. PCA of the
+cities along a single meridian, then along a single parallel, on their own. Spearman(PC1,
+position along the axis), model:
+
+| strip | n | model | T1 | T3 | T6 |
+|---|---|---|---|---|---|
+| meridian 0° | 650 | +0.15 | +1.00 | +0.19 | +0.04 |
+| meridian +30° | 802 | −0.21 | −1.00 | −0.63 | −0.02 |
+| meridian +100° | 488 | **−0.88** | −1.00 | −1.00 | +0.03 |
+| meridian −75° | 504 | **−0.82** | −1.00 | −0.02 | +0.05 |
+| parallel +10° | 740 | −0.09 | −0.97 | −0.64 | −0.01 |
+| parallel +35° | 1,551 | +0.31 | −0.94 | −0.78 | −0.04 |
+| parallel +50° | 735 | +0.70 | +0.29 | +0.59 | +0.04 |
+| parallel −30° | 139 | −0.34 | −0.98 | −0.04 | −0.08 |
+
+Median |ρ|: **meridian 0.513, parallel 0.326**. The model orders cities along a meridian
+(a latitude ordering) better than along a parallel (a longitude ordering) — the direction
+§43's reliance ordering predicts (latitude > q2 > east-west), and the *reverse* of the PCA
+variance ladder. Eight strips is a small sample and the within-family spread is large
+(+0.15 to −0.88 across meridians), so this corroborates §43 rather than establishing
+anything on its own.
+
+**b6 — Procrustes residual map.** The project has had disparity numbers since §7 and had
+never seen the alignment. Median residual after aligning a 2,500-city classical-MDS
+reconstruction to truth: model 5,721 km (disparity 0.985), T3 4,971 km (0.788), T6 6,100 km,
+untrained 6,082 km, T1 0 km. By density stratum (sparse → dense) the model reads
+7,035 / 5,692 / 5,449 km — **but T6 reads 6,928 / 6,153 / 5,376 and untrained 6,971 / 6,174
+/ 5,385 on the same axis.** The density gradient reproduces in tables with no information in
+them at all, so it is a property of where the cities are, not of the model, and cannot be
+read as "the reconstruction fails in sparse regions". Correlation of residual with distance
+to coast is +0.013 for the model and −0.004 for T1: **no coastline effect**. The ladder
+panels are what make both of those statements available; without them the figure would have
+supported two claims it does not support.
+
+### 47g · C1 — the MDS output-dimension objection is real, and it is not the model's
+
+Every MDS number in this project is at 3 output dimensions (§40c, §41f). If the model's
+structure occupies ~7 (PR 7.17, §45e), forcing it into 3 would inflate disparity as an
+artifact. Swept over {2, 3, 4, 6, 10, 20}, classical MDS, 2,500-city subsample, disparity
+allowing the best 3-dim subspace of the k-dim configuration (identical to
+`scipy.spatial.procrustes` at k = 3, asserted in code):
+
+| table | k=2 | k=3 | k=4 | k=6 | k=10 | k=20 |
+|---|---|---|---|---|---|---|
+| T1 global | 0.159 | **0.000** | 0.000 | 0.000 | 0.000 | 0.000 |
+| **T7 redundant (PR 6.79)** global | 0.901 | 0.835 | 0.662 | **0.569** | 0.611 | 0.611 |
+| **T7 redundant** per region | 0.407 | 0.231 | 0.180 | **0.066** | 0.065 | 0.065 |
+| **model s0** global | 0.993 | 0.985 | 0.986 | 0.984 | 0.983 | 0.982 |
+| **model s0** per region | 0.719 | **0.568** | 0.622 | 0.658 | 0.681 | 0.706 |
+| model s1 per region | 0.790 | 0.608 | 0.632 | 0.667 | 0.690 | 0.710 |
+| model s2 per region | 0.588 | 0.551 | 0.571 | 0.591 | 0.618 | 0.644 |
+| pair-MLP s0 per region | 0.708 | 0.584 | 0.601 | 0.644 | 0.683 | 0.705 |
+| T6 random global | 1.000 | 0.999 | 0.999 | 0.999 | 0.999 | 0.999 |
+
+**The test has power and the answer is no.** T7 — a table whose structure genuinely occupies
+seven directions — drops 0.835 → 0.569 globally and 0.231 → 0.066 per region as the output
+dimension rises to 6, then flattens: exactly the "dimensionality was the constraint" signature
+the sweep was built to detect. **The model is flat from k=3 onward globally (0.985 → 0.982
+at k=20) and gets monotonically *worse* per region (0.568 → 0.706).** Three output dimensions
+were never the binding constraint for the trained table, and every 3-dim MDS number already
+on file (§40c, §41f) stands unqualified.
+
+### 47h · C2 — T7 and T8 close the dimensionality and nonlinearity objections
+
+Two new calibration rungs, built with Stage 0's own `R_SEED = 12345` and `X` and scored
+through `t48_score.score_table_at` — the same function that produced every registration,
+diagonal, Procrustes and PCA number in Tasks 45–50. No parallel scoring path.
+
+* **T7 REDUNDANT** — three degrees of freedom spread over a 7-dimensional subspace whose
+  first three columns are *exactly* T1's R, so T1's subspace is a subspace of T7's.
+  **Construction note, and a fact about the instrument:** a purely linear 7-dim image of a
+  3-dim coordinate has a rank-3 covariance, so its participation ratio is capped at 3 and it
+  cannot be a reference for PR = 7.17 however the seven directions are mixed or scaled. The
+  redundancy has to be *functional*, so the extra four columns are the degree-2 combinations
+  (xy, yz, zx, x²−y²) — on the unit sphere, the order-2 real spherical harmonics; position is
+  recovered exactly from the first three, so the last four add no information. Whitened, then
+  scaled by bisection toward a target PR. **PR = 7.17 is not reachable in seven dimensions at
+  all** — the ceiling is 7.00 — which is itself a calibration fact: the model's 7.17 is above
+  what any 7-dim table can produce. T7 achieves **6.79**.
+* **T8 NONLINEAR** — true coordinates through a random smooth invertible warp, then written
+  into T1's own 3-dim subspace. The first construction was additive,
+  z = x + Σ a_k sin(w_k·x + φ_k), with invertibility guaranteed by keeping the Jacobian
+  perturbation's operator norm below 1. That bound is sound and **far too tight to be
+  useful**: it forces amplitudes to scale as 1/frequency, so every invertible setting is
+  nearly affine. Measured across amp ∈ [0.35, 0.99] × freq ∈ [1.2, 16], the global linear R²
+  of position never fell below 0.995 — a "bent frame" a linear reader reads perfectly is not
+  a nonlinear reference. Replaced by a composition of rotations and **triangular coupling
+  layers** (the normalising-flow construction), which is invertible *exactly* rather than by
+  a norm bound; the inverse is implemented and round-trips to **2.4 × 10⁻¹⁵**. T8 costs a
+  global linear reader 7.1% of R² (0.929) and T8_hi 12.2% (0.878).
+
+Scored against d=64's ladder (floor −7.8016 from untrained; T1 +1.0000):
+
+| table | PR | dim95 | registration raw | **GAP** | blocked diag linear | blocked diag MLP | random diag linear | Procrustes global / per region |
+|---|---|---|---|---|---|---|---|---|
+| T1 global | 2.33 | 3 | +1.0000 | +8.802 | **+1.0000** | +0.8273 | +1.0000 | 0.000 / 0.000 |
+| **T7 redundant** | **6.79** | **7** | **+1.0000** | **+8.802** | **+1.0000** | +0.7776 | +1.0000 | 0.860 / 0.057 |
+| **T8 nonlinear** | 1.29 | 2 | −0.6828 | **+7.119** | **+0.9575** | +0.8131 | +0.9908 | 0.360 / 0.195 |
+| **T8_hi** | 1.15 | 2 | −2.4026 | **+5.399** | **+0.9296** | +0.7660 | +0.9837 | 0.478 / 0.286 |
+| T3 charts | 2.21 | 3 | −19.4339 | −11.632 | +1.0000 | +0.8733 | +1.0000 | 0.789 / 0.000 |
+| model s0 | 8.00 | 45 | −9.8369 | −2.035 | **−0.1997** | −0.7660 | +0.7250 | 0.986 / 0.573 |
+| model s1 | 7.12 | 44 | −9.5682 | −1.767 | **−0.1509** | −1.5403 | +0.7342 | 0.992 / 0.621 |
+| model s2 | 6.38 | 43 | −10.5414 | −2.740 | **−0.2334** | −0.5478 | +0.7850 | 0.985 / 0.550 |
+| pair-MLP s0 | 8.19 | 44 | −9.7106 | −1.909 | **+0.1881** | −2.1819 | +0.8739 | 0.983 / 0.650 |
+| T6 random | 63.51 | 61 | −7.8053 | −0.004 | −0.5023 | −1.3923 | −0.0000 | 1.000 / 0.999 |
+| untrained | 63.57 | 61 | −7.8016 | 0.000 | −0.5021 | −1.1794 | −0.0012 | 1.000 / 0.999 |
+
+**THE RECORDED PREDICTION FIRED.** T7 and T8 both hold high on the blocked diagonal at any
+separation — T7 at +1.0000, indistinguishable from T1 and T3; T8 at +0.9575 and T8_hi at
++0.9296 under the *linear* reader, and +0.813 / +0.766 under the MLP. Both are fixed
+encodings, and encodings have no range limit.
+
+> **Neither dimensionality nor nonlinearity explains the model.** A table with PR 6.79
+> registers at +1.0000 and reads +1.0000 blocked. A genuinely bent frame that costs a linear
+> reader 12% of global R² still reads +0.93 blocked and +5.40 gap. The model's **−0.20 blocked
+> diagonal and −2.181 gap** sit far below both. The two objections that the ladder could not
+> previously answer are closed, and they are closed in the direction that strengthens the
+> existing reading rather than qualifying it. Agrees with and extends §41a's retirement of
+> "local charts"; contradicts nothing on file.
+
+Three second-order observations worth recording:
+
+* T7 registers perfectly while its **global Procrustes disparity is 0.860** — because
+  Procrustes compares configurations and four of T7's seven directions are not position.
+  Its per-region disparity is 0.057. A high Procrustes number therefore does not imply a
+  table cannot be read; the two instruments are answering different questions, and T7 is
+  the first rung on which they visibly disagree.
+* T8 has **PR 1.29 and dim95 = 2**, lower than T1's 2.33/3: a warp can *reduce* apparent
+  dimensionality while adding structure. PR is not a measure of how much is encoded.
+* **The pair-MLP's blocked diagonal is +0.1881 — positive, while all three transformer seeds
+  are negative (−0.15 to −0.23).** §41a scored the two Task 45 arms under `city_blocked` but
+  never the set-blind control. The model that provably cannot do the task holds a spatially
+  contiguous holdout *better* than the model that can. New; refines §9 and §41a.
+
+### 47i · C3 — the global fit refreshed, and the null that matches it
+
+§7's "fit on all 9,521, score on all 9,521" is from V=2,092, one seed, before the ladder
+existed. It is the most direct answer to "train the probe globally with nothing held out"
+and it deserved a current number. Legitimate without a holdout because a linear probe has
+64×3 + 3 = **195 parameters against 9,521×3 = 28,563 coordinates, 146× too few to
+memorise**. The MLP is not in that position, which is why the parameter-matched set-blind
+table is scored beside it.
+
+| table | linear R² (3 probe seeds) | median km | MLP R² | median km |
+|---|---|---|---|---|
+| T1 global | +1.0000 ± 0.0000 | 0 | +0.9999 | 23 |
+| T7 redundant | +1.0000 ± 0.0000 | 0 | +1.0000 | 21 |
+| T8 nonlinear | +0.9289 ± 0.0000 | 855 | +0.9999 | 31 |
+| T8_hi | +0.8777 ± 0.0000 | 1,287 | +0.9998 | 39 |
+| T3 charts | +0.2814 ± 0.0000 | 3,618 | +0.9921 ± 0.0003 | 146 |
+| **model seed 0** | **+0.2099** | 4,001 | **+0.9646 ± 0.0097** | 514 |
+| **model seed 1** | **+0.2147** | 4,192 | **+0.9726 ± 0.0013** | 430 |
+| **model seed 2** | **+0.2507** | 4,010 | **+0.9770 ± 0.0025** | 364 |
+| **pair MLP seed 0 (null)** | **+0.2147** | 4,203 | **+0.9643 ± 0.0188** | 462 |
+| T6 random | +0.0051 | 5,624 | +0.0841 ± 0.0313 | 4,959 |
+| untrained | +0.0054 | 5,603 | +0.0828 ± 0.0353 | 5,026 |
+
+Model mean: linear **+0.225 (seed sd 0.022)**, MLP **+0.971 (seed sd 0.006)**.
+Null: linear **+0.215**, MLP **+0.964**. **The set-blind null sits inside the model's own
+three-seed spread on both readers.** At V=2,092 §9 measured 0.381 against 0.323, a +0.058
+margin on the MLP probe; at V=9,521 with the probe fitted globally on everything, that
+margin is **+0.007**. It has not shrunk — it has gone.
+
+The MLP is not simply memorising: on T6 and untrained it reaches only +0.084, so 195 rows
+of noise defeat it. What it recovers on the model *is* real nonlinear structure. It is just
+not structure the model needed the task to acquire. **Refines §9 (which stated the null was
+"85% as positional") and §7; contradicts neither, and makes both sharper.**
+
+Also worth stating because §10a's capacity argument rests on the linear column: the trained
+table's global linear R² is +0.225, against +0.281 for T3 — a table made of five rigidly
+rotated local charts, which by §41a is *not* a description of the trained table. Whatever
+the trained table is, a global linear read of position gets a fifth of the way in-sample.
+
+### 47j · Block D — the model in interpretable units, and the first ceiling above 0.8243
+
+**Most of what the brief asked for was already on disk.** `runs/t39_d64_transformer_seed*/
+summary.json` has carried `log_mae`, `log_mse`, `km_mae`, `detour_ratio_mae`,
+`spearman_mean`, the five-bin `margin_bins` stratification and `by_stratum` since
+2026-08-26, per seed and for both exams; `train_fresh.py`'s final scoring block writes them.
+They had never been read out into this document, which is a different problem from their not
+existing. They are read out unchanged below, and `adversarial_triplet_acc` **0.8243 ± 0.0033
+(0.8277 / 0.8211 / 0.8242)** reproduces §45e exactly, which is the instrument check.
+
+Log base is **natural** — labels are `np.log(travel_km)` — so a log error of m is a
+multiplicative factor of exp(m).
+
+| quantity | seenwin (3 seeds) | heldwin (3 seeds) |
+|---|---|---|
+| adversarial triplet acc | 0.8243 ± 0.0033 | 0.8146 ± 0.0029 |
+| overall triplet acc | 0.9844 ± 0.0001 | 0.9841 ± 0.0005 |
+| **mean** abs log error | 0.0658 ± 0.0004 | 0.0657 ± 0.0006 |
+| ⇒ multiplicative | **×1.068 (6.8%)** | ×1.068 (6.8%) |
+| ⇒ km at 100 / 500 / 1,000 / 3,000 km | 6.8 / 34.0 / 68.0 / 203.9 | 6.8 / 34.0 / 67.9 / 203.8 |
+| **median** abs log error *(new)* | 0.0404 ± 0.0004 | 0.0401 ± 0.0005 |
+| ⇒ multiplicative | **×1.041 (4.1%)** | ×1.041 (4.1%) |
+| ⇒ km at 100 / 500 / 1,000 / 3,000 km | 4.1 / 20.6 / 41.3 / 123.8 | 4.1 / 20.5 / 40.9 / 122.7 |
+| km MAE (absolute) | 173.4 ± 1.2 | 175.7 ± 1.2 |
+| detour-ratio MAE | 0.1017 ± 0.0004 | 0.1012 ± 0.0007 |
+| final train loss | 0.01668 / 0.01739 / 0.01665 at step 60,000 | — |
+
+**Spearman over destinations, as a distribution rather than a mean** (seed 0, seenwin;
+only the mean 0.9770 was stored): median **0.9916**, p25 0.9809, p05 0.9211, minimum
+**−0.136**; **3.63%** of examples below ρ = 0.90 and **0.30%** below 0.50. The mean is a fair
+summary — the distribution is tight and left-skewed — but a small tail of examples the model
+orders essentially at random does exist, and it was invisible in the mean.
+
+**Adversarial accuracy stratified by ABSOLUTE margin** (new; `summary.json`'s five bins are
+quantile-edged, so their boundaries move with the seed and cannot answer whether a miss is a
+near-tie or a gross error):
+
+| true travel-distance ratio | n | seenwin acc | n | heldwin acc |
+|---|---|---|---|---|
+| 1.10–1.25× | 2,989 | **0.7872** | 2,785 | 0.7756 |
+| 1.25–1.50× | 1,759 | 0.8636 | 1,643 | 0.8314 |
+| 1.50–2.00× | 978 | 0.8517 | 946 | 0.8658 |
+| 2.00–4.00× | 475 | 0.8884 | 462 | 0.8983 |
+| > 4× | 38 | 0.9474 | 46 | 0.9348 |
+
+**The misses are near-ties, monotonically.** The exam filters at a 10% minimum true
+difference, and accuracy climbs from 0.787 in the narrowest admitted band to 0.947 above 4×.
+Nobody had reported this; it changes how the 17.6-point shortfall should be read.
+
+**Probe residual in km — §7.2's specified interpretable secondary figure, never reported at
+V=9,521.** Median great-circle error over regions:
+
+| table | city_random linear | MLP | city_blocked linear | MLP |
+|---|---|---|---|---|
+| model s0 / s1 / s2 | 728 / 623 / 615 km | 449 / 492 / 418 km | 1,821 / 1,511 / 1,774 km | 1,902 / 1,657 / 1,587 km |
+| pair MLP s0 (null) | 462 km | 418 km | 1,406 km | 1,565 km |
+| T1 / T7 | 0 km | 32 km | 0 km | 325 / 459 km |
+| T8 / T8_hi | 101 / 190 km | 29 / 30 km | 167 / 293 km | 377 / 440 km |
+| T3 charts | 0 km | 28 km | 0 km | 385 km |
+| T6 / untrained | 1,789 / 1,781 km | 2,160 / 2,188 km | 2,302 / 2,269 km | 2,634 / 2,738 km |
+
+Per region, model seed 0, linear, `city_random` / `city_blocked` (nearest fitted city in
+brackets): region 0 (n=3,892) **1,227 / 3,700 km** (27 / 1,123 km); region 1 (n=2,459)
+628 / 1,275 km (31 / 697 km); region 2 (n=831) 538 / 1,430 km (38 / 731 km); region 3
+(n=1,083) 936 / 2,563 km (52 / 810 km); region 4 (n=1,256) 728 / 1,821 km (23 / 868 km).
+Even the *random*-fold figure is 538–1,227 km — an interpolation between fitted neighbours
+31 km away is still wrong by six hundred kilometres — and the blocked figure is 1,275–3,700.
+The pair-MLP null is again better than the model on every one of the four cells.
+
+**The label-stability ceiling.** §46 established that no non-vacuous bound exists on
+adversarial triples (a negated haversine scores 1.000 by construction), so this is the only
+ceiling concept left, and 0.8243 has had a well-established floor beneath it and nothing
+above it. Regenerating the labels at **1:10m** coastline resolution instead of the
+production **1:50m**, on the same drawn subsets with the same sources and the same candidate
+pairs — only which edges the water rule admits changes — 8 shards, **2,000 examples, 70,662
+triples, 3,979 adversarial**:
+
+| | value |
+|---|---|
+| **orderings surviving, adversarial triples** | **0.9862** (triple-level SE 0.0019) |
+| orderings surviving, all triples | 0.9991 |
+| by margin: 1.10–1.25× | 0.9880 (n=1,829) |
+| 1.25–1.50× | 0.9841 (n=1,132) |
+| 1.50–2.00× | 0.9862 (n=654) |
+| > 2× | 0.9835 (n=364) |
+| reachability flips | 1,440 city-slots over 2,000 examples |
+
+**0.8243 now has a ceiling of 0.986 above it as well as a floor of 0.5107 below it.** The
+interval is 0.9862 − 0.5107 = **0.4755**, and the model's gain over the floor is
+0.8243 − 0.5107 = **0.3136**, so it captures **66.0%** of the available headroom. The
+remaining headroom is 16.2 points, not the 17.6 that "distance to 1.000" would suggest.
+*(An earlier draft of this line said 74%; that was an arithmetic error, corrected here —
+0.3136/0.4755 = 0.6595.)* The ceiling is **flat across margin**
+(0.984–0.988), so the 10% margin filter is not what makes labels stable — coastline
+rasterisation flips roughly 1.4% of adversarial orderings uniformly, independent of how
+large the true difference is. Two caveats: the SE quoted is triple-level binomial and
+triples within an example are not independent, so it **understates** the width; and this
+bounds only what a coastline change does, not what any other modelling choice does.
+
+### 47k · Corrections — four in the task brief, and two that were already made
+
+**The two carried corrections the brief asked for were already registered, and are not
+re-entered.** §42's stall figure (0.49–0.51% is true of seeds 1 and 2 at 0.72% / 0.58%, and
+false of seed 0 at **14.8%**) and the withdrawal of "`subspace_pinned` is the fastest arm
+measured" (restated as **indistinguishable from `prior_injected`**: 1,350 n=2 against 1,433
+n=3, clean seeds {1,300, 1,400} against {1,300, 1,400, 1,600}, one outlier supplying the
+whole gap, 83 steps against a ~150-step seed spread) both sit in the §13 register, entered
+2026-09-02, in the second of its two tables. The brief states they never arrived there;
+they did. This is recorded because "the correction exists only in prose" was §45a's own
+complaint, and the fix it demanded had already been applied — a duplicate entry would have
+made the register *less* reliable, not more.
+
+**Four defects in this task's own brief**, each caught by reading the artifact rather than
+the prompt. The fourth is the one immediately above. The other three (and see §47n for a
+fifth item, which is a defect in *this section's* first pass rather than in the brief: the
+barrier variable was substituted rather than computed, and the substitution was wrong):
+
+1. **"T6 blocked ~−0.08" is the wrong quantity.** −0.082 is T6's `one_fit_one` diagonal from
+   §41's P4. T6's `city_blocked` linear diagonal is **−0.5023**, and this task reproduced it
+   to four decimals from a cold rebuild (§41a's table). The reproduction is a pass, not a
+   mismatch; the brief conflated two rows.
+2. **"§7's global fit reads R² = 0.066 linear / 0.348 MLP" conflates three cells.** 0.066 /
+   0.348 is §10b's **d16 @ 30k held-out fold** row at V=2,092. §7's in-sample decisive row is
+   linear 0.079 / MLP 0.744 in-sample, 0.394 held out. And the "null's 0.323" is §9's pair-MLP
+   MLP probe on *random-city folds* against the transformer's 0.381 — not 0.348. §47i runs the
+   experiment the brief describes (fit all, score all, 3 seeds, ladder alongside, pair-MLP
+   null beside it) rather than the numbers it quotes.
+3. **"The §6 supporting metrics have never been reported at this operating point" is mostly
+   false** — see §47j. Four of the six named quantities have been in `summary.json` since
+   2026-08-26. What was genuinely missing is the Spearman *distribution*, the *median*
+   absolute log error, an absolute-margin stratification, the km probe residual, and the
+   ceiling. Those were computed; the rest were read.
+
+Two further arithmetic corrections to the measurement plan, in §47e: **negative Euclidean on
+centred rows is identically negative Euclidean**, and **rank-transformed cosine is identically
+cosine** under a design that rank-transforms the outcome. Three distinct similarity measures,
+not five.
+
+### 47l · Reproductions, and what this leaves open
+
+Every quantity this task recomputed against a number already on file matched it:
+
+| quantity | on file | recomputed here |
+|---|---|---|
+| registration raw, 3 seeds | −9.982 (§45e) | −9.8369 / −9.5682 / −10.5414, mean −9.982 |
+| registration GAP | −2.181 ± 0.503 (§45e) | −2.035 / −1.767 / −2.740, mean −2.181 |
+| `city_blocked` linear, 3 seeds | −0.1997 / −0.1509 / −0.2334 (§41a) | identical |
+| `city_random` linear, 3 seeds | +0.7250 / +0.7342 / +0.7850 (§41a) | identical |
+| T1 / T3 blocked | +1.0000 / +1.0000 (§41a) | identical |
+| T6 / untrained blocked | −0.5023 / −0.5021 (§41a) | identical |
+| T3 / T6 / untrained registration | −19.434 / −7.805 / −7.802 (§35b) | −19.4339 / −7.8053 / −7.8016 |
+| PR d=64 | 7.17 (8.004 / 7.12 / 6.38) (§45e) | 8.00 / 7.12 / 6.38 |
+| dim_95 d=64 | 44 (§45e) | 45 / 44 / 43 |
+| adversarial acc, seenwin | 0.8243 ± 0.0033 (§45e) | 0.8243 ± 0.0033 |
+| total pair count | 45,319,960 (§13, §21) | 45,319,960 |
+| centre split sha | b11faccc43e2d0dd | identical |
+| MDS/Isomap embedding geometry, global | 0.98–0.99 (§40c) | 0.985 / 0.992 / 0.986 at k=3 |
+| MDS/Isomap embedding geometry, per region | 0.53–0.70 (§40c) | 0.568 / 0.608 / 0.551 at k=3 |
+| nearest-fitted distance, `city_random` k=5 | 31 km (§41b) | 30.7 km |
+| nearest-fitted distance, `city_blocked` k=5 | 810 km (§41b) | 810.4 km |
+| `outside_fit_extent_frac` out to 212 km | 0.000 (§41b) | 0.000 at every blocked point; 0.0011 at `city_random` |
+
+Procrustes global reads **0.985–0.992** here against §45e's "0.986–0.994", and per region
+**0.550–0.621** against "~0.55–0.58"; the per-region figure is a median over five regions and
+the small difference is the region-inclusion threshold, not the scorer.
+
+**What this does not settle.**
+
+* The mechanism claim is about **what predicts embedding similarity**, which is an
+  associational statement. Window co-occurrence, on-path co-occurrence and geography are
+  collinear by construction, and §47b measures where they separate rather than assuming they
+  do. Establishing that exposure *causes* the organisation needs the causal intervention /
+  synthetic-embedding sweep, which is out of scope here and for which Block B's
+  effective-subspace results were the prerequisite.
+* **PC1 remains unexplained.** 25.7% of the table's variance, uncorrelated with latitude,
+  longitude, any coordinate axis, or remoteness. It is now a sharp question.
+* **DEGREE's dominance is measured on cosine similarity of embedding rows and is not
+  interpreted.** Whether "cities seen more often are more similar to everything" is a
+  training-dynamics fact (rows that receive more gradient move further from a common
+  initialisation in a common direction) or a representational one is not decided here, and
+  the untrained control cannot decide it because it has no gradient at all.
+* The on-path tally is a **replay** of 2.4M examples, 15.6% of the model's own exposure, not
+  the model's actual 15.36M draws. It is an unbiased sample of the same distribution under
+  the same spec, with the centre split asserted identical; the two independent halves agree
+  to three decimals in every band (e.g. 600–1,200 km SAMPLING partial +0.0434 group A against
+  +0.0425 group B). At the closest band the full 2.4M tally gives a *smaller* sampling partial
+  than either 1.2M half (+0.116 against +0.138 / +0.135), which is consistent with
+  co-occurrence counts saturating at short range and losing discriminating variance as the
+  replay lengthens — observed, not established.
+* Everything here is the **d_embed = 64, 60k-step** operating point, three seeds. §46 found
+  no scale effect on registration over 63 measurements, but nothing here was re-measured at
+  another width or horizon.
+
+### 47m · §42's complement, since it was the cleanest place to look
+
+**SINGLE-SEED CELL.** Everything in this subsection is `t46sp_transformer_seed0` alone —
+Task 46's pinned arm has three seeds but only seed 0's complement was swept here, so no seed
+sd is available and no difference below the ~0.05–0.12 GBM seed sd measured on the baseline
+in §47a should be read as a difference.
+
+The brief nominated the pinned arm's complement — §42's 61 free dimensions with the handed
+-over frame projected out, i.e. the warped structure in isolation — as the cleanest place to
+see what organises the table. It behaves like the unpinned model with the sampling term
+weakened and the routing term intact (GBM family importance, `t46sp_transformer_seed0`
+`ckpt_final.pt#sha256=7689d57562dbe015`, frame `random_R(64,3,12345)` projected out):
+
+| band | R² | GBM R² | GEO | ROUTING | SAMPLING | DEGREE |
+|---|---|---|---|---|---|---|
+| 0–100 | 0.183 | 0.364 | 0.059 | 0.162 | 0.110 | **0.283** |
+| 100–300 | 0.160 | 0.356 | 0.156 | 0.104 | 0.114 | **0.385** |
+| 300–600 | 0.148 | 0.361 | 0.028 | 0.277 | 0.125 | **0.365** |
+| 600–1200 | 0.143 | 0.341 | 0.019 | **0.379** | 0.101 | 0.311 |
+| 1200–3000 | 0.080 | 0.243 | 0.028 | 0.232 | 0.075 | **0.286** |
+| 3000+ | 0.025 | 0.141 | 0.075 | 0.089 | 0.025 | **0.173** |
+
+**When the frame is handed over free and then projected out, what the model built in the
+remaining 61 dimensions is a routing structure and a degree structure — geography is the
+smallest family in five of six bands.** Routing peaks at 600–1,200 km (0.379), the same band
+it peaks in for the unpinned model. §42 called the complement "a warped local map of its own";
+this says what the warp is made of.
+
+### 47n · Audit: five items the first pass did not produce, and what filling them changed
+
+Asked directly whether Task 51 was finished, the honest answer was no. An item-by-item pass
+over the brief against the artifacts found five gaps. All five are now filled; two of them
+changed a reading, and one of those was a defect rather than an omission.
+
+A sixth item — the travel-distance predictor — was found on a second pass and is §47o.
+
+| # | item | brief | status |
+|---|---|---|---|
+| 1 | coherence sweep on T7 and T8 | c2, explicit | **was missing** — `runs/sep04/t51_c2_coherence.json` |
+| 2 | barrier = "great-circle path crosses water", not same-landmass | Block A stratifications | **was substituted** — `runs/sep04/t51_a_barrier/` |
+| 3 | residual plots against geographic distance | Block A diagnostics | **was missing, then vacuous** — `t51_figs/a_residuals_vs_distance.png` |
+| 4 | scree plot of disparity against MDS output dimension | c1, explicit | **was missing** (numbers existed) — `t51_figs/c1_mds_scree.png` |
+| 5 | final **held-out** loss | Block D | **was missing** (only train loss reported) — `t51_d_final_losses.json` |
+
+**1 — the coherence sweep strengthens §47h considerably.** The blocked diagonal is one
+separation; the coherence sweep is nine, and it is the instrument that produced 604 ± 88 km.
+Run on T7 and T8 through `task46_a2_coherence.py --extra`, unmodified:
+
+| nearest-fitted distance | 30.7 km | 57.9 | 111.8 | 211.8 | 401.8 | 810.4 | 1,545.6 | crossing |
+|---|---|---|---|---|---|---|---|---|
+| **T7 redundant** (PR 6.79) | +1.0000 | +1.0000 | +1.0000 | +1.0000 | +1.0000 | +1.0000 | +1.0000 | **none in range** |
+| **T8 nonlinear** | +0.9908 | +0.9893 | +0.9642 | +0.9877 | +0.9835 | +0.9575 | +0.8230 | **none in range** |
+| **T8_hi** | +0.9837 | +0.9871 | +0.8940 | +0.9732 | +0.9812 | +0.9296 | +0.7727 | **none in range** |
+| *baseline, for comparison (§41b)* | | | | | | | | **604 ± 88 km** |
+
+Neither a seven-dimensional encoding nor an exactly-invertible bent frame has a finite
+coherence length at all: both hold above +0.77 out to 1,546 km, where the model crossed zero
+at 604. **The coherence length is not an artifact of dimensionality or of nonlinearity
+either.** §41b's central number survives two objections it had never been tested against.
+
+**2 — the landmass proxy was wrong, and the real variable finds something it could not.**
+The brief specifies "pairs whose great-circle path crosses water"; the first pass substituted
+same-landmass, reasoning that the wet cache is only precomputed inside 3,000 km (§13). That
+was too cautious: measured, the cache answers **100.0%** of sampled sub-3,000 km pairs at
+**12 µs** each, so the real variable costs about ten seconds. It is also a different
+question, and the two disagree badly — at 300–600 km, **43,961 sampled pairs are on one
+landmass and still have a sea crossing on the straight line between them**, all of which the
+proxy called "no barrier":
+
+| band | crosses water (real) | different landmass (proxy) | median crossing, given one | over the W=50 km budget |
+|---|---|---|---|---|
+| 0–100 | **0.129** | 0.022 | 13 km | 0.010 |
+| 100–300 | **0.200** | 0.046 | 34 km | 0.077 |
+| 300–600 | **0.331** | 0.112 | 109 km | 0.221 |
+| 600–1200 | **0.472** | 0.153 | 225 km | 0.371 |
+| 1200–3000 | **0.692** | 0.226 | 473 km | 0.597 |
+
+The proxy understates barrier exposure by 3–6×. With the real variable, mean cosine
+similarity split by whether the path crosses water:
+
+| band | model: crossing | model: dry | **T1: crossing** | **T1: dry** | T6: crossing / dry |
+|---|---|---|---|---|---|
+| 0–100 | +0.6894 | **+0.7868** | +0.9999 | +0.9999 | +0.002 / +0.000 |
+| 100–300 | +0.5780 | **+0.7125** | +0.9990 | +0.9989 | +0.000 / +0.000 |
+| 300–600 | +0.4687 | **+0.6002** | +0.9950 | +0.9948 | +0.000 / +0.001 |
+| 600–1200 | +0.2664 | **+0.4054** | +0.9789 | +0.9787 | +0.000 / −0.000 |
+| 1200–3000 | −0.0443 | **+0.0278** | +0.8796 | +0.8925 | +0.000 / −0.001 |
+
+**A sea crossing on the great-circle path depresses embedding similarity at every band, by
+0.07 to 0.14 in mean cosine — and does essentially nothing to T1**, which differs by 0.0002
+because it is pure geometry and knows nothing about water. T6 is flat. The effect is real,
+model-specific, and monotone in the barrier's severity. The BARRIER partial R² rises 0.0013
+→ 0.0127 across bands, peaking at 600–1,200 km, the same band routing peaks in.
+
+> **This is a positive mechanism finding, and the substitution had hidden it.** §47d's
+> same-landmass table stands as far as it goes but is the weaker instrument; where the two
+> disagree, this supersedes it. The trained embedding encodes water barriers, and it does so
+> most strongly at exactly the scale where routing takes over from window sampling — which
+> is what a barrier ought to do, since a barrier is precisely what makes travel distance
+> depart from great-circle distance.
+
+**3 — the residual diagnostic was missing, and the first version of it was an identity.**
+Binned at the 5% quantiles of great-circle distance, the mean residual came out **0.000 in
+all thirty cells, including T6**. That is not a clean fit; it is the geography basis
+reproducing itself. The basis is a 40-knot step function at the 2.5% quantiles, so OLS sets
+a free level inside each of those 40 intervals and the residual mean is *exactly* zero in
+every one of them — and therefore in any union of them, which 20 wider bins are. Reporting
+that as "the residual is flat" would have been reporting an algebraic identity as a finding,
+which is the §45f failure family: a well-formed artifact that does not contain what it
+claims. Re-binned at 200 bins, five per knot interval, so a trend the basis cannot represent
+has somewhere to appear:
+
+| table | max \|binned mean residual\| across bands | slope per 1,000 km | residual sd |
+|---|---|---|---|
+| model s0 | 0.0196 – 0.0763 | ≤ 4.7 × 10⁻⁴ | 0.220 – 0.278 |
+| T1 | 0.0132 – 0.0363 | ≤ 2.3 × 10⁻⁴ | 0.116 – 0.184 |
+| T6 random | 0.0210 – 0.0482 | ≤ 4.6 × 10⁻⁴ | **0.289** |
+| untrained | 0.0219 – 0.0560 | ≤ 9.0 × 10⁻⁵ | **0.289** |
+
+The model's residual wobble (0.020–0.076 on a 0–1 rank scale) is **the same size as T6's and
+untrained's (0.021–0.056), which are pure noise**, so it is bin-mean sampling noise rather
+than left-over distance structure: the 40-knot basis has absorbed the distance dependence and
+§47a's family attributions are not picking up unmodelled geography. Two details worth
+keeping: T6's and untrained's residual sd is **0.289**, which is 1/√12 = 0.2887, the sd of a
+uniform rank variable — the fit explains exactly nothing there, as it must; and the model's
+one excursion above the noise controls is the **3000+ band (0.0763 against T6's 0.0236)**,
+so some unmodelled distance dependence does survive at the longest range, where the total R²
+is only 0.070 anyway.
+
+**4 — the scree plot** is `t51_figs/c1_mds_scree.png`, 11 tables, global and per-region
+panels, with T1, T7 and the model emphasised. The numbers were already in §47g and are
+unchanged; the figure makes T7's drop-then-flatten against the model's flat-then-rise legible
+in one look.
+
+**5 — the held-out loss.** The brief asked for "final train and held-out loss values"; the
+first pass reported only `train_loss`. `history.json` has carried both all along, at six eval
+points per run:
+
+| quantity | mean ± seed sd (3 seeds) |
+|---|---|
+| final train loss (step 60,000) | 0.016906 ± 0.000419 |
+| seenwin eval MSE | 0.017265 ± 0.000201 |
+| **heldwin eval MSE** | **0.017986 ± 0.000335** |
+| seenwin eval RMSE, log km | 0.115399 ± 0.000673 |
+| **heldwin eval RMSE, log km** | **0.117780 ± 0.001095** |
+| held-out minus seen, eval MSE | **+0.000721** |
+
+**The generalisation gap is +0.00072 in MSE and +0.0024 in log-km RMSE — about 4% and 2% of
+their own values, against seed sds of 0.0003 and 0.0011.** A model trained on 8,569 window
+centres loses almost nothing on centres it has never seen, which is consistent with the
+adversarial exam (0.8243 seenwin against 0.8146 heldwin, §47j) and worth stating in loss units
+because that is the quantity the objective actually optimises.
+
+### 47n-bis · Two infrastructure items closed out
+
+**`stage_check.py` now asserts CONTENT, not just existence and mtime.** The b3 manifest
+loss (§13, this task) was invisible to it: the file existed, was newer than its gate, parsed
+as valid JSON, and was reported **OK** while five of six units' results had been deleted.
+Existence and mtime catch "never ran" (§45b) and "input changed underneath" (§41e); they are
+structurally blind to content loss. `stage()` takes a `require_keys` list of dotted paths
+(with `*` matching any key, so `bands.*.rep0.cosine.partial_R2` asserts every band carries
+one), opens each JSON output, and reports a third status, **HOLLOW**. All eighteen Task 51
+stages now declare their schema. Verified by reproducing the bug: writing back the
+one-unit manifest makes the checker print
+`[HOLLOW] t51 B figures ... lost ['b1','b2','b4','b5','b6', ...]` and exit 1; restoring the
+full manifest returns it to 0. **The three failure modes it now covers are: the stage never
+ran, the stage ran before its input changed, and the stage ran and the artifact later lost
+what it contained.**
+
+**143 orphaned worker processes killed — a fourth instance of §44b.** `ps` showed 143
+`multiprocessing.spawn` children, all reparented to init (PPID = 1), holding **109.8 GB
+RSS** between them at 5.3% CPU total, in three cohorts started **Fri Aug 28**, **Mon Aug 31**
+and **Wed Sep 2** — the t43/t45, Task 47 and Task 48/50 launch windows respectively. All
+predate Task 51 by 2–7 days. They died cleanly on SIGTERM; used memory went 105 GB → 3 GB.
+The roster is kept at `.scratch/t51_orphans_killed.txt`.
+
+**Why it went undetected for a week is the part worth recording.** §44b already established
+that a trainer can spin invisibly after its queue drains, and the response then was to check
+*trainers*. These were not trainers: they were pool workers whose parents had exited
+normally, so every run they belonged to reported success, every manifest said `complete`,
+and `stage_check.py` — which reasons about artifacts — was correct to say everything was
+fine. **Nothing in the monitoring chain looks at the process table**, because the whole
+discipline of this project is that success is read from artifacts. That discipline is right,
+and it has this exact blind spot: a leak that costs only memory produces no bad artifact and
+therefore no signal. It surfaced here only because a status check asked "what is still
+running", which is a process question and not an artifact question. Task 51's own launchers
+are not implicated — every one of its jobs exited and left no children — but nothing would
+have caught it if they had.
+
+### 47o · The travel term was the wrong variable, and correcting it moves routing up to 2.4×
+
+A sixth audit item, found by asking what "travel distance (shortest-path label)" actually
+names. Block A filled the routing family's travel column with **`t43_globalD`**, the
+all-pairs shortest path on the *global* k-NN graph — the proxy §40a calls "true TRAVEL
+distance". What the model was trained on is different: every label is a Dijkstra distance
+computed **inside one drawn 250-city subset**, so it is subset-specific and generally
+longer, there being fewer stepping stones available.
+
+**First, measure whether the substitution could matter**, rather than paying for a re-run
+on principle. `scripts/t51_travelcheck.py` draws 3,000 examples from the production stream
+and compares the two, observation by observation, on 629,784 labelled (source, destination)
+pairs:
+
+| | Spearman, label vs proxy | median ratio |
+|---|---|---|
+| pooled | 0.948 | 1.017 |
+| 0–100 km | 0.982 | 1.000 |
+| **100–300 km** | **0.898** | 0.974 |
+| **300–600 km** | **0.770** | 0.985 |
+| **600–1200 km** | **0.780** | 1.008 |
+| **1200–3000 km** | **0.843** | 1.029 |
+
+The pooled 0.948 is reassuring and misleading — it is inflated by the enormous distance
+range. **Within a band, which is how the whole of Block A is stratified, the proxy captures
+only 0.77–0.90 of the label's rank order**, i.e. as little as 59% of its rank variance. The
+median ratio stays within 3% of 1.0, so this is not a scale bias; it is rank noise from
+subset-specificity. A noisily measured predictor is attenuated, so the prediction was that
+**§47a's ROUTING partial is a lower bound** and correcting it would push routing up.
+
+The replay was therefore re-run carrying a per-pair **sum of log labels** alongside the
+counts (`t51.replay.v2`), giving the mean label the model actually saw for each pair —
+24,263,228 labelled pairs, median 25 observations each. `t51_blockA.py --travel-source
+{proxy,label}` swaps which variable fills the column and changes nothing else, so the two
+arms differ in one variable's *content* and not in the design's composition.
+
+**Reproduction check first.** Both replays seed on `SeedSequence([0, 1000 + shard])`, so v2
+should have drawn the identical examples. Re-running the proxy arm against the v2 tally
+returns **0.4186 / 0.4074 / 0.3551 / 0.3346 / 0.1854 / 0.0703** for R² and every partial to
+four decimals — identical to §47a. The replay is reproducible and the two arms are
+comparable.
+
+**The correction, GBM family importance, 3 seeds, mean ± seed sd:**
+
+| band | GEO proxy → **label** | ROUTING proxy → **label** | SAMPLING proxy → **label** | DEGREE |
+|---|---|---|---|---|
+| 0–100 | 0.057 → **0.009 ± 0.003** | 0.053 → **0.126 ± 0.074** | 0.363 → 0.373 ± 0.136 | 1.271 |
+| 100–300 | — → **0.008 ± 0.007** | — → **0.219 ± 0.067** | — → 0.398 ± 0.057 | 0.887 |
+| 300–600 | 0.081 → **0.021 ± 0.012** | 0.192 → **0.323 ± 0.051** | 0.468 → 0.474 ± 0.049 | 0.684 |
+| 600–1200 | 0.097 → **0.086 ± 0.043** | 0.352 → **0.424 ± 0.011** | 0.485 → 0.477 ± 0.017 | 0.672 |
+| 1200–3000 | 0.250 → **0.209 ± 0.032** | 0.382 → **0.510 ± 0.074** | 0.344 → 0.342 ± 0.044 | 0.595 |
+| 3000+ | 0.200 → **0.224 ± 0.038** | 0.264 → **0.219 ± 0.017** | 0.046 → 0.048 ± 0.023 | 0.331 |
+
+and the linear partial R² on cosine, model seed 0:
+
+| band | GEO proxy → label | ROUTING proxy → label | SAMPLING proxy → label | R² |
+|---|---|---|---|---|
+| 0–100 | +0.0052 → +0.0028 | +0.0045 → **+0.0069** | +0.1160 → +0.1096 | 0.419 → 0.421 |
+| 100–300 | +0.0083 → +0.0031 | +0.0022 → **+0.0227** | +0.0876 → +0.0922 | 0.407 → 0.428 |
+| 300–600 | +0.0025 → +0.0008 | +0.0287 → **+0.0408** | +0.0707 → +0.0773 | 0.355 → 0.367 |
+| 600–1200 | +0.0054 → +0.0087 | +0.0469 → **+0.0512** | +0.0440 → +0.0492 | 0.335 → 0.339 |
+| 1200–3000 | +0.0153 → +0.0058 | +0.0339 → **+0.0596** | +0.0139 → +0.0208 | 0.185 → 0.211 |
+| 3000+ | +0.0174 → +0.0181 | +0.0033 → +0.0034 | +0.0051 → +0.0056 | 0.070 → 0.070 |
+
+**What changes, and what does not.**
+
+* **Routing rises at every band inside 3,000 km, by up to 2.4× on the GBM (0.053 → 0.126 at
+  0–100 km; 0.192 → 0.323 at 300–600) and up to 10× on the linear partial (+0.0022 →
+  +0.0227 at 100–300).** The attenuation prediction was correct and §47a's routing numbers
+  were lower bounds.
+* **Geography falls further** — 0.057 → 0.009 at 0–100, 0.081 → 0.021 at 300–600 — because
+  the proxy, being a *global-graph* quantity, was partly a geographic variable in disguise
+  and was carrying some of geography's attribution. Corrected, the model's GEO importance
+  below 600 km is **0.008–0.021, essentially nil**.
+* **Sampling and degree barely move** (0.363 → 0.373; 1.271 → 1.271). The change is a
+  transfer between routing and geography, not a rebalancing of the whole decomposition.
+* **The controls hold.** T1's GBM still reads GEO 0.874–1.914 against ROUTING 0.005–0.320
+  under the label arm; T6 stays at 0.000 in every cell. Geography still leads at every band
+  on T1 and at no band on the model.
+* **Every qualitative conclusion of §47a survives**, and two get stronger. Geography is the
+  leading family at no band for the model (now by a wider margin); sampling leads below
+  1,200 km and routing above, the same crossover band; degree is the largest family
+  throughout. The 3,000 km cliff, barrier, region and density results are untouched — none
+  of them depends on the travel column.
+* One reading does change at the far end: at **3000+** the corrected arm has GEO 0.224 and
+  ROUTING 0.219, i.e. **tied**, where §47a's proxy arm had routing ahead (0.264 vs 0.200).
+  Beyond 3,000 km, three-quarters of pairs have never co-occurred and 84% have no on-path
+  observation at all, so the routing variable there is mostly the proxy fallback; the tie is
+  the more honest statement.
+
+> **The mechanism claim is unchanged and better supported.** Exposure organises the table:
+> window co-occurrence out to ~600 km, shared routes from there to 3,000 km, per-city
+> appearance counts throughout, and geographic position essentially nowhere. Correcting the
+> travel variable moved the numbers *toward* that reading, not away from it — routing up,
+> geography down.
+
+**One housekeeping consequence, handled rather than suppressed.** The v2 tally is a newer
+file than the units that had been computed against v1, so `stage_check.py` raised the §45b
+stale condition on the Block A regression, the barrier unit and the residual diagnostic —
+correctly, since "the input changed under this output" is exactly what it watches for. The
+two tallies are in fact content-identical on `win`, `lab` and `path`: both replays seed on
+`SeedSequence([0, 1000 + shard])`, and shards 0, 7 and 23 compare **equal element-for-element
+on all six arrays**. Every affected unit was nevertheless re-run against v2 rather than the
+checker being taught to ignore the file, because §45f's lesson is that a detector which is
+told to stay quiet in one case is not a detector any more. The re-run reproduces every
+number — seed 1's 0–100 km cell returns R² 0.2890, GEO +0.0044, ROUTING +0.0073, SAMPLING
++0.1373, identical to §47a — and `stage_check.py` now exits 0.
+
+**Both arms are on disk.** `runs/sep04/t51_a_fit/*__ALL.json` is the proxy arm and
+`*__ALL__label.json` the corrected one; every cell carries `travel_source` and a note
+saying which variable filled the column. §47a's tables are the proxy arm and are left
+standing rather than overwritten, because the proxy is the quantity §40a and §47l's
+reproduction table are stated in, and silently swapping it would break that chain. **Where
+the two disagree, this section is the one to quote.**
+
+## §48 — Task 52: UMAP, and the answer to the PC1 question  [ILLUSTRATION · KEY RESULT · METHOD]
+
+**Every figure in this section is an ILLUSTRATION, NOT A GLOBAL-STRUCTURE TEST.** UMAP
+optimises local neighbourhood preservation and *explicitly discards* global structure. It
+cannot distinguish T1 from T3 from the model, and nothing in this section may be used to
+support a claim about global structure. §40c, §41f and §47f's PCA / classical MDS / Isomap
+remain the instruments for that. This ran to *see* the local structure Block A says is
+organised by exposure and routing — not to test anything about it.
+
+This reverses §47f's decision ("**No UMAP and no t-SNE anywhere**"). The reasoning behind
+that decision is unchanged and is restated above; what changed is the purpose. §47f was
+building discriminating figures, and UMAP does not discriminate. §48 is building a picture
+of local neighbourhood structure, which is the one thing UMAP is actually for.
+
+**Two controls are load-bearing and neither is optional.**
+
+* **T6 random rows.** The stated reason for including it was that UMAP's repulsion term
+  manufactures convincing-looking clusters out of pure noise, so a blob is uninterpretable
+  without the noise panel beside it. **At this V and these parameters that premise is
+  false** — T6 and untrained render as a single featureless disc in all 24 cells (§48e).
+  The panel is load-bearing anyway, and for a better reason: it establishes that UMAP is
+  *not* inventing the structure the other panels show.
+* **The pair-MLP null** (`t39_d64_pairmlp_seed0`). §47i put it *inside* the model's own
+  three-seed spread (+0.2147 vs +0.2251 linear, +0.9643 vs +0.9714 MLP, 462 vs 728 km). If
+  its picture looks like the model's, the local structure is a byproduct of regressing
+  distance rather than anything the transformer's task competence produced. That null has
+  **one seed**, which is not enough to support a statement about a gap, so §48d adds a
+  second training run at the identical config (`t39b_d64_pairmlp_seed0`, a distinct table)
+  and §46's three width-matched nulls before reading one.
+
+### 48a · The PC1 question, asked before any UMAP was run: **PC1 is not exposure**
+
+§47's sharpest open item was that PC1 carries **25.7%** of the trained table's variance and
+correlates with nothing tested (+0.038 latitude, −0.028 longitude, −0.033 mean log label,
+0.107 with the best true coordinate axis). The obvious untested candidate was exposure,
+since Block A found DEGREE the largest predictor family at every distance band. The six
+numbers, model seed 0, against the per-city appearance totals from the same 2,400,000-example
+replay tally Block A's DEGREE family was built from:
+
+| | r (Pearson, log1p) window | ρ (Spearman) window | r (Pearson, log1p) on-path | ρ (Spearman) on-path | var frac |
+|---|---|---|---|---|---|
+| **PC1** | **+0.072** | **+0.113** | **+0.110** | **+0.216** | 0.257 |
+| PC2 | −0.181 | −0.413 | −0.252 | −0.424 | 0.169 |
+| PC3 | +0.052 | +0.144 | +0.126 | +0.204 | 0.140 |
+
+**PC1 is not exposure frequency, and the question stays open.** Its largest reading against
+either appearance count is ρ = +0.216, which is of the same order as the +0.107 it already
+had with the best true coordinate axis. Nor is it row norm (r = +0.005). The 25.7% remains
+unidentified, and after this it is unidentified against a *longer* list.
+
+Two things guard against over-reading the table above. First, **PC signs are arbitrary**;
+PC2's exposure loading flips sign across model seeds (−0.181, +0.168, +0.194 on window
+count for seeds 0/1/2), so only the magnitude ~0.4 is a reading. Second, and more
+important, **exposure is itself geographically structured** — a city in a dense region falls
+in more windows and on more shortest-path routes — so *any* correlation between a table and
+an appearance count is confounded with position. **T1 is the calibration**: a table that is
+pure geography by construction and contains no exposure information whatever scores
++0.113 / −0.247 / −0.282 on PC1/PC2/PC3 against window count, i.e. **at or above the
+model's**. On this evidence the model's PCs know no more about exposure than a perfect map
+does.
+
+### 48b · The exposure ceiling, and why "the table predicts appearance count" is not a finding
+
+Before colouring any UMAP by appearance count, the same question was asked of the tables
+directly, in two forms. The distinction between them turns out to matter more than either
+number.
+
+**Locally** — leave-one-out R² of log1p(count) from the mean over a city's own 15 nearest
+neighbours *in that table*, which is the property a UMAP colouring actually displays:
+
+| table | window count | on-path count | label count |
+|---|---|---|---|
+| **TRUE POSITION (the floor)** | **0.940** | **0.896** | **0.939** |
+| model seed0 / seed1 / seed2 | 0.755 / 0.768 / 0.754 | 0.807 / 0.762 / 0.726 | 0.835 / 0.774 / 0.715 |
+| **PAIR-MLP NULL** | 0.347 | **0.907** | **0.991** |
+| T1 global | 0.940 | 0.896 | 0.939 |
+| T7 redundant | 0.936 | 0.896 | 0.940 |
+| T6 random | −33.05 | −1.94 | −2.61 |
+| untrained | −0.042 | −0.072 | −0.076 |
+
+(Euclidean, k = 15. T1's row is *identical* to true position, as it must be — T1 is an
+isometry of position. T6's −33 is the row-norm matching doing what §47e said it does.)
+
+**The model is below the geographic floor on every one of the three counts.** Cities with
+similar exposure are *less* neighbourly in the trained table than they are on the map —
+which is the same fact as §47f's b2 in another form, the model's embedding neighbourhoods
+having a 43.6 km median radius against T1's 26.5 km. A quantity that is smooth in position
+is predicted worse from a blurrier neighbourhood, and exposure is such a quantity. So if a
+UMAP of the model colours smoothly by appearance count, that is what a perfect map would
+have done too, only better, and it is not evidence of anything.
+
+**Linearly** — R² of log1p(count) on all 64 dimensions — the picture looks completely
+different, and it is a trap:
+
+| table | window | on-path | label |
+|---|---|---|---|
+| TRUE POSITION, linear in xyz | 0.153 | 0.152 | 0.178 |
+| model seed0 / seed1 / seed2 | 0.132 / 0.115 / 0.150 | **0.541 / 0.549 / 0.605** | 0.401 / 0.460 / 0.488 |
+| PAIR-MLP NULL | 0.054 | 0.118 | 0.121 |
+| T1 global | 0.153 | 0.152 | 0.178 |
+| **T7 redundant** | **0.682** | 0.350 | 0.384 |
+| T6 random | 0.006 | 0.008 | 0.008 |
+
+The model's 0.54 on on-path count against T1's 0.15 and the null's 0.12 looks like the
+first clean quantitative separation between the transformer's table and the distance-
+regression null. **It is not, and T7 is the row that proves it.** T7 is a function of
+position and nothing else — three ECEF coordinates plus four degree-2 spherical harmonics
+of them (`frames._sph_features`), carrying exactly zero exposure information by
+construction — and a linear reader recovers window appearance count from it at **R² = 0.682**,
+five times T1's 0.153 and far above the model's 0.132. All that has been demonstrated is
+that a richer function class on pure position fits exposure better, which was never in
+doubt. A 64-dimension linear R² is not a measure of exposure encoding, and comparing one
+across tables of different functional richness measures the richness.
+
+Read against the instrument that *is* comparable across tables — the local one — every
+model reading is **below** the position-only floor, and against the nonparametric
+position-only predictor (0.896 on on-path count) the model's linear 0.541 is not close to
+a ceiling either. **No claim that the table encodes exposure beyond its positional content
+survives this section.** Whether it encodes exposure *conditional* on position is a
+mediation question this task did not ask.
+
+**One thing here is genuinely new, and it is about the null, not the model.** The pair-MLP
+null's neighbourhoods predict label count at **R² = 0.991** and on-path count at 0.907 —
+*above* true position on both — while predicting window count at only 0.347, less than half
+the model's. Under cosine the same numbers fall to 0.243 / 0.568, the metric divergence
+§47e's norm result predicts. The null is not a blurrier copy of the model: it is organised
+around a different quantity, namely how often a city was *labelled*, which is the only
+signal a pairwise distance regressor ever sees. That is evidence that the transformer's table and its
+parameter-matched null are different objects — §47i's scalars found none — and it was
+found by asking a question about the null rather than about the model. §48d finds a second
+such difference, replicated across five null tables, running in the same direction: the
+null is organised more tightly around local geography than the model is.
+### 48c · The pictures, and the numbers that go with them
+
+`runs/sep04/t52_figs/` — eight figures, every panel carrying the provenance tuple and the
+ILLUSTRATION banner. **`f0_model_umap.png` is the picture**: one table, one setting, full
+size, with `f0_null_umap.png` as its counterpart. Everything from f1 on is a small-multiple
+grid, which is a comparison instrument rather than something to look at. Layouts and per-cell numbers for all **384** cells are in
+`runs/sep04/t52_umap/`, assembled into `runs/sep04/t52_report.json`.
+
+Design: `n_components = 2`, `init = "spectral"`, umap-learn 0.5.12, `random_state` fixed and
+reported per cell. Sweep: `n_neighbors` ∈ {5, 15, 50, 200} × `min_dist` ∈ {0.0, 0.1, 0.5} ×
+metric ∈ {cosine, euclidean} over all ten tables, plus UMAP seeds 1 and 2 on the model, the
+null and T6.
+
+At the **representative cell** (cosine, `n_neighbors=15`, `min_dist=0.1`, `random_state=0`):
+
+| table | trust (k=15) | 15-NN overlap | 2-D nn km | 64-D nn km | region purity |
+|---|---|---|---|---|---|
+| model seed0 | 0.9944 | 0.584 | 61.3 | **43.2** | 0.896 |
+| model seed1 | 0.9946 | 0.570 | 70.2 | 50.8 | 0.909 |
+| model seed2 | 0.9931 | 0.541 | 77.0 | 61.5 | 0.894 |
+| **pair-MLP null, run 1** | 0.9915 | 0.613 | 68.0 | 62.3 | **0.925** |
+| **pair-MLP null, run 2** | 0.9912 | 0.603 | 70.6 | 65.6 | **0.925** |
+| width-matched null s0/s1/s2 | 0.9900–0.9915 | — | 71.0–82.0 | — | 0.922–0.927 |
+| T1 global | 0.9995 | 0.762 | 40.5 | **26.5** | 0.993 |
+| T3 charts | 0.9995 | 0.754 | 41.0 | 27.0 | 0.914 |
+| T7 redundant | 0.9993 | 0.763 | 41.1 | 26.8 | 0.991 |
+| T8 nonlinear | 0.9996 | 0.764 | 47.3 | 29.4 | 0.989 |
+| **T6 random** | **0.5601** | **0.033** | **7,643.8** | 7,666.0 | **0.270** |
+| untrained | 0.5617 | 0.034 | 7,685.5 | 7,712.8 | 0.275 |
+
+Region purity is the mean share of a city's 15 layout-neighbours in its own region; two
+random cities share a region at **0.272**.
+
+**The 64-D column reproduces §47f's b2 exactly** — 43.6 km for the model under Euclidean
+(b2: 43.6), 26.5 for T1 (b2: 26.5), 9,448.8 for T6 (b2: 9,448.8), 7,737.7 untrained
+(b2: 7,737.7). The pipeline is verified against the existing record before anything new is
+read off it.
+
+**What the panels look like** (f1, f2; inspected). The synthetic frames — T1, T3, T7, T8 —
+render as a handful of chunky, contiguous masses, one per region. The model and every null
+render as *many thin filaments*, roughly twice as many HDBSCAN components at lower purity
+(106 at 0.88 for the model against T1's 58 at 0.97, cosine, nn=15, min_dist=0.1). T6 and
+untrained are featureless discs. So the panels are **not** all alike, and the difference is
+visible; what is true is that no *diagnostic* separates the structured tables, and that the
+difference cannot be read as a global-structure statement.
+
+Three readings:
+
+* **What UMAP costs.** Laying the table out in two dimensions inflates the median
+  neighbour distance by about 1.4× — T1 from 26.5 to 40.5 km, the model from 43.2 to 61.3.
+  Rank order survives, magnitude does not; the 2-D number is not a substitute for b2's.
+* **Trustworthiness does not discriminate, exactly as predicted.** Every structured table
+  scores 0.993–0.9996 and the two unstructured ones score 0.51–0.56. T1, T3, T7, T8, the
+  model and the null are indistinguishable on it. This is the instrument behaving as
+  advertised, and it is the reason this section may not be used for a global claim.
+* **The metric matters, for the model and not for the controls.** The 2-D layout's
+  neighbourhoods predict log window-appearance count at R² **0.731** under Euclidean and
+  **0.263** under cosine — the same 0.755 / 0.326 divergence the 64-dim table shows
+  (§48b), so UMAP is carrying it faithfully rather than creating it. T1 shows no such gap
+  (0.931 vs 0.930). This is §47e's norm result appearing in a picture.
+
+### 48d · The most important panel: the null's local structure is **cleaner** than the model's
+
+This was the question the task was run to answer. §47i put the pair-MLP null inside the
+model's own three-seed spread on every scalar; if its layout also looked the same, the
+local structure is a byproduct of regressing distance rather than something the
+transformer's task competence produced.
+
+The layouts do look alike — trustworthiness 0.991 against 0.993, neighbour radius 68 km
+against 61–77 — and on that evidence alone the answer is "indistinguishable". But one
+statistic separates them, in the same direction, at almost every setting: **the share of a
+city's 15 layout-neighbours that lie in its own region.**
+
+| | cosine, nn=15, md=0.1 | euclidean, nn=15, md=0.1 |
+|---|---|---|
+| model seed0 / seed1 / seed2 | 0.896 / 0.909 / 0.894 | 0.914 / 0.929 / 0.908 |
+| **pair-MLP null, run 1** | **0.925** | **0.940** |
+| **pair-MLP null, run 2** | **0.925** | **0.941** |
+| width-matched null s0/s1/s2 (§46) | 0.927 / 0.922 / 0.927 | 0.948 / 0.946 / 0.948 |
+
+**The null's neighbourhoods are more regionally coherent than the model's, and the effect
+replicates across five null tables from two different matching rules.** Over the full
+24-cell grid, the second param-matched null sits above the model's three-seed maximum on
+region purity at **22 of 24 cells** and on trustworthiness at 15 of 24, and is never above
+it on neighbour distance. The gap widens with `n_neighbors`: at `nn=200, min_dist=0.5` the
+model reads 0.664–0.704 against the nulls' 0.810–0.812.
+
+Three things this does and does not say.
+
+* It **is** a difference between the transformer's table and its null, found where §47i's
+  scalars found none — but it runs the *opposite* way to the one the brief anticipated.
+  The transformer's local neighbourhood structure is **blurrier**, not richer.
+* It is **not** a statement that the null is the better model. §46a has the transformer at
+  0.8243 on adversarial triples against a saturated lookup's 0.5107, and the pair-MLP is
+  solving a strictly easier problem — one pair at a time, never conditioned on a set. A
+  representation that is a tidier local map is what a pure pairwise distance regressor
+  should produce.
+* It is **not** a global-structure claim, and cannot be turned into one. Region purity of a
+  UMAP layout is a local statistic computed on an algorithm that discards global structure.
+
+**How this was read.** The separation is in a derived statistic. On inspection the model
+and null panels are *not* distinguishable by eye — both are fields of thin filaments, and
+nothing in f1, f2 or f4 would let a reader assign them without the labels. The purity gap
+is real and replicated, and it is below the resolution of the picture. This is the reason
+§48 reports numbers for every panel rather than showing panels.
+
+### 48e · Cluster count is a parameter, not an observation — and T6 proves the blobs need a control
+
+The brief's warning that the number of visible clusters is substantially a function of
+`(n_neighbors, min_dist)` is a checkable statement, so it was checked rather than merely
+noted. HDBSCAN (`min_cluster_size=25`) over every stored layout, `runs/sep04/t52_clusters.json`.
+Cells are *(number of clusters) / (region purity of those clusters)*, cosine, umap_seed 0:
+
+| table | nn5 md0 | nn5 md0.1 | nn5 md0.5 | nn15 md0 | nn15 md0.1 | nn15 md0.5 | nn50 md0.1 | nn200 md0.1 |
+|---|---|---|---|---|---|---|---|---|
+| model seed0 | 115/0.91 | 84/0.89 | **4**/0.42 | 107/0.84 | 106/0.88 | **3**/0.42 | 84/0.75 | 76/0.72 |
+| PAIR-MLP NULL | 131/0.94 | 96/0.88 | **2**/0.41 | 129/0.93 | 111/0.92 | 74/0.85 | 106/0.87 | 95/0.84 |
+| T1 global | 121/0.98 | 69/0.99 | 3/0.41 | 111/0.99 | 58/0.97 | 15/0.73 | 68/0.83 | 93/0.98 |
+| **T6 random** | **5**/0.41 | 2/0.41 | 2/0.41 | 6/0.41 | 2/0.41 | 2/0.41 | 6/0.41 | 4/0.42 |
+| untrained | **47**/0.41 | 2/0.41 | 3/0.41 | 2/0.41 | 5/0.41 | 3/0.41 | 3/0.41 | 5/0.40 |
+
+**The same table yields between 2 and 136 clusters depending only on the two parameters.**
+For the model at cosine it runs 3 to 115 — a 38× swing with the data held fixed. No single
+setting's cluster count is reportable, and any reading of "the model has *k* groups" is a
+reading of `min_dist`.
+
+**The baseline for the purity column is 0.409, not 0.272.** A clustering that lumps
+everything into one blob is credited with its most common region and scores max_c p_c =
+0.409; the 0.272 quoted in §48c is the different statistic (two random cities sharing a
+region) and applies to the k-NN purity there. Read against the right baseline:
+
+* **T6 and untrained sit at 0.41 in every one of the 24 cells.** Their partitions carry
+  literally no region information. The count column shows HDBSCAN cutting the untrained
+  table into as many as **47 pieces** and pure noise into 6 — but those pieces are *not*
+  visible: on inspection T6 and untrained render as a single featureless disc at every
+  setting in f1, f4 and f5. **The artifact this control caught is a numerical one, not a
+  visual one.** A cluster count read off HDBSCAN without its purity column would have been
+  reported as structure; the picture would not have misled anyone. That is the opposite of
+  what was expected going in, and §48g records it as such.
+* The model's and the null's blobs at tight settings are real: purity 0.84–0.94 against
+  the 0.41 floor. At `min_dist=0.5` the model's collapse to 3–4 blobs at 0.42, i.e. back
+  to the floor — the structure is not gone, the parameter has dissolved it.
+
+### 48f · Housekeeping, and what this leaves open
+
+**Reproductions.** b2's four neighbour-distance figures reproduce exactly (43.6 / 26.5 /
+9,448.8 / 7,737.7 km). b3's PC1 correlations reproduce to three decimals (+0.0376 latitude,
+−0.0282 longitude, −0.0334 mean log label, 0.1068 best true axis, 25.74% variance) from an
+independently written PCA path.
+
+**Stochasticity.** UMAP `random_state` is fixed and recorded in every cell. The model, the
+null and T6 were run at three seeds across the whole grid (f4). Layout is not stable across
+seeds — the pictures rearrange — while trustworthiness, neighbour km and every colouring
+statistic are stable to the third decimal. Nothing in this section is read off a layout.
+
+**Environment.** `umap-learn` 0.5.12 plus `numba`/`llvmlite`/`pynndescent` were added to the
+`swm` conda env. `numpy`, `scipy`, `scikit-learn` and `torch` were **not** changed, and were
+checked against their pre-existing versions afterwards. A first install attempt placed
+scikit-learn 1.9.0 into `~/.local`, which shadows the env for every Python 3.11 process on
+this machine; it was removed and the leftover package directories deleted, because a silent
+sklearn upgrade under a project whose probe results are all sklearn-fitted is the §41e
+failure with a different mechanism.
+
+**Inspected.** The seven figures were produced in a session with no image display and were
+initially reported unviewed; they have since been opened and read, and §48g records the
+three claims that did not survive that. Every statement in §48 is still backed by a number
+in `t52_report.json` — no reading rests on appearance alone.
+
+**Registered in `stage_check.py`**: seven Task 52 stages (`vars`, `pc1`, the 414-cell sweep
+checked pairwise against the frozen colouring file, `figures`, `clusters`, `nullcmp`,
+`report`), with declared keys per §47n. It earned its keep once already here: after the
+five extra null tables were added, it correctly flagged `t52_clusters.json` STALE against
+the newer cells.
+
+**Open.**
+
+* **PC1 is still unidentified.** It is not exposure (§48a), not row norm, not latitude,
+  longitude, remoteness or any true coordinate axis. 25.7% of the variance of the trained
+  table has now resisted eight candidate explanations.
+* **The null is organised around label count** (§48b, R² = 0.991 on its own
+  neighbourhoods, above true position) **and its local map is cleaner than the model's**
+  (§48d, region purity above the model's three-seed max at 22 of 24 grid cells, replicated
+  on a second training run and on §46's three width-matched nulls). Nobody has asked what
+  the *model's* table is organised around in the same terms; its best reading is on-path
+  count at 0.807, below the 0.896 that position alone achieves. Why a set-conditioned
+  model that beats the lookup by 31.4 points (§46a) should carry a *blurrier* local map
+  than a pairwise regressor is now the sharpest open question this task produced, and it
+  displaces PC1 in that role only because PC1 has resisted everything.
+* **Whether the table encodes exposure conditional on position** is the mediation question
+  §48b could not answer and is the natural successor to Block A's associational claim.
+
+### 48g · Audit: three claims that did not survive looking at the figures
+
+§48 was written before its own figures could be displayed, and said so. When display became
+available they were opened and read. Three statements changed; none of the numbers did.
+
+| As first written | What the figure shows |
+|---|---|
+| "UMAP's repulsion term manufactures convincing-looking clusters out of pure noise" — the stated justification for the T6 panel, carried in the §48 preamble, §48e and the f1 caption. | **False at this V and these parameters.** T6 and untrained render as a single featureless disc in all 24 cells, under both metrics and all three UMAP seeds. The premise was inherited from the task brief and asserted without being looked at. The artifact T6 actually catches is numerical: HDBSCAN cuts that disc into up to 47 pieces at the purity floor. |
+| f2's caption: "UMAP CANNOT distinguish T1 from T3 from the model … that these look alike is a property of the algorithm." | The panels do **not** look alike. T1/T3/T7/T8 are a few chunky masses; the model and the nulls are many thin filaments. What is true — and what the caption should have said — is that no *diagnostic* separates them (trustworthiness 0.993–1.000 across all of them) and that the visible difference licenses no global-structure claim. |
+| f5's caption ran off both edges of the figure and was unreadable, taking the provenance line with it. | A housekeeping failure, not a claim: "provenance tuple on every figure" is not satisfied by a provenance tuple that is clipped. The figure is 2.6× wider and the caption wrapped. |
+
+All three were in the file, so all three are recorded rather than quietly edited. The first
+is the substantive one and is the §13 pattern exactly — asserted before being measured — so
+it is entered there too.
+
+
+---
+
+## §49 — Task 53: the distance function, mapped causally  [KEY RESULT · MECHANISM · METHOD]
+
+Every instrument before this one read a REPRESENTATION. This one feeds the model
+constructed embeddings and reads what the computation does with them. Outline §8, RQ3,
+which had zero evidence of any kind.
+
+*Provenance carried on every number: (subject; direction_basis; sweep_range; n_windows).
+Corpus `cities_cities15000_wdedup_pop50000.parquet`, V=9,521. Windows are the frozen
+`runs/t46sp_shared/eval_seenwin.npz` draw (sha256 `771d8fd787660b1c`), n=250, r=3,000 km,
+k=6, W=50, `winlocal`, α=19.0247; 64 of them, stratified over region × density ×
+coastal/interior (28 coastal / 36 interior sources, all 5 regions, all 3 density strata).
+Regions `t43_region.npz`@`da1ccf45741825eb`. Every checkpoint hashed at load:
+`t39_d64_transformer_seed0/ckpt_final.pt`@`827d4b6025db3c74` step 60,000, and the seed 1/2,
+`t39_d64_pairmlp_seed0` and `t46sp_transformer_seed0` equivalents. The centre split
+reproduces: 8,569 training centres, sha `b11faccc43e2d0dd`. Host gpusrv11, 40 cores,
+3× Quadro RTX 4000 via `scripts/gpurun` (§44a mask); wall 03:00–04:10, load average 40.1
+with three jobs resident, which is why Block E's first subject took 10 min and its last
+1.7 min on identical work — the timing spread is contention, not code.*
+
+Code: `scripts/t53_{common,prep,prep_pred,blockB,blockC,blockD,blockE,report,figs}.py`,
+launchers `scripts/t53_launch_{B,C,D,E,B4s}.sh`. Artifacts `runs/sep05/t53_*`, one JSON per
+unit and never a shared manifest, so re-running one unit cannot destroy another (§13 row
+33). Stages registered in `scripts/stage_check.py` with declared keys.
+
+### 49-pre · Three corrections made before any measurement, two of them load-bearing
+
+1. **Row-norm RMS 0.15986 is the random INIT's, not the trained table's.** It is §42's
+   initialiser constant `a`, and §42a itself records the mean row norm growing **0.177 →
+   0.399** by step 60,000. Measured here, trained `t39_d64` seed 0 is **0.40628**. A sweep
+   of ±3 × 0.15986 would be a ±1.18 RMS sweep labelled ±3. Every sweep below uses ±3 of
+   its own subject's RMS and reports the figure.
+2. **The nearest OTHER real embedding row sits 0.187 away** — 0.46 RMS, p99 0.319 = 0.79
+   RMS. So |t| ≲ 0.4 RMS is inside the neighbourhood real rows occupy, and ±3 RMS is far
+   outside anything the model has seen, where the response saturates (along PC1 the
+   prediction pins at ≈4,700 km for every |t| ≥ 1 RMS). The grid is dense inside that ball,
+   the ranking is read from the ±0.125 RMS central difference, and b5 marks every cell.
+3. **§13 row 52's `global_id` hazard, in a new call site.** The wet cache is keyed on the
+   full 23,224-row frame through `global_id`, and the selected w-dedup frame is not a
+   prefix of it. Keyed by vocabulary row index, the rebuilt travel matrix disagreed with
+   the production labels at median 0.0040 and **p90 0.81 in log**; keyed by `global_id` it
+   reproduces them to **4.7e-07** (float32 storage) on 58 of 64 windows, with reachability
+   matching exactly on all 64. The remaining 6 differ by ≤0.094 because `cap_mode='winlocal'`
+   needs the window's POOL, which a frozen eval example does not carry — §51 D's documented
+   approximation, measured here rather than assumed. `city_coast_dist_wd.npz` and
+   `city_landmass_full_wd.npz` are on the full frame too and were re-indexed after the same
+   check. **`scripts/behavioural_recon.py` (§12) has the same call pattern but its `main2k`
+   frame carries no `global_id` column**, so it is a prefix and §12's numbers are
+   unaffected — checked, not assumed.
+
+### 49a · b1 — the sensitivity ranking, and what "how many directions" turns out to mean
+
+*(subject = t39_d64 seeds 0/1/2 + ladder; direction_basis = PCA 1–20 + 200 random + 96
+real-city-pair difference vectors, each computed from the subject's own table; sweep_range
+= ±3 RMS = ±1.219 for seed 0, 21 points; n_windows = 21, 96 contexts stratified over §47's
+six distance bands.)*
+
+**The ranking question dissolves into a sharper answer: the response is locally linear.**
+Fitting one 64-d gradient to all 316 directional derivatives at once gives R² =
+**0.998 ± 0.002** over three seeds (p10 0.982). So at ±0.125 RMS the response along *any*
+direction is |g·u| for a single gradient g, and "how many directions carry most of the
+response" is **one, locally**. Linearity is a small-displacement property and behaves like
+one: the same fit reads 0.9999 at ±0.0625 RMS, 0.9988 at ±0.125, 0.9849 at ±0.25 and only
+**0.774** over the full ±3 RMS span. The real question is how g moves, which is 49b.
+
+Ranked by mean |d log km / dt| over 96 contexts, the families separate, and the separation
+is learned:
+
+| family | n | mean, model s0 | diff ÷ rand, model (3 seeds) | pair-MLP null | untrained |
+|---|---|---|---|---|---|
+| real city-pair differences | 96 | **1.533** | **1.690 ± 0.077** | **1.79** | 0.99 |
+| PCA 1–20 | 20 | 1.008 | — | — | — |
+| 200 random | 200 | 0.862 | — | — | — |
+
+**The directions the data actually contains carry 1.69× the response of random ones**, and
+the untrained control reads 0.99, so this is a property the training induced rather than a
+property of the geometry — all three families are unit vectors in the same space. But it is
+**not distinctive of the transformer**: the set-blind null reads 1.79, slightly above the
+model. Whatever makes real-difference directions the responsive ones is produced by
+distance regression in general, not by the set-level task. Stated here rather than left to
+inference, because every other table in this section is a ladder and this one would read as
+a model result without its null.
+
+**PC1's position — the recorded prediction does NOT fire, and the open question stays
+open.** The prediction was that low PC1 sensitivity would close §47b/§48a's sharpest item.
+It does not. PC1's alignment with the local gradient is **0.245 ± 0.061** against a
+random-direction null of 0.125 — about twice the null, roughly 2σ above it — and its raw
+rank is 17, 92 and 28 of 316 on seeds 0/1/2 (PC identity is not stable across seeds, per
+§48a). **The computation does not ignore PC1.** What *is* stable is PC3: alignment
+**0.413 ± 0.023**, and `pca3` is the top-ranked PCA direction at every in-distribution
+scale on all three seeds. Refines §48a; contradicts nothing; the 25.7% remains
+unidentified.
+
+**The gradient scales like a metric, but not exactly.** ‖∇ log d‖ against predicted
+distance has an OLS log–log slope of **−0.712 ± 0.038**. A true metric d = ‖p_v − p_s‖
+requires exactly **−1.000**; a purely log-compressive internal coordinate gives 0. The
+model sits between, nearer the metric. The set-blind null reads **−0.889** — *closer to a
+metric than the model* — and the untrained control **+0.021**, i.e. no scaling at all.
+
+### 49b · b2 — CONSISTENCY: there is a shared response basis, and the ladder is what makes it readable
+
+*(direction_basis = PCA 1–20 + 200 random, identical across cities; sweep_range ±3 RMS;
+n_windows = 60, 240 probed cities.)*
+
+**This is §5's first flagged contradiction and it is reported without softening.**
+Gradients for two cities *in different windows, with different sources, more than 3,000 km
+apart* agree at **|cos| = 0.410 ± 0.033** against a random 64-d pair null of **0.100**
+(null p99 0.321). Consistency barely decays with separation:
+
+| separation (km) | 0–100 | 100–300 | 300–600 | 600–1200 | 1200–3000 | 3000+ |
+|---|---|---|---|---|---|---|
+| \|cos\| between local gradients | 0.577 | 0.594 | 0.495 | 0.448 | 0.393 | **0.409** |
+
+and the whole 240-city gradient set has **participation ratio 4.28 ± 0.60, 6–7 dimensions
+for 95% of its variance**, against a null PR of 50.7 and the *table's* PR 7.17 / dim_95 44
+(§4). There is a shared, low-dimensional, global response basis — and no probe in this
+project can read positions out of that table (§47i: global linear R² +0.225; §41b:
+coherence length 604 ± 88 km).
+
+**But the controls invert the naive reading, and without them this paragraph would be
+wrong.**
+
+| | model (3 seeds) | pair-MLP null | untrained | pinned (known 3-d frame) |
+|---|---|---|---|---|
+| \|cos\|, cross-window, >3,000 km | 0.410 ± 0.033 | 0.550 | **1.000** | 0.590 |
+| gradient-set PR | **4.28 ± 0.60** | 2.52 | **1.00** | 2.26 |
+| ‖mean unit gradient‖ | 0.326 ± 0.021 | 0.514 | 1.000 | **0.084** |
+
+The untrained model has **exactly one** gradient direction — PR 1.00, |cos| 1.000 at every
+separation. A shared response basis is therefore not by itself evidence of anything: it is
+what an untrained network gives for free, and the null's is *more* shared than the model's.
+The informative axis is ‖mean unit gradient‖ — how much of the agreement is one common
+direction rather than a genuine subspace — and there the ordering is
+**pinned 0.084 < model 0.326 < null 0.514 < untrained 1.000**, with the model between a
+real coordinate system and a set-blind regressor. On PR the pinned reference reads 2.26,
+near the 3 its construction implies; the model's 4.28 is above that. So: a shared
+low-dimensional basis, more coordinate-like than the null on the axis that distinguishes a
+subspace from a direction, and not a 3-d coordinate system.
+
+**The shared subspace does not encode direction.** Regressing the 64-d gradient on the unit
+source→city bearing in ECEF gives held-out R² **−0.147 ± 0.033** under a region-blocked
+split, against a **shuffled-bearing control of −0.125 ± 0.021** — identical within noise;
+random 5-fold is no better. Within a window, cos(g_i, g_j) tracks the true angle at the
+source at r = 0.116; the sign is right (same-side pairs +0.117, opposite-side −0.073) and
+the magnitude is a trace. A global shared subspace, real and low-dimensional, whose
+orientation is not a readable position code.
+
+### 49c · b4 — LEVEL SETS: shells stay nested far past 604 km
+
+*(slice = the top-2 b1 directions, Gram–Schmidt orthogonalised; 81×81 grid; n_windows = 12
+spanning dense/sparse and coastal/interior.)* Rays are run from the surface minimum; the
+break radius is the predicted distance at which more than 10% of rays lose monotonicity.
+
+| | ±3 RMS slice (7.9% in distribution) | **±0.79 RMS slice (82–93% in distribution)** |
+|---|---|---|
+| model, 3 seeds | 2,263 ± 938 km | **1,178 ± 102 km** |
+| pinned (method validation) | — | 1,775 km |
+| pair-MLP null | never breaks | never breaks — but its floor underflows to 0 km |
+| untrained | never breaks — surface is FLAT, ×1.06 total range | never breaks — flat |
+
+**The recorded prediction fails, and this is §5's second flagged contradiction.** The
+prediction was that shells would be clean near the source and break near the 604 ± 88 km
+coherence length. In distribution they stay nested to **1,178 ± 102 km** — about twice it —
+and on the wider slice to ≈2,300 km. The coherence length of the *table* does not transfer
+to the *level sets of the computation*.
+
+Neither "never breaks" row is a better result. The null's surface floor underflows to 0 km,
+so its bowl is unbounded downward; and the untrained control also never breaks, because its
+surface is flat to within ×1.06 and a flat surface passes a monotonicity test vacuously.
+The break radius is only meaningful where the surface varies — the model's spans ×8 to ×13.
+
+### 49d · b3 — COHERENCE OF DISPLACEMENT: §8B's actual test, and it passes
+
+*(direction_basis = the top-|central| directions b1 ranked, plus PC1 and 2 random
+directions as an in-figure floor; sweep_range ±3 RMS, 21 points; n_windows = 24.)*
+
+Displacing the SOURCE token makes all ~249 destination predictions a reading of the
+displaced object at once. A displacement is coherent if ONE relocation explains the whole
+profile; the measure is the best correlation, over every window city taken as a candidate
+location, between the predicted profile and that candidate's own true travel profile. Every
+candidate is scored on the same destination set (the window's largest connected component),
+so the argmax is not partly a choice of which destinations each candidate was scored on.
+Model seed 0:
+
+| displacement (RMS) | best r | best candidate IS the true source | median km of the implied location from the source | in distribution |
+|---|---|---|---|---|
+| 0 (ceiling) | **0.9884** | 100% | 0 | 100% |
+| ±0.125 | 0.984 | 99.4% | 0 | 99% |
+| ±0.5 | 0.931 | 75% | 0 | 96% |
+| ±0.75 | 0.908 | 53% | **305** | 91% |
+| ±1.0 | 0.882 | 43% | 404–533 | 19% |
+| ±3.0 | 0.823 | 15% | 1,282–1,342 | 0% |
+
+**Dozens of distances move together, and they move as one relocation.** The profile stays
+explained by a single real location throughout; the correlation with the *original* source
+collapses 0.988 → 0.32 while the correlation with *some* single location holds at 0.82; and
+the implied location walks smoothly outward with displacement magnitude. Across three seeds
+the ceiling is **0.9878 ± 0.0007** and the ±3 RMS coherence **0.849 ± 0.023**. The
+interesting part — the implied location leaving the source and reaching 305 km — happens
+while 91% of the constructed vectors are still in distribution.
+
+Ladder: the null does the same thing more weakly (ceiling 0.974, falling to 0.706), and the
+untrained control is flat at r = 0.167 at every displacement — its profile does not change
+at all. **This is the first evidence for RQ3 in the project.**
+
+### 49e · b5 — the out-of-distribution guard, and what it changes
+
+Nanda's caveat (§8C) is not a footnote here. On the ±3 RMS sweep, **0% of constructed
+vectors at |t| ≥ 0.25 RMS are in distribution** by the p99 nearest-real-row criterion, and
+the response saturates. So: every b1 ranking is computed at four scales (±0.0625, ±0.125,
+±0.25 RMS and OLS over the full ±3 RMS), the ranking uses ±0.125, b4 was re-run on a ±0.79
+RMS slice — the largest that stays inside the real-row ball — and b3 carries its
+in-distribution column. The scale matters: the gradient fit R² falls 0.9999 → 0.774 across
+those four scales, and at the widest scale the top-ranked directions become random ones,
+i.e. the full-span ranking is a reading of the saturation plateau, not of the distance
+function. Reported both ways throughout; `runs/sep05/t53_b1_indist.json` carries the
+four-scale table for all six subjects.
+
+### 49f · Block C — substitution relocates within a region and fails across one
+
+*(direction_basis = wholesale row substitution and α-interpolation, no directions assumed;
+sweep_range α ∈ {0, .25, .5, .75, 1}; n_windows = 47, 200 pairs.)* Replace city i's row with
+city j's, at the SOURCE position so one pass yields 249 predictions. Spearman of the
+predicted profile against j's own true travel profile:
+
+| pair category | median sep | model α=0 (control: vs i) | model α=1 (vs j) | null α=1 | pinned α=1 | untrained |
+|---|---|---|---|---|---|---|
+| same region, near | 530 km | +0.965 | +0.927 | +0.961 | +0.928 | −0.001 |
+| same region, far | 2,845 km | +0.960 | **+0.737** | +0.809 | **+0.891** | +0.002 |
+| across water | 2,839 km | +0.954 | +0.361 | +0.396 | **+0.678** | −0.009 |
+| cross region | 9,430 km | +0.967 | +0.316 | +0.002 | **+0.622** | +0.029 |
+| dense → sparse | 10,950 km | +0.963 | +0.244 | +0.172 | **+0.684** | −0.028 |
+| sparse → dense | 11,406 km | +0.952 | +0.036 | +0.195 | +0.433 | −0.020 |
+
+The α=0 column is the instrument check: unsubstituted, the model tracks i's own true profile
+at +0.95 to +0.97 in every category. Substitution then **works to about 2,800 km within a
+region (+0.737) and fails across regions (+0.32) and across water (+0.36)**. The pinned
+model, which has a global frame by construction, relocates coherently at *every* separation
+(+0.62 to +0.89) — so the trained model's ceiling is a property of the trained model, not of
+the instrument. The untrained control is flat at zero everywhere. §8A is cleared, and it is
+cleared with a range attached.
+
+**c3, interpolation: the traverse is smooth, not a jump.** Mean Spearman against the
+great-circle profile over α = 0, .25, .5, .75, 1 moves **0.893 → 0.878 → 0.638 → 0.360 →
+0.255** away from i and **0.221 → 0.234 → 0.334 → 0.378 → 0.375** toward j. The largest
+single step is 2.35× the mean step; a pure jump at one of four steps would give 4.0. The
+distance function is **continuous over the space between real rows** — not a lookup with
+nothing in between.
+
+### 49g · Blocks A and E — self-consistency, the intrinsic dimension, and the geometry named
+
+*(behavioural; no constructed vectors. n_windows = 64 × 250 cities, every city tagged as
+source in turn, all six subjects. **STITCHING SCHEME**: the primary matrix is per-window
+and every reported pair is within-window. Cross-window pairs are structurally absent — no
+window spans two continents — and are left undefined, never imputed. That is also why
+window co-occurrence is not identifiable here without the corpus-level tally; see e4.)*
+
+**a1, symmetry.** d(a→b) and d(b→a) come from separate forward passes with different
+sources; nothing forces agreement. Median relative disagreement **0.0377 ± 0.0004**, p90
+0.133. It does **not** grow with separation (0.052 at 0–100 km, 0.029–0.034 in every band
+above). Refines §12's 6.0% median / 23.3% p90, which was V=2,092 on a superseded
+checkpoint. The set-blind null is far more self-consistent at 0.0030, as it must be: its
+only asymmetry is the MLP's input ordering.
+
+**a2, triangle inequality.** Violation rate **0.0323 ± 0.0013** (§12: 0.0507); on the true
+graph **0.000000**, which is the harness check.
+
+| band (km) | 0–100 | 100–300 | 300–600 | 600–1200 | 1200–3000 | 3000+ |
+|---|---|---|---|---|---|---|
+| model, 3 seeds | 0.0004 | 0.0019 | 0.0047 | **0.0093** | 0.0226 | 0.0550 |
+| pair-MLP null | 0.0004 | 0.0032 | 0.0080 | 0.0131 | 0.0279 | 0.0686 |
+| untrained | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**The recorded prediction half-fires, and the half that fails is the interesting half.**
+Violations do grow with separation — **130× from the first band to the last**, on an
+instrument sharing no code with the blocked probe fit. But the rise is smooth and monotone
+with no feature at 604 km: the rate first crosses 1% in the 600–1,200 km band, which
+brackets the coherence length, and that is the whole of the agreement. Reporting a break at
+604 km would be reading a step into a power law. The untrained control's exact zero is a
+consequence of its matrix being constant, not of consistency.
+
+**e2, intrinsic dimension — asked BEFORE any comparison to Earth.** Residual variance of
+classical MDS at output dimension k, averaged over 64 windows:
+
+| k | 2 | 3 | 4 | 6 | 10 | 20 | neg-eigenvalue share |
+|---|---|---|---|---|---|---|---|
+| model's predicted matrix | 0.130 | **0.082 ± 0.002** | 0.056 | 0.035 | 0.019 | 0.007 | **0.075 ± 0.002** |
+| TRUE travel matrix | 0.129 | **0.079** | 0.056 | 0.035 | 0.019 | 0.007 | **0.079** |
+| pair-MLP null | 0.218 | 0.166 | 0.134 | 0.096 | 0.058 | 0.021 | 0.151 |
+| untrained | 0.990 | 0.985 | 0.979 | 0.969 | 0.948 | 0.896 | 0.000 |
+
+**The curve does not flatten, and the answer is not 3.** At k=3 the model still leaves 8.2%
+of the variance unexplained and it keeps falling to 0.7% at k=20. The model's behavioural
+space is **dimensionally indistinguishable from the true travel geometry of these
+windows** — including in its negative-eigenvalue share, 0.075 against 0.079 — and that
+geometry is itself not 3-dimensional, because travel distances on a capped k-NN graph with
+water barriers are not Euclidean. §47 c1 showed this test has power (T7 dropped 3.5× to
+k≈6 then flattened); here it separates the model from the null decisively, and does not
+report a dimension the data does not have.
+
+**e3, Procrustes — only after e2.** Against MDS of the TRUE TRAVEL matrix, not real
+coordinates:
+
+| | model, 3 seeds | pair-MLP null | untrained | pinned | ceiling (great-circle vs globe) |
+|---|---|---|---|---|---|
+| predicted vs true travel | **0.0466 ± 0.0021** | 0.1214 ± 0.0908 | 0.9915 | 0.0488 | 0.0027 |
+| true travel vs real globe | 0.1710 — the intrinsic detour distortion | | | | |
+
+§12 read 0.105 ± 0.086 at V=2,092, one seed, superseded checkpoint. At the selected
+operating point on the current checkpoint it is **0.047**, and the reconstruction is better
+than the distortion travel distance itself introduces (0.171). Refines §12; does not
+contradict it.
+
+**e4, what the geometry IS — §47 Block A's instrument, applied to behaviour.** Standardised
+β and partial R² on log predicted distance, all five families entered together. Window
+co-occurrence is not identifiable within a window (every reported pair co-occurs by
+construction), so the CORPUS-level pair counts from §47's 2,400,000-example replay tally
+are used — the same tally §47a's SAMPLING and ROUTING families were built from.
+
+| subject | R² | travel | great-circle | on-path (window) | window co-occ. | on-path (corpus) |
+|---|---|---|---|---|---|---|
+| model, 3 seeds | 0.945 | **+0.715 ± 0.003** / 0.0456 | +0.122 ± 0.009 / 0.0060 | +0.000 / 0.0001 | −0.013 / 0.0019 | −0.014 / 0.0007 |
+| pair-MLP null | 0.953 | +0.404 / 0.0181 | **+0.434** / 0.0224 | −0.001 | −0.003 | −0.011 |
+| pinned | 0.972 | +0.702 / 0.0434 | +0.158 / 0.0069 | +0.003 | −0.002 | −0.008 |
+| true matrix (ceiling) | 1.000 | +0.882 | 0.000 | 0.000 | — | — |
+| untrained | 0.007 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+
+**This is the division of labour, stated as a measurement, and it is the section's most
+important table.** §47a found the *table* organised by SAMPLING and ROUTING exposure, with
+geography's partial R² only 0.003–0.017 and DEGREE the largest family at every band. The
+*behaviour* of the same checkpoint is organised by travel distance at β +0.715 with
+sampling and routing contributing partial R² ≤ 0.0019 — three orders of magnitude below
+travel. Two instruments, same checkpoint, opposite answers, and they are not in conflict:
+**the table is a sampling artefact and the computation is a metric.** The set-blind null
+splits its weight nearly evenly between travel and great-circle (0.404 / 0.434) — it has
+*not* learned to prefer the routed distance, which is exactly the thing the task rewards.
+
+*(Caveat on the comparison: §47a's dependent variable is embedding cosine similarity and
+this one is predicted log distance. The claim is that the families organising the table are
+not the families organising the behaviour, not that one number replaces another.)*
+
+**e5, path recovery (§7.1, never run).** v lies on the s→t shortest path iff
+d(s,v) + d(v,t) = d(s,t). Survivors within ε, ordered by d(s,v), benchmarked against the
+identical procedure on ground truth — which does not reach precision 1.0, because near-ties
+do not determine a path uniquely.
+
+| ε | model, 3 seeds | pair-MLP null | pinned | untrained | ground-truth benchmark |
+|---|---|---|---|---|---|
+| 0.005 | **0.410 ± 0.006** / R 0.360 | 0.271 / 0.321 | 0.398 | 0.000 | 0.614 / R 1.000 |
+| 0.02 | 0.352 / 0.587 | 0.252 / 0.436 | — | 0.000 | 0.411 / 1.000 |
+| 0.08 | 0.222 / 0.899 | 0.196 / 0.753 | 0.221 | 0.000 | 0.232 / 1.000 |
+
+At the tightest tolerance the model reaches **67% of the ground-truth benchmark's
+precision** against the null's 44%; at ε = 0.08 it reaches **96%** of it at 90% recall. The
+untrained control recovers nothing at any ε. **Routes were never supervised.**
+
+**e6, the division-of-labour prediction — it fires.** The prediction was that the
+transformer should beat the null behaviourally by as much as the null beats it on the table.
+On the table the null is level or ahead (§47i: global linear R² +0.215 vs the model's
++0.225 ± 0.022, MLP probe median error 462 km vs 364–514; §48d: UMAP region purity
+0.810–0.812 vs 0.664–0.704, above the model's three-seed maximum at 22 of 24 grid cells).
+On the causal and behavioural measures the model is ahead on every one that discriminates:
+
+| measure | model | pair-MLP null | |
+|---|---|---|---|
+| Procrustes vs true travel (e3) | **0.0466** | 0.1214 | model 2.6× better |
+| MDS residual variance at k=3 (e2) | **0.082** | 0.166 | model 2.0× better |
+| negative-eigenvalue share (truth 0.0789) | **0.0750 ± 0.0022** | 0.151 | ⚠ *not a match — a ~1.8 sd gap, the weakest cell in this row; §59i* |
+| β travel : β great-circle (e4) | **5.38 ± 0.25 : 1** ⚠ *3 seeds; the single-seed 5.9 is superseded — §59i* | 0.9 : 1 | model prefers the routed distance |
+| path-recovery precision at ε=0.005 (e5) | **0.410** (seed 0; 3-seed baseline **0.4251 ± 0.0036**, §59i) | 0.271 | model 1.51× better |
+| coherence of relocation at ±3 RMS (b3) | **0.849** | 0.706 | model better |
+| triangle violations, 3,000+ km (a2) | **0.055** | 0.069 | model better |
+
+The null wins on symmetry (0.0030 vs 0.0377) and on level-set nestedness. Both follow from
+being set-blind rather than from a better geometry: a function of one pair cannot disagree
+with itself across windows, and a bowl with an unbounded floor cannot lose nestedness.
+
+### 49h · Block D — METHOD VALIDATION ONLY. This carries no claim about the trained model.
+
+*This block exists to prove the instrument detects a spatial direction when one provably
+exists — the role T1 plays for the probes. The `subspace_pinned` arm is not the subject.
+Every non-pinned row below is a NEGATIVE control: those models never saw this frame.*
+
+§42's construction reproduced at load rather than trusted: **E R = P R to 1.3e-07** (§42's
+own assertion recorded max 2.12e-07 over 60 checks), R's columns orthonormal to 1.2e-07,
+and **P = √0.9 · 0.15986 · (X Rᵀ) to 1.8e-06** over all 9,521 rows — so an invented city's
+frame component is *constructed*, not fitted.
+
+**d1.** The literal question — do pin1/pin2/pin3 top the b1 ranking? — would have produced
+a false alarm at the headline scale: their ranks are 24, 7 and 14 of 319 at ±0.125 RMS.
+Those three are an **arbitrary orthonormal basis of one 3-d frame**, and the direction of
+largest response inside a frame is a combination of them, so no single axis need rank
+first. Two readings settle it. At the most in-distribution scale, ±0.0625 RMS, **`pin1`
+ranks 1st of 319** and the pinned table's own PC1 — which is 89.5% inside span(R) — ranks
+2nd. And the scale-free statistic, the fraction of the local gradient's squared norm lying
+inside span(R), against a 3/64 = 0.0469 null:
+
+| subject | ±0.0625 RMS | ±0.125 RMS | ±0.25 RMS | × null at ±0.125 |
+|---|---|---|---|---|
+| **pinned s0** | **0.904** | **0.828** | **0.726** | **17.7×** |
+| model s0 / s1 / s2 | 0.051 / 0.027 / 0.041 | 0.050 / 0.028 / 0.041 | 0.049 / 0.029 / 0.039 | 1.1× / 0.6× / 0.9× |
+| pair-MLP null | 0.038 | 0.039 | 0.042 | 0.8× |
+| untrained | 0.018 | 0.018 | 0.018 | 0.4× |
+
+**The method is not broken.** It fires at 17.7× the null exactly where a spatial direction
+provably exists, and at or below the null on every model that never saw that frame. This is
+also the 61-complement control in its cleanest form: the 3 frame dimensions carry 17.7×
+their share of the gradient, the 61 complement dimensions **0.18×** theirs.
+
+**d2, invent a city.** A location not in the vocabulary (≥25 km from every real city), its
+row built from the pinned frame, appended as a **251st token** to a real window — no real
+city removed, which the architecture permits because there are no positional encodings and
+the pad mask is honoured. True travel distance comes from the graph over window + invented
+point, the invented point's water computed live from the same `WaterMask` the corpus was
+generated under. Three complement donors, because a constructed row is a frame part plus a
+complement and the complement has to come from somewhere: `nearest` (the nearest real
+city's — **not a clean control**, since the vector then starts within ~0.16 of a real row,
+below the 0.187 row spacing), `random`, and `zero` (pure frame, the clean condition).
+Median multiplicative error, 39 invented cities:
+
+| | n | detour | subject \| donor | vs TRUE TRAVEL | vs great-circle |
+|---|---|---|---|---|---|
+| **land** | 23 | 1.04 | pinned \| zero | **×1.11** | ×1.14 |
+| | | | pinned \| nearest | ×1.05 | ×1.10 |
+| | | | *constant baseline* exp(y_mean)=1,836 km | ×2.21 | ×2.19 |
+| | | | *transformer* \| zero (negative control) | ×3.15 | ×3.26 |
+| **across water** | 16 | **1.49** | pinned \| zero | **×1.11** | **×1.43** |
+| | | | pinned \| nearest | ×1.11 | ×1.47 |
+| | | | *constant baseline* | ×1.61 | ×1.15 |
+| | | | *transformer* \| zero (negative control) | ×1.44 | ×1.35 |
+
+**The pinned model, handed only a coordinate, predicts the travel distance to a city that
+does not exist to 11%.** And the sharp version fires: across water, where the route detours
+by 1.49, its prediction sits with the **travel** distance (×1.11) and is **×1.43 off the
+straight line**. Both negative controls do the opposite — the constant baseline is ×1.61
+from travel but only ×1.15 from great-circle, and the transformer under the identical
+construction reads ×1.44 / ×1.35. Sitting with travel rather than with the straight line is
+the discriminating signature, and only the model with the frame shows it. **It applied its
+own barrier structure to a point it had never seen.**
+
+**d3.** d1 and d2 are method validation. They say the instrument works. They say nothing
+about `t39_d64`, whose gradient lies inside span(R) at 0.4–1.1× chance.
+
+### 49i · What contradicts the current reading
+
+Reported as found, per §5, without softening:
+
+1. **Sensitivity profiles ARE consistent across distant cities** (|cos| 0.410 ± 0.033 at
+   >3,000 km against a 0.100 null; gradient-set PR 4.28, 6–7 dims for 95%). A shared global
+   response basis exists that no probe can read. **Qualified by its controls**: the
+   untrained model's basis is one-dimensional and perfectly shared, the null's is more
+   shared than the model's, and the shared subspace does not encode bearing (held-out R²
+   −0.147 against a shuffled control of −0.125). It is not a coordinate system; it is also
+   not nothing.
+2. **Level sets are clean well beyond 604 km** — 1,178 ± 102 km in distribution, ≈2,300 km
+   on the wide slice. The table's coherence length does not bound the computation's.
+3. **The model's intrinsic behavioural dimension is neither 3 nor flat.** The MDS residual
+   curve declines monotonically through k=20 with no knee, and it is *indistinguishable
+   from the true travel matrix's own curve*, including the negative-eigenvalue share. The
+   right statement is not "the geometry is 3-d" but "the geometry is the travel geometry,
+   which is not 3-d".
+4. **Substitution DOES produce coherent relocation while the probes say the table holds no
+   position** — +0.737 at 2,845 km within a region, and the whole 249-destination profile
+   tracked by a single implied location under displacement (b3, r 0.849 at ±3 RMS). §8A and
+   §8B both clear on a table whose global linear probe reads +0.225.
+5. **The null does NOT match the model on the causal measures.** On seven discriminating
+   measures the model leads; on the two where the null leads, the reason is set-blindness,
+   not geometry. Division of labour survives, and this is the first evidence that has ever
+   pointed that way.
+
+The one prediction that fired as recorded is a2's, and only half: triangle violations do
+cluster with separation (130× across the bands) but with no feature at 604 km. The two
+recorded predictions that failed — PC1 being ignored, and level sets breaking at 604 km —
+both failed in the direction of the computation being *more* structured than the table
+suggested, not less.
+
+### 49j · Housekeeping
+
+* Process table checked at session start (29 processes, all editor and shell
+  infrastructure, no orphaned workers) and at the end. §48's 143 orphaned workers holding
+  109.8 GB are the precedent; nothing of the kind here.
+* Every checkpoint hashed at load (§45 A7). Every output written through `atomic_npz` /
+  `atomic_json` with an `os.replace`, and every sweep skips an output that already exists,
+  so a re-run resumes and a kill at any point leaves everything completed on disk. The
+  first version of `atomic_npz` was wrong in the way §45b is about — `np.savez` appends
+  `.npz` unless the name already ends in it, so the rename target did not exist — and it
+  failed loudly on the first window rather than silently on the last.
+* `scripts/stage_check.py` carries 20 Task 53 stages with declared keys. It caught two real
+  defects during this task: `t53_b1_indist.json` and `t53_b3.json` had summary keys
+  containing `.` characters (`pm0.125rms`, `0.0`), which `hollow`'s dotted key paths cannot
+  address, so those units read as hollow while being complete. Keys renamed
+  (`pm0p125rms`, thousandths-of-RMS integers); both now read OK.
+* Single-seed cells, labelled: the pair-MLP null and the pinned model are seed 0 only at
+  d=64 — `t39_d64_pairmlp_seed0` and `t46sp_transformer_seed0` are the only checkpoints at
+  this width. Every transformer number is mean ± sd over three seeds.
+* Not in scope and not done: duplicate-coordinate tokens, the 300k-step extension, any new
+  training run. No training was run; forward passes only.
+
+## §50 — Task 54: inverting the model, and the large arm reseeded  [KEY RESULT · METHOD · IN PROGRESS]
+
+*Written incrementally as results land; cells still running are marked. Every number
+below carries the provenance tuple defined in 50a. Blocks C/D's training arms were
+launched before anything else was read, per the brief.*
+
+#### The result, in the order the brief asks for it
+
+**a3 — held-out window transfer: YES, in its strong form (50c).** A single 64-dimensional
+vector, fitted only against the model's own outputs and never told a coordinate, predicts
+travel distances on windows sharing a median **12.6%** of their cities with anything the
+optimiser saw, at **×1.111** multiplicative error against the model's own **×1.068** floor —
+**5.2× its own trained row and 29× better than a random vector from the same norm band.**
+An embedding that had merely fitted 249 numbers would not survive this. *(One asymmetry
+flagged: the test is structurally weak for the set-blind null, which cannot overfit a
+window at all — 50c.)*
+
+**a5 — the manifold: it is NOT a chart (50g).** The recovered set is smooth *locally*
+(‖Δv*‖ vs separation, ρ +0.51…+0.80 along a 120 km-spaced traverse) and completely
+structureless *globally* (ρ ≈ 0 across a lat/lon grid) — and **the real embedding table,
+restricted to the same locations, behaves identically**. Its intrinsic dimension is
+**higher** than the table's (PR 16.8 vs 7.67; 3 dimensions capture 33% of its variance).
+There is no low-dimensional global chart to find.
+
+**a4 — barriers (50h).** For an invented location ≥ 25 km from every vocabulary city and
+across water, the predicted detour tracks the true detour at **slope +0.570, r +0.773**
+(3 seeds) against +0.318 for a random vector; on land the recovery is **indistinguishable
+from a real embedding row** (+1.123 vs +1.122). This is §49 d2's test run on the **real**
+model rather than the pinned one.
+
+**Block B — b3 verdict: A succeeds + B fails, 4 subjects out of 4 (50d).** One shared
+`h(lat,lon) → v` matches or beats the true rows on cities it never saw (0.78–1.66× self),
+and on a **held-out region** is **indistinguishable from a random vector** (× null
+0.87–1.18). Coordinates→embedding fails across regions exactly as embedding→coordinates
+did in §33/§35/§38/§40. **Direction does not matter; the failure is in the representation,
+not the readout.** This is the brief's "many local encodings, no global chart", stated
+causally rather than by probe.
+
+**Block E — both arms now at 3 seeds (50e).** At a matched annealed 60k horizon and an
+11.9× body: **E1 holds on both axes** — registration is flat in steps (+0.025 per 30k over
+three seeds) and moves *toward the floor* with size (−1.466 ± 0.303 vs −2.181 ± 0.503,
+t = 2.11), with **0 of 6 cells reaching the floor at any scale**. **E2 fires on three of
+five** behavioural measures — travel:gc beta, symmetry disagreement and path precision each
+separate with every large seed beyond every baseline seed; **Procrustes does not** (0.0438 ±
+0.0013 vs 0.0466 ± 0.0021, ranges overlap), correcting this section's own single-seed first
+draft. **More capacity buys more computation and no more storage**, on the measures that
+separate.
+
+**SCOPE CORRECTION (50k), applied throughout:** `four_fit_one` measures the existence of a
+**global frame**, not the presence of location information. The table *does* carry real,
+locally-generalising location structure out to a measured **~260–330 km** (R²=0 crossing),
+i.e. **246–820 local patches** rather than one chart — and the pair-MLP null, at chance on
+the task, carries **more** of it than the model (462 km vs 728 km). Read every "no chart"
+statement below in that scope.
+
+**Underneath all of it (50f):** inversion does **not** recover the trained row — restarts
+agree with each other (cos 0.76–0.80) far better than with the truth (0.43–0.56) — because
+the map from row to distance behaviour is **not injective**. And the transfer is **not** an
+off-distribution artifact: an arm constrained to stay within the real table's own
+neighbourhood transfers just as well (×1.113 vs ×1.111).
+
+**The method is validated where validation is possible (50i):** on §42's pinned model
+inversion recovers the known frame at r ≈ 0.95 per axis and locates targets to 1,612 km
+median, while the identical computation on the trained model — which never saw that frame —
+returns noise. *That block carries no claim about the trained model.*
+
+### 50a · What was run, and the two places the brief's plan did not survive contact
+
+**Instrument.** Inversion optimises an INPUT against the model's own outputs — no probe,
+no assumed axes, no shared function, no fitting region:
+
+    v* = argmin_v  Σ_j ( f(v, window)_j − d_true(p, city_j) )²
+
+v is placed at the SOURCE slot of a real 250-city window (substituted for a vocabulary
+city, or appended as a 251st token for a location that has no row), and the loss runs over
+every other position's true travel distance under the frozen edge rules. Loss is in the
+model's own normalised-log units, i.e. exactly the training objective. Built on §49's
+`Subject` interface, which already feeds an explicit `[B, N, d_embed]` token tensor;
+`t54_common.fwd` is that forward pass with the gradient left attached
+(`t53_common.Subject.predict` carries `@torch.no_grad()` and silently returns a graph-less
+tensor — that transcription is deliberate and load-bearing).
+
+*Provenance tuple, every number:* (subject; target_type ∈ {real_seen, real_held, a3strict,
+inv_land, inv_water, grid, traverse}; n_windows optimised; n_restarts; arm ∈ {free, clip};
+in_distribution_flag). Corpus `cities_cities15000_wdedup_pop50000.parquet` V=9,521, n=250,
+r=3,000 km, k=6, W=50, winlocal, α=19.0247, `--shared-run t28`;
+`t43_region.npz`@`da1ccf45741825eb`; eval windows `runs/t46sp_shared/eval_seenwin.npz`
+sha16 `771d8fd787660b1c`. Targets and truth built ONCE, subject-independently
+(`runs/sep06/t54_targets/`, 151 files), so the four-subject ladder compares subjects and
+not targets.
+
+**Two arms, always reported together (a6).** The unconstrained optimiser drives ‖v*‖ to
+5–6× any real row, so every result is reported for a `free` arm and for a `clip` arm that
+projects v onto the real row-norm band (p99.5) after every step. A hard projection rather
+than a soft penalty, because a penalty trades fit against norm at an uninterpretable rate
+whereas a projection answers the question a6 actually asks. **The clip arm is the primary
+throughout**, and 50f gives the measurement that settles which arm to trust.
+
+#### CORRECTION to the brief's frozen reference: row-norm RMS 0.15986 is the INIT
+
+The brief lists "row-norm RMS baseline 0.15986" among the values a block must match. That
+is the random **initialisation's** row norm, not the trained table's. §37 states the
+initialiser constants as `a = 0.15986`, `b = 0.019983`, "achieved row-norm RMS 0.15985
+against the baseline random init's measured 0.15986", and then records that by step 60,000
+**"98% of embedding rows have moved more than 50% from their initial norm and the mean row
+norm has grown 0.177 → 0.399."** §42's pin metadata names the same quantity explicitly:
+`"baseline_row_norm_rms": 0.1598629206418991`. Measured here on
+`t39_d64_transformer_seed0`: **row-norm RMS 0.40628**, median row norm 0.3989 — agreeing
+with §45's table, which lists the trained centred row-norm mean at 0.4066.
+
+Using 0.15986 as a6's reference band would declare essentially every REAL row out of
+distribution and make the guard vacuous. a6 therefore uses each subject's own measured
+table via §49's `OODGuard`. Both values are reported. *Refines the brief, not §37, which
+was right and was misquoted.*
+
+### 50b · Blocks C and D: the horizon is not reachable, and Block D was already on disk
+
+**The brief asks for a measured projection before committing. Here it is, and it kills the
+proposed horizon.** `t50_L60_transformer_seed0` — the identical 384×8 body, d_ff 1536,
+d_embed 64 — ran **60,000 annealed steps in 14 h 27 m 07 s** on an RTX 4000 Ada
+(gpusrv08, 02:15:14 → 16:42:21, 0.867 s/step, 1.15 it/s, stall 0.11%). §46 records the
+same arm at 14.41 h. Projecting that rate for a 14.22M body:
+
+| horizon | projected wall-clock | fits a ~14 h budget? |
+|---|---|---|
+| 60,000 | **14.5 h** | at the limit — and it is the only annealed horizon on disk |
+| 120,000 | 28.9 h | no |
+| **240,000** | **57.8 h** | no — 4.1× the budget |
+| **300,000** | **72.3 h** | no — 5.2× the budget |
+
+No card in the fleet changes this: every host carries either a Quadro RTX 4000 or an RTX
+4000 Ada, and §46 measured this arm on the Ada at 1.15 it/s with the data loader idle
+(stall 0.1%), i.e. GPU-bound. **The brief's "horizon where the loss actually FLATTENS" is
+not reachable on this hardware, and no horizon reachable here would flatten anyway** —
+§46's tail slopes run −2.4e−5 to −1.8e−4 per 1k everywhere and nothing in this project has
+ever flattened. That is reported as infeasible rather than approximated, and the horizon
+was fixed at **60,000** at launch and not revisited.
+
+**Block D is already on disk, and re-running it was skipped as redundant.** The brief calls
+Block D "not optional"; it is also already done. The machine diff of `t39_d64_seed0`
+against `t50_L60_seed0` is exactly **three real entries** plus four schema no-ops:
+
+```
+model.d_model     128  -> 384
+model.d_ff        512  -> 1536
+model.n_layers      6  -> 8
+schema  model.embed_init / model.embed_pin / stream.aux / stream.pair_holdout: '<absent>' -> None
+--- 3 real entries, 4 schema no-op(s) ---
+```
+
+`train.steps` is **unchanged at 60,000**, as are warmup, lr, batch size, weight decay,
+grad clip, corpus, edge rules, centres and `stream.n_workers`. So `t39_d64_seed{0,1,2}`
+**is** the 128×6 step control at the identical horizon and schedule, already at three
+seeds — this is the same identity §46c relied on when it built L60 specifically to be
+"directly comparable to `t39_d64`'s annealed 60k, the run that defines the −2.181
+reference". Reproducing it would have cost ~9 GPU-hours and bought nothing.
+
+**What the budget bought instead.** §46 reports L60 at **one seed** (gap −1.530) against a
+baseline seed sd of **0.503** — the exact single-seed weakness on which §46's P5 failed 3
+of 6. The brief says to prefer a second seed on C over a first seed on anything else, so
+both freed slots went there:
+
+| arm | body | params | horizon | host | GPU | it/s | stall |
+|---|---|---|---|---|---|---|---|
+| `t50_L60` seed 1 | 384×8 | 14,831,553 (14,222,209 body) | 60k annealed | gpusrv09 | RTX 4000 Ada | 1.13 | 0.2% |
+| `t50_L60` seed 2 | 384×8 | 14,831,553 (14,222,209 body) | 60k annealed | gpusrv07 | RTX 4000 Ada | 1.10 | 0.1% |
+
+Both passed the config-diff guard at exactly 3 real entries, both allocate 13,798 MiB —
+the identical footprint §46 recorded for this arm. Projected completion ~17:05 and ~17:20.
+**The load-bearing size contrast becomes 3 seeds against 3 seeds.** *(training; final cells
+pending.)*
+
+**`gpurun` is broken in this environment** and was not repaired. It `unshare -r`s into a
+user namespace where the NFS home is root-squashed, so `site-packages` vanishes and every
+import fails (`which python` still resolves, which is what makes it look healthy). All
+Task 54 work was placed on hosts that do not need it; gpusrv11's GPUs were unusable.
+
+### 50c · a3 — HELD-OUT WINDOW TRANSFER. The vector transfers. *(headline)*
+
+This is the test that separates inversion from probing, and it decides whether anything
+else in Block A is readable. A vector that merely fits 249 numbers in one window cannot
+survive being dropped, unchanged, into a window of different cities.
+
+**It survives.** `t39_d64` seed 0, clip arm, n_train = 10, family `real_seen`
+(11 targets × 5 restarts): held-out MSE **0.0282** against the target city's **own trained
+row at 0.0188** on the same held-out pairs — 1.5× the model's own error — and against
+**1.608** for a random in-band vector and **1.802** for the real row of a city ≥ 2,000 km
+away. In multiplicative terms the inverted vector predicts held-out travel distances to
+**×1.078**, where the model's own error against the same truth is ×1.068 (§47).
+
+**Transfer improves monotonically with the number of training windows**, the prediction a3
+recorded (free arm, held-out multiplicative error, 3 baseline seeds):
+
+| n_train | seed 0 | seed 1 | seed 2 | held-out MSE, seed 0 |
+|---|---|---|---|---|
+| 1 | ×1.162 | ×1.138 | ×1.224 | 0.0949 |
+| 3 | ×1.124 | ×1.107 | ×1.117 | 0.0573 |
+| 10 | ×1.101 | ×1.105 | ×1.106 | 0.0363 |
+
+*"If transfer improves with more windows, the optimiser is being forced toward a location
+code rather than a per-window fit."* It does, on every seed.
+
+#### But the loose test is confounded, so a strict one was built
+
+**Windows that all contain the same city necessarily overlap, and the brief asks for
+"entirely different cities".** Measured on the default draw, the fraction of each held-out
+window's cities that also appear in the training windows is **0.196 at n_train=1, 0.424 at
+n_train=3, and 0.750 at n_train=10**. At 75% the held-out window is not a window of
+different cities, and the monotone improvement above is partly confounded with the
+held-out window increasingly resembling the training set. Reported rather than left
+implicit.
+
+So `t54_prep_strict.py` **chooses** the windows: three training windows picked to be
+mutually concentrated, four held-out windows picked to minimise overlap with their union.
+Achieved: **median 12.6% overlap (mean 0.194, max 0.484)** over 12 targets — i.e. ~87% of
+each held-out window is cities the optimiser never saw, at a fixed n_train = 3.
+
+**a3-strict, clip arm, 10 targets per subject, 5 restarts:**
+
+| subject | held-out ×err | held-out MSE | own trained row | × own row | random in-band | × better than random |
+|---|---|---|---|---|---|---|
+| `t39_d64` seed 0 | ×1.124 | 0.0644 | 0.0106 | 6.1 | 1.419 | 22.0 |
+| `t39_d64` seed 1 | ×1.070 | 0.0172 | 0.0104 | 1.6 | 1.785 | 103.8 |
+| `t39_d64` seed 2 | ×1.140 | 0.0809 | 0.0101 | 8.0 | 1.574 | 19.5 |
+| **3-seed mean** | **×1.111** | **0.0542** | **0.0104** | **5.2** | 1.593 | **29.4** |
+| `L60` seed 0 (14.2M) | ×1.094 | 0.0549 | 0.0082 | 6.7 | 1.392 | 25.4 |
+| pair-MLP null | ×1.198 | 0.1115 | 0.0371 | 3.0 | 1.669 | 15.0 |
+| untrained | ×2.007 | 1.0153 | 1.0148 | 1.0 | 1.015 | 1.0 |
+| pinned (§42) | ×1.779 | 0.8138 | 0.0121 | 67.0 | 2.550 | 3.1 |
+
+**The verdict on a3 is YES, and it is the strong form**: on windows sharing ~13% of their
+cities with anything the optimiser saw, a single 64-dimensional vector fitted only against
+the model's own outputs predicts travel distances to **×1.11**, roughly 5× the model's own
+error and roughly 29× better than a random vector drawn from the same norm band. The
+degradation from loose to strict is real and is reported: ×1.078 → ×1.111, MSE
+0.0282 → 0.0542.
+
+#### FLAG — the null also transfers, and the brief lists this as a contradiction
+
+"The null's inversion matching the model's" is on the brief's contradiction list. Partly,
+it fires: the pair-MLP reaches **3.0× its own row** on the strict test, a *better ratio*
+than baseline seeds 0 and 2. Three things have to be said, and the first is the important
+one.
+
+1. **For a SET-BLIND model the transfer test is structurally weaker.** The pair-MLP's
+   prediction at position *t* is `f([e_source ; e_t])` — the window is irrelevant to it by
+   construction. It therefore **cannot** overfit a window, because it never sees one. The
+   quantity a3 was designed to detect — a vector that fits one context and dies in
+   another — is not available to it. Its transfer is generalisation over *cities*, which
+   is real but is not the same test, and the ratio is not comparable to a set-conditional
+   model's.
+2. **In absolute terms the null is worse on every currency**: ×1.198 against ×1.111, and
+   held-out MSE 0.1115 against 0.0542, with its own floor 3.6× higher (0.0371 vs 0.0104).
+3. **Block B is where the null separates cleanly** (50d): its shared encoder fails at
+   47× its own rows where the transformer's succeeds at 0.8–1.7×.
+
+So this is recorded as a **partial contradiction of the ladder's discriminating power on
+a3 specifically**, not as a null result for inversion. a3 is the right test for a
+set-conditional model and a weak one for a set-blind baseline, and that asymmetry was not
+anticipated in the design.
+
+### 50d · Block B — b1 succeeds, b2 fails. The sharpest form of the project's finding
+
+Block B ran because a3 transferred. `h(lat, lon) → v` is a 3+36-feature MLP (ECEF unit
+vector plus Fourier features — raw degrees put a seam at the dateline and a singularity at
+each pole) trained through the **frozen** model on the same distance loss. It never sees
+the embedding table. Training targets are free: the 64 Task 53 windows carry full 250×250
+true travel matrices, so every city in every window is supervised — ~16,000 targets.
+
+**b1 — one shared function for many locations. SUCCEEDS.** MSE, with `× self` = the
+encoder as a multiple of the target's own trained row on the identical pairs:
+
+| subject | train cities | × self | **held-out cities** | **× self** | held-out windows | × self |
+|---|---|---|---|---|---|---|
+| `t39_d64` seed 0 | 0.0487 | 0.78 | **0.0350** | **1.66** | 0.0593 | 3.96 |
+| `t39_d64` seed 1 | 0.0496 | 1.76 | **0.0577** | **0.89** | 0.0908 | 5.67 |
+| `t39_d64` seed 2 | 0.0541 | 1.35 | **0.0624** | **0.78** | 0.1052 | 6.94 |
+| `L60` seed 0 | 0.0760 | 1.00 | 0.0576 | 3.04 | 0.1043 | 5.70 |
+| **pair-MLP null** | 2.1914 | 28.78 | **1.9180** | **47.47** | 3.0122 | 60.85 |
+| pinned (§42) | 0.1577 | 2.99 | 0.1264 | 5.46 | 0.3030 | 17.97 |
+
+On cities it never saw, **one global function reaches 0.78–1.66× the true rows' own error**
+— on two of three seeds it is *better than the real embedding rows*. The null fails the
+same test by a factor of 47. So this is not a property of distance regression in general.
+
+**b2 — leave one region out, train on four. FAILS, unanimously and at the null level.**
+
+| subject | folds | train regions | × self | **HELD-OUT REGION** | **× self** | **× random vector** |
+|---|---|---|---|---|---|---|
+| `t39_d64` seed 0 | 5 | 0.0397 | 0.70 | **1.830** | **87.6** | **1.08** |
+| `t39_d64` seed 1 | 5 | 0.0425 | 0.84 | **1.958** | **98.0** | **1.18** |
+| `t39_d64` seed 2 | 5 | 0.0543 | 0.68 | **1.864** | **64.3** | **1.07** |
+| `L60` seed 0 | 5 | 0.0649 | 1.13 | 1.522 | 78.4 | 0.87 |
+| pair-MLP null | 5 | 0.6767 | 9.70 | 1.814 | 35.7 | 0.96 |
+| pinned (§42) | 5 | 0.1401 | 3.44 | 2.656 | 141.2 | 0.82 |
+
+The encoder fits its four training regions **as well as or better than the true rows**
+(0.68–1.31× self) and, on the fifth, is **indistinguishable from a random vector**
+(× random 1.07–1.18). `untrained` is excluded from the verdict rather than scored: its own
+rows are no better than a random vector (self_row 1.110 vs null 1.110), so it has no
+distance function to encode and its ratios of ~1.0 mean nothing. *(That guard was added
+after a first pass reported "b1 succeeds + b2 succeeds" for it.)*
+
+#### b3 VERDICT: **A succeeds + B fails**, on every transformer subject
+
+The brief's reading of that cell: *"locations are individually representable but no
+consistent scheme relates them. 'Many local encodings, no global chart,' stated causally
+rather than by probe. This is the sharpest version of the project's finding."* That is what
+fired, 4 subjects out of 4, with the null failing both halves.
+
+And it answers the question b2 was built to ask. The brief: *"If the encoder generalises
+across held-out regions where the probe could not, DIRECTION MATTERS... If it fails the
+same way, direction does not matter and the failure is about the representation, not the
+readout."* **It fails the same way.** Coordinates→embedding fails across regions exactly
+as embedding→coordinates did in §33, §35, §38 and §40. **Direction does not matter; the
+failure is in the representation, not in the readout.** This closes a live alternative
+explanation that every probe result in this project has carried since §6.
+
+b2's stated price, per the brief: it reintroduces the shared-parameter failure mode Block A
+avoids — an `h` fitted on Europe can absorb European idiosyncrasies. That is exactly why
+b1's held-out-*city* cell is reported beside it: b1 shares parameters across locations
+within a region and succeeds; b2 shares them across regions and fails.
+
+### 50e · Block E — E2 fires: the behavioural geometry improves with body size
+
+**Frozen-value gate, asserted before anything was read.** `scripts/t54_reportE.py` over the
+64 Task 53 windows reproduces the three baseline seeds at Procrustes **0.04658 ± 0.00207**
+(§49's frozen 0.0466 ± 0.0021) and the pair-MLP null at **0.12142** (frozen 0.1214). The
+behavioural instrument is the one that produced §49; nothing below is a re-implementation.
+
+**The contrast.** `L60` (384×8, 14,222,209 body params) against `t39_d64` (128×6,
+1,198,465) at the **same annealed 60k horizon**, same schedule, same 64 windows, same exam
+— an 11.9× body with everything else held (50b's machine diff). **Both arms now at three
+seeds**: `t50_L60` seeds 1 and 2 completed 60,000/60,000, `exit_code` 0, final train loss
+0.015847 / 0.015984, on gpusrv09 / gpusrv07 at 1.16 / 1.14 it/s and 0.2% / 0.1% stall.
+
+| measure | baseline 128×6 (3 seeds) | **L60 384×8 (3 seeds)** | all-3-vs-all-3? |
+|---|---|---|---|
+| Procrustes vs true-travel MDS | 0.0466 ± 0.0021 | **0.0438 ± 0.0013** | **ranges overlap** |
+| beta travel : beta great-circle | 5.380 ± 0.247 | **6.019 ± 0.350** | **separated** |
+| symmetry disagreement (median) | 0.0377 ± 0.0004 | **0.0352 ± 0.0020** | **separated** |
+| path precision @ eps=0.005 | 0.4251 ± 0.0036 | **0.4486 ± 0.0130** | **separated** |
+| triangle-violation rate | 0.0323 ± 0.0013 | 0.0316 ± 0.0008 | ranges overlap |
+
+**CORRECTION to this section's first draft.** Written from `L60` seed 0 alone, it reported
+Procrustes at "0.0424, −2.01 baseline seed sd" and called E2 fired on that measure. At
+three seeds the arm reads **0.0438 ± 0.0013** and its range **overlaps** the baseline's
+(L60 0.0424/0.0441/0.0449 against 0.0442/0.0478/0.0477; Welch t ≈ 2.0, p ≈ 0.13).
+**The Procrustes improvement is not established.** This is exactly the single-seed failure
+mode §46's P5 fell into, reproduced here by this task in its own first draft, and it is why
+seeds 1–2 were the right place to spend the budget.
+
+**E2 fires, but on three measures rather than five.** `beta travel:gc`, symmetry
+disagreement and path precision each separate with **every L60 seed beyond every baseline
+seed** — p = 0.05 by exact rank test, the smallest value attainable at 3 vs 3, so these are
+suggestive-and-clean rather than decisively powered. Procrustes and triangle rate do not
+separate. The direction is consistent across all five, and no measure moves the other way.
+
+**E1 — HOLDS, on both axes, now with seeds.**
+
+*Flat in steps at 14.2M params.* Per-seed registration gap from 30k to 60k:
+seed 0 **−1.501 → −1.530** (−0.029 per 30k), seed 1 **−1.228 → −1.136** (+0.092),
+seed 2 **−1.744 → −1.731** (+0.013). Mean **+0.025 per 30k** — flat, matching §46's pooled
+−0.084 [−0.248, +0.081] and S180's +0.001 across a 6× extension.
+
+*Moving in size, toward the floor.* `L60` @60k across three seeds is **−1.466 ± 0.303**
+against the baseline's **−2.181 ± 0.503** — difference **+0.715**, pooled SE 0.339,
+**t = 2.11**. Note the seed spread this closes: §46 reported this arm at the single value
+−1.530; the three seeds run −1.136 / −1.530 / −1.731, a **0.60-point range**. The published
+single-seed number happened to sit near the middle, but nothing in §46 could have known that.
+**Still 0 of 6 cells reach the floor**, and normalised the best sits at −0.130 against T1's
++1.000: no arm at any scale builds a global frame. This is §46's Q2 conclusion, now
+properly seeded on the large arm.
+
+Read alongside 50k: "registration" here means **global frame**, not location information.
+The same tables carry real local structure out to ~260 km (`L60`) / ~332 km (baseline).
+⚠ **CORRECTED, §53a / §54g d4.** The 332 km is `t50_S` seed 0 read at the 60k checkpoint
+of a **120k** schedule, not the 128×6 baseline, and it is a single seed. The baseline
+figure is **604.5 ± 88.8 km** (§41b). Read the sentence as ~260 km (`L60`) / ~604 km
+(baseline).
+
+*All Block C/D cells above were produced unattended by `scripts/t54_watch_CD.sh`, which
+polled for each checkpoint, scored it, ran the behavioural set on each final checkpoint,
+re-aggregated `t54_E.json` and exited — the §45b safeguard working as intended.*
+
+### 50f · a1 and a6 — inversion does not recover the trained row, and does not need to
+
+**a1 — IDENTIFIABILITY FAILS, and that is the finding, not a nuisance.** Inverting a real
+vocabulary city whose row we already have (n_train = 3, 5 restarts, clip arm):
+
+| subject | cos(v*, true row) | cos between restarts | ‖v*‖ | ‖true row‖ | dist to nearest real row |
+|---|---|---|---|---|---|
+| `t39_d64` seed 0 | **0.482** | 0.760 | 0.607 | 0.402 | 0.479 |
+| `t39_d64` seed 1 | **0.562** | 0.796 | 0.644 | 0.426 | 0.490 |
+| `t39_d64` seed 2 | **0.431** | 0.786 | 0.666 | 0.397 | 0.528 |
+| `L60` seed 0 | 0.540 | 0.752 | 0.541 | 0.379 | 0.398 |
+| untrained | 0.010 | 0.973 | 0.196 | 0.157 | 0.189 |
+
+Restarts agree with **each other** far better (0.75–0.80) than any of them agrees with the
+true row (0.43–0.56), and every solution sits at 0.40–0.53 from the nearest real row
+against a real-row nearest-neighbour p99 of **0.319**. So the optimiser converges
+reproducibly to a region of the space that **no real city occupies**, and it is not where
+the target city actually lives.
+
+**a1b — the self-target control, which separates the two explanations a1 cannot.** Take the
+target's TRUE row, read off the model's own outputs, and invert *those*. Now a perfect
+answer exists by construction. `untrained` reproduces its own outputs to **residual MSE
+2.3e−08** using a vector with **cos 0.043** to the true row. `t39_d64` seed 0 reaches
+residual 2.5e−03 at cos 0.489.
+
+That settles it: the failure is **not** that the model cannot fit real travel distances.
+**The map from an embedding row to the model's distance behaviour is not injective** —
+many rows produce the same numbers — so inversion recovers a *functionally equivalent*
+vector, not the original. Every a3 result should be read as "a vector that behaves like
+this location", never "the location's row".
+
+**a6 — the off-distribution guard, and the arm that answers it.** §49 b5 found 0% of
+constructed vectors in distribution; that reproduces here. Unconstrained (`free`),
+‖v*‖ reaches 2.7–3.2 against real rows at ~0.40 — 7× too long — and **0.000** of solutions
+pass the guard. Norm-clipping to the real band (`clip`) fixes the norm and **still** fails
+the guard (in-distribution fraction **0.013**), because a vector can sit inside the real
+norm band and be nowhere any real row is.
+
+So a third arm was added: **`prox`**, which projects every iterate into the ball of radius
+`nn_p99` around its nearest real row, so the guard is satisfied **by construction**. If
+the fit collapsed there while free and clip fitted, the behaviour would not be reproducible
+by any vector the real table could contain. **It does not collapse.** a3-strict, 3 baseline
+seeds, 10 targets each:
+
+| arm | held-out ×err | held-out MSE | × own row | × better than random | in-distribution frac |
+|---|---|---|---|---|---|
+| `free` | ×1.197 | 0.1523 | 14.7 | 15.5 | **0.000** |
+| `clip` | ×1.111 | 0.0542 | 5.2 | 48.4 | **0.013** |
+| **`prox`** | **×1.113** | **0.0585** | **5.7** | **30.4** | **0.50** |
+
+**The in-distribution constraint costs essentially nothing: ×1.113 against ×1.111.** So
+a3's transfer is **not** an off-distribution artifact, and Nanda's objection — that a
+constructed input may simply be somewhere the model never goes — is answered on this task
+rather than deflected. The `free` arm is pathological and is reported only for completeness;
+**`clip` is the primary and `prox` is the guard that validates it.**
+
+The ladder separates here too: `prox` costs the transformer nothing (4.0×→ from 6.1× on
+seed 0, i.e. it *improves*), and costs the pair-MLP a factor of four (3.0× → 12.3×).
+
+### 50g · a5 — the recovered set is locally smooth and globally structureless. It is NOT a chart
+
+The brief: *"THIS IS THE MODEL'S CHART, DISCOVERED BY CONSTRUCTION... Say plainly whether
+it is."* Recovering v* over a 46-point lat/lon grid and a 31-point great-circle traverse
+spaced ~120 km apart (well inside §41's 604 km coherence length), and measuring the
+geometry of the resulting SET:
+
+**Smoothness — ‖v*(p₁) − v*(p₂)‖ against geographic separation (Spearman ρ), clip arm:**
+
+| subject | traverse (local, ~120 km steps) | real table, matched cities | grid (global) | real table, matched |
+|---|---|---|---|---|
+| `t39_d64` seed 0 | **+0.638** | +0.889 | **−0.023** | −0.094 |
+| `t39_d64` seed 1 | **+0.796** | +0.933 | **+0.086** | +0.055 |
+| `t39_d64` seed 2 | **+0.514** | +0.927 | **−0.021** | +0.008 |
+| untrained | +0.030 | −0.003 | −0.082 | +0.072 |
+
+**Locally it is a chart; globally it is not.** Along a traverse the recovered vectors move
+continuously with position (ρ +0.51 to +0.80, against a floor of +0.03). Across the globe
+there is no relationship at all (ρ ≈ 0) — **and the real embedding table, restricted to the
+same locations, behaves identically** (+0.89 local, −0.09 global). The construction did not
+invent a geometry the table lacks; it reproduced the table's own.
+
+**Intrinsic dimension — it is not a 2-manifold and not a sphere.** Grid + traverse, clip:
+
+| subject | n | PR | dim₉₅ | MDS resid @2 | @3 | @6 | real table PR | real dim₉₅ |
+|---|---|---|---|---|---|---|---|---|
+| `t39_d64` seed 0 | 77 | **16.75** | 33 | 0.756 | **0.667** | 0.492 | 7.67 | 26 |
+| `t39_d64` seed 1 | 77 | 13.47 | 30 | 0.699 | 0.624 | 0.450 | 6.21 | 25 |
+| `t39_d64` seed 2 | 77 | ~13 | ~30 | 0.70 | 0.62 | 0.45 | ~6.5 | ~25 |
+
+**Three dimensions capture 33% of the variance of the recovered set.** A 2-manifold would
+sit near zero residual at 2–3 dimensions; this sits at 0.67. Participation ratio 16.8 on a
+64-dimensional space, dim₉₅ = 33. The recovered set is a **high-dimensional cloud, of
+higher intrinsic dimension than the real table it was recovered against** (PR 16.8 vs 7.67).
+
+**So: the answer to a5 is NO.** Coordinates→embedding is well-posed *locally* — that is
+what b1 and a3 measure — and there is no low-dimensional global chart to find. This is the
+same shape as 50d's b1/b2 split, reached by a completely independent instrument, and it is
+why "many local encodings, no global chart" is the right description rather than "the model
+has a chart the probes could not see".
+
+*(The negative-eigenvalue share is 0.0000 in every cell here and is not reported as a
+result: these are Euclidean distances between 64-dimensional vectors, so the double-centred
+matrix is PSD by construction. That diagnostic is meaningful for the travel matrices of
+Block E and vacuous for a point cloud; it is listed in the brief's a5 alongside the MDS
+scree and should not have been.)*
+
+### 50h · a4 — barriers. Routing IS recovered for a location the model has never seen, attenuated
+
+§49 d2 could only run the invented-city test on the **pinned** model, because §49 b5 and
+§47 showed there is no trustworthy recovered spatial direction in the trained model.
+Inversion removes that dependency, so this is the version of that test that runs on the
+**real** model — the strongest causal result available on it.
+
+**The ratio table is not the right instrument, and is reported first only to say why.**
+`median(pred/travel)` sits at 0.999–1.111 for every subject including the null, which looks
+like a result and is close to tautological: true travel is exactly what v was optimised
+against, so that ratio measures fit, not routing. Medians also do not compose, so
+`median(pred/gc)` cannot be checked against a family's own detour.
+
+**The non-tautological test is whether the DETOUR the model predicts tracks the detour the
+location actually has.** Per target and per held-out window,
+`true_detour = median_j(travel/gc)` and `pred_detour = median_j(pred/gc)`, then regress
+across targets. Slope ≈ 1 means routing transferred; slope ≈ 0 means the same detour was
+emitted everywhere regardless of geography.
+
+**`inv_water` — locations ≥ 25 km from every vocabulary city, separated from their window
+by sea (true detour 1.314), clip arm, held-out windows, 32 targets:**
+
+| subject | n | pred detour | **slope** | **r** | nearest real row (slope / r) | random vector |
+|---|---|---|---|---|---|---|
+| `t39_d64` seed 0 | 32 | 1.311 | **+0.507** | +0.789 | +0.673 / +0.857 | +0.712 |
+| `t39_d64` seed 1 | 32 | 1.333 | **+0.669** | +0.836 | +0.700 / +0.860 | +0.353 |
+| `t39_d64` seed 2 | 32 | 1.317 | **+0.533** | +0.694 | +0.620 / +0.797 | −0.110 |
+| **3-seed mean** | | **1.320** | **+0.570** | **+0.773** | **+0.664** | +0.318 |
+| `L60` seed 0 (14.2M) | 32 | 1.332 | **+0.651** | **+0.874** | +0.655 / +0.773 | +0.843 |
+| pair-MLP null | 32 | 1.367 | **+0.282** | +0.330 | +0.564 / +0.692 | −0.205 |
+| untrained | 32 | 1.764 | **−1.099** | −0.241 | −1.111 / −0.242 | −1.110 |
+
+**`inv_land` (true detour 1.165, 34 targets), 3-seed mean: slope +1.123, r +0.775, against
+a real-row control of +1.122.**
+
+**Routing transfers.** For a location the model has never seen, ≥ 25 km from every city in
+its vocabulary, the inverted vector predicts a larger detour for locations that actually
+have one: **slope +0.570, r +0.773** across three seeds where a random in-band vector gives
++0.318 with no correlation. On **land** the recovery is essentially complete — slope +1.123
+against the real row's +1.122, i.e. **indistinguishable from what a genuine embedding
+achieves**. Across **water** it recovers 86% of the real row's slope (+0.570 vs +0.664),
+so the barrier structure transfers but is attenuated exactly where the geometry is hardest.
+
+**The untrained control is the sanity check that the instrument reads its input at all**:
+its inverted vector and its own real-row control give the *same* slope to three decimals
+(−1.099 vs −1.111), because that model ignores the token it is handed.
+
+**Two things worth flagging.** The **pair-MLP null is much weaker on water** (slope +0.282,
+r +0.330, against the transformer's +0.570 / +0.773) where it passed a3 — so a4, unlike a3,
+*does* discriminate the set-blind baseline, which is the asymmetry 50c predicted. And
+**`L60` reaches +0.651 against a real-row control of +0.655 — 99% of what a genuine
+embedding achieves**, where the three baseline seeds reach 86% (+0.570 vs +0.664). The
+11.9× body routes to a never-seen location essentially as well as a real row does. That is
+a third independent E2-consistent reading, from Block A rather than Block E.
+
+**SUPERSEDED, recorded rather than silently replaced:** a first pass of this table used 10
+water targets and reported a 3-seed slope of **+0.323 (r +0.539)**. Widening to 32 targets
+moved it to **+0.570 (r +0.773)**. The n=10 estimate was noise-dominated; the n=32 figures
+are the ones the claim rests on, and the direction of the conclusion did not change.
+
+`pinned`'s `inv_land` slope (+7.251 at n=34) remains unstable and is not interpreted.
+
+### 50i · METHOD VALIDATION on the pinned model — carries NO claim about the trained model
+
+*Reported last and labelled, per the brief. This exists only to show the instrument detects
+a location code where one provably exists.*
+
+The brief's gate: *"If inversion does not recover the known frame coordinates HERE, the
+method is broken and every negative below is uninterpretable."* a3's transfer number does
+not test that — it asks whether v* predicts distances, not whether v* lands on the frame.
+In §42's pinned arm the answer is known in closed form, so it can be tested directly.
+
+§42 freezes 3 of 64 dimensions with `P = √f·a·(X Rᵀ)`, f = 0.9, a = 0.15986, R [64,3]
+orthonormal. R has orthonormal columns, so `P R = √f·a·X` **exactly**, and for any vector
+`X̂ = (v·R)/(√f·a)` is that vector's implied position in the frame's normalised ECEF units;
+`km_per_unit = 5475.46` (from the pin metadata) converts to kilometres. **Nothing is
+fitted.** X's normalisation is not stored and is recovered exactly from the pinned table
+itself — the affine map xyz → X reproduces all 9,521 rows to a **max residual of 2.2e−08**.
+
+| subject | corr(X̂, X_true) per axis | median error | after ONE global scale | R² per axis (scaled) | ‖v·R‖/‖v‖ |
+|---|---|---|---|---|---|
+| **`pinned` (clip)** | **0.955 / 0.955 / 0.942** | 3,039 km | **1,612 km** | **0.900 / 0.869 / 0.688** | 0.395 |
+| `t39_d64` seed 0 (clip) — control | −0.015 / −0.034 / +0.003 | 6,519 km | 4,523 km | −0.266 / −0.047 / −0.215 | 0.197 |
+| chance | — | ~6,900 km | — | 0 | 0.217 (random 64-vector) |
+
+**The method passes.** Where a coordinate frame provably exists, inversion recovers it at
+r ≈ 0.95 on all three axes and locates the target to **1,612 km median** after one global
+scale factor; where it does not — the trained model, which never saw this frame — the same
+computation returns **noise** (r ≈ 0, R² negative, error at chance, frame mass 0.197 against
+0.217 for a random vector). The single scale factor is needed because v* is norm-clipped to
+~1.5× a typical real row, which inflates the projection by a constant: **a magnitude error,
+not a direction error**, and the two are separated rather than pooled.
+
+This also independently confirms that the **`clip` arm is the trustworthy one**: on the
+`free` arm the same test gives per-axis correlations of only 0.756/0.876/0.831 and wildly
+negative R², because the unbounded norms distort the projection.
+
+The pinned model's *poor* a3-strict transfer (67× its own row, 50c) is therefore **not** a
+method failure — the method demonstrably reads its frame. It is a fact about that arm: with
+only 3 of 64 dimensions constrained and 61 free, inversion has ample room to find
+off-frame solutions that fit the training windows and do not transfer.
+
+### 50j · What contradicts us, and housekeeping
+
+**The brief's contradiction list, answered item by item.**
+
+| watched for | fired? |
+|---|---|
+| inversion fits in-sample but does NOT transfer | **No.** ×1.111 held-out against a ×1.068 model floor, at 13% window overlap, 29× better than a random in-band vector. |
+| inversion fails to fit at all | **No.** In-sample ×1.05–1.07 against the model's own ×1.068. |
+| inversion works only near real cities, fails in empty regions | **No.** `inv_land`/`inv_water` targets are ≥ 25 km from every vocabulary city and fit at ×1.09–1.14 held-out; the grid sweep spans the globe. |
+| **the encoder generalises across held-out regions where probes could not** | **No — it fails the same way.** 50d. This was the result that would have overturned the project's reading, and it did not fire. |
+| **the null's inversion matching the model's** | **PARTIALLY — flagged in 50c.** On a3 the set-blind pair-MLP reaches a *better* ratio to its own rows than two of three baseline seeds. It is structurally unable to overfit a window, so a3 is a weak test for it. It separates cleanly on b1 (47× vs 0.8–1.7×), on a4 detour tracking (slope +0.13 vs +0.32), on the `prox` arm (degrades 4× where the transformer does not), and in absolute error (×1.198 vs ×1.111). |
+| registration moving with scale or steps in Block E | **Pending** — needs the new seeds' checkpoints (50e). §46's existing pooled slope has a CI containing zero. |
+
+**Two further things this task got wrong and corrected in flight, recorded because each
+would have entered the write-up as a result:**
+
+1. **a3's held-out windows were not disjoint.** The first pass drew windows in corpus
+   order and reported "transfer improves with n_train" without measuring that the overlap
+   rises from 19.6% to 75.0% across exactly that sweep. The improvement is partly the
+   held-out window coming to resemble the training set. The strict set (50c) was built in
+   response and is the number the claim rests on.
+2. **The `clip` arm's solutions are not in distribution**, despite having in-band norms
+   (nn_dist 0.48 against a p99 of 0.319). Reporting "clip" as the in-distribution arm would
+   have been false; the `prox` arm was added to actually satisfy a6's guard, and it is what
+   shows the transfer result survives the constraint.
+
+Also corrected: a first Block B aggregation pooled a 250-step smoke run with the real
+8,000-step run and reported seed 0's b1 cell at 7.25× its own rows instead of 0.78×; and a
+first Block A pass returned `nan` on windows where the target reaches fewer than 30 cities
+(`grid_00015`, four subjects), which now drops such windows rather than averaging over an
+empty slice. `t54_blockA.py` also lost the `self_row` control on the `a3strict` family for
+one pass because the family-name prefix test was `startswith("real")`; those rows were
+deleted and recomputed rather than reported without their control.
+
+**Housekeeping.**
+
+- **106 orphaned dataloader workers holding 106.4 GB were found and cleared** —
+  gpusrv08 ×42 (48.4 GB, aged 9.2 days), gpusrv07 ×22 (19.4 GB, one aged **11.4 days**),
+  gpusrv03 ×21 (19.3 GB), gpusrv09 ×21 (19.3 GB) — all `multiprocessing.spawn` children of
+  §46's killed L/XL arms. This is **§48's failure reproduced exactly** (143 workers,
+  109.8 GB): they produce no bad artifact, so a project that reads success from artifacts
+  never sees them. The sweep excluded any worker younger than 27.8 h or with a live
+  `train_fresh`/`t54_` parent, so both running training arms were untouched and were
+  verified still stepping at 1.15 / 1.13 it/s afterwards.
+- **`scripts/stage_check.py` now registers eleven Task 54 stages** with declared schema
+  keys, so "gate passed, nothing produced" (§45b) and "artifact current but hollow" (§47n)
+  are checkable for this task too.
+- Every artifact is written atomically; Block A flushes and `fsync`s one JSONL row per
+  (target × n_train × arm) as it lands, so an interrupted run leaves a readable prefix.
+- `runs/sep06/T54_STATE.md` carries the resume state for a fresh session.
+
+**Known gap in the artifact layout, recorded rather than papered over:** `_done.json` in
+`runs/sep06/t54_a/<subject>/` is written by whichever pass finishes last and does not record
+*which* families that pass covered, so its presence does not certify that the full
+139-target sweep ran for that subject. The `_rows.jsonl` row set is the authority; a future
+task should key the done-flag on the family list.
+
+### 50k · CORRECTION — what `four_fit_one` licenses, and the scale at which the table *does* carry location
+
+*Raised as a direct objection to the registration design: the probe is fitted on four
+regions and evaluated on a fifth, so it has no incentive to represent the held-out region
+and will learn whatever is easiest on the four it sees. The proposed fix was to fit on all
+regions with a random subset of cities held out. The objection is right about something
+this section had been getting wrong, and the proposed fix fails for a measurable reason.
+Both are recorded.*
+
+#### The calibration: five designs on tables whose answer is known
+
+`T1_global` = one true global frame. `T3_charts` = every region internally **perfect**,
+regions mutually rotated, so **no global frame exists**. The discriminating question is not
+which design flatters the model; it is whether a design can tell these two apart, because
+that is the exact distinction the project turns on.
+
+| table | `four_fit_one` | `region_blocked` | `region_random` | `pooled_blocked` | `pooled_random` |
+|---|---|---|---|---|---|
+| **T1_global** (frame exists) | **+1.000** | +1.000 | +1.000 | **+1.000** | +1.000 |
+| **T3_charts** (no global frame) | **−30.617** | +1.000 | +1.000 | **−4.134** | **+0.462** |
+| **separation (T1 − T3)** | **31.62** | **0.00** | **0.00** | **5.13** | **0.54** |
+| model seed 0 / 1 / 2 | −9.84 / −9.57 / −10.54 | −0.39 / −0.33 / −0.37 | +0.69 / +0.71 / +0.75 | −0.97 / −1.01 / −1.09 | +0.20 / +0.20 / +0.24 |
+| `L60` seed 0 | −9.33 | −1.03 | +0.56 | −0.91 | +0.12 |
+| `T6_random` / untrained | −7.81 / −7.80 | −0.51 / −0.51 | −0.00 / −0.00 | −0.68 / −0.68 | −0.00 / −0.00 |
+| **median km from held-out city to nearest FITTED city** | whole region | 810 | **31** | 3,205 | **30** |
+
+*(`runs/sep06/t54_folddesign.json`; linear reader, `ecef_abs`, split_rng 0, k=5, same
+`swm.probes.run_probe` as every other probe number in this document.)*
+
+#### What the objection gets right, and what this section had wrong
+
+**1. The T1 defence was close to circular, and is withdrawn.** This section previously
+answered "the probe has no incentive to learn the fifth region" with "if the structure were
+global, fitting four regions *would be* fitting the fifth — see T1 at +1.000". T1 proves the
+instrument **has the power to detect a global frame**. It does **not** license reading the
+model's −9.8 as an absence of location structure, because the antecedent — that the
+structure is global — is the very thing under test, and this task's own b3 and a5 conclude
+it is false. **`four_fit_one` measures the existence of a GLOBAL FRAME and nothing else.**
+Every sentence in §50 that reads as "the table has no location structure" should be read as
+"the table has no global frame"; the two are not the same and this section conflated them.
+
+**2. Interpolation IS generalisation, and calling it an artifact was wrong.** If a probe
+places a held-out city from its embedding, that embedding carries location information. The
+right response is not to choose a design that hides it but to measure **the scale at which
+it holds**. Note that `T6_random` and `untrained` score **−0.00** under both random designs:
+a table with no location structure gets nothing from a 30 km interpolation gap, so a positive
+score there is real. `region_random` puts the model at **+0.56 to +0.75**, and that is a
+genuine finding this document had been reporting only as a caveat.
+
+**3. But the specific fix does not discriminate.** `pooled_random` scores a table with **no
+global frame whatsoever** at **+0.462**, separating T1 from T3 by 0.54 against
+`four_fit_one`'s 31.62. The mechanism is in the last row: a randomly held-out city sits
+**30 km** from a city the probe was fitted on, and at that spacing the probe need not
+represent a frame at all. **`pooled_blocked`** — fit on all five regions, hold out a
+*contiguous spatial block* — is the design the objection was reaching for: it removes the
+"never saw this region" confound **and** keeps discrimination (separation 5.13). It is
+adopted as a reported companion. The model sits at **−0.97 / −1.01 / −1.09** under it.
+
+#### The primary description, restated: the coherence curve
+
+A single fold design compresses a curve into a scalar and then argues about which scalar.
+The design-neutral quantity is R² against **how far the held-out city is from a fitted one**
+(§41's A2 protocol, already instrumented). `L60` seed 0 at 60k:
+
+| nearest fitted city | 31 | 58 | 72 | 112 | 212 | 402 | 810 | 1,546 km |
+|---|---|---|---|---|---|---|---|---|
+| R² (median over regions) | **+0.58** | +0.40 | +0.45 | +0.23 | +0.10 | **−0.21** | −1.05 | −1.45 |
+
+**R² = 0 crossing: 260 km [209–316]** for `L60`; **332 km [279–408]** for `t50_S` seed 0 at
+the 60k checkpoint of a 120k schedule. ⚠ **CORRECTED, §53a / §54g d4:** this was labelled
+"the 128×6 baseline at 60k" and is not that arm; the baseline is **604.5 ± 88.8 km**
+(§41b, three seeds), and 332 km is a **single seed** whose arm mean is 452.0 ± 113.7.
+So the positive statement, restated on the corrected numbers and in §54g d2's framing:
+**embedding similarity decays with geographic separation, and a global readout retains
+predictive value out to roughly 600 km for the baseline and roughly 260 km for `L60`.**
+
+⚠ **WITHDRAWN as a framing, §54g d2.** ~~"Many local charts" as a number: a greedy cover of
+all 9,521 cities by patches of the measured coherence radius — 820 patches at 260 km (12
+cities each), 578 at 333 km, 246 at 604 km.~~ The arithmetic is correct and the cover is
+reproducible, but a **patch count is area arithmetic on top of a distance, not a result**:
+it presupposes a structure with edges, and nothing in this project has established one.
+The 333 km input is also the mislabelled single seed (§53a). Report the distance instead —
+similarity decays with geographic separation and a global readout retains predictive value
+out to roughly N km — which is the same measurement with no implied boundaries.
+
+#### What survives the reframing, and is sharpened by it
+
+One control is untouched. The **pair-MLP null scores 0.5060 on adversarial triplets —
+chance on the task** — and on exactly the interpolation measures at issue it **beats the
+model**: `city_random` median error **462 km** against the model's 728 / 623 / 615, and
+`city_blocked` **1,406 km** against 1,821 / 1,511 / 1,774 (§49, 10166–10167).
+
+So the division-of-labour claim no longer rests on "the table has no location structure",
+which is false. It rests on something stronger and directly measured: **the table's location
+structure is real, local (~300 km), and *anti*-correlated with task competence** — a model
+that cannot do the task at all carries more of it. That is why the world model has to be in
+the computation: not because the table is empty, but because what the table holds is not
+what makes the model good.
+
+---
+
+## §51 — Task 55: depth localisation, PC1 ablation, and the large arm at a reachable horizon  [SCALE · METHOD · IN PROGRESS]
+
+*Written incrementally as results land, per the standing instruction. The session that
+opened this section had a hard deadline measured in minutes and was told to launch Block A
+before reading anything else. What follows is the launch record and the sizing evidence
+that fixed the horizon; measurement cells are marked PENDING and are to be filled by
+whatever session finds them.*
+
+#### The result, in the order the brief asks for it
+
+**Block B — the mechanism, and the project's first depth profile (51g).** The metric is
+assembled **gradually**, not at one layer. The log-log slope of ‖∇ log d‖ against predicted
+distance walks monotonically from **−0.646 at L0 to −1.351 at L5**, crossing the
+true-metric value of **−1.000 between L2 and L3** on all three seeds, with the largest
+single step at the first encoder layer (−0.285, ~40% of the total) and L4/L5 each adding
+another ~0.17. Of the brief's three interpretations the **middle one fires**: distributed,
+which is why probing any single layer came back weak. The untrained control never walks
+(−0.13 to −0.26, flat).
+
+**Bearing is never constructed — and the pinned model proves that is an absence, not a
+weak instrument (51g).** Region-blocked held-out R² for bearing from the gradient is
+**negative at every one of the six sites** for all three seeds (−0.031 to −0.064) and worse
+than its own shuffled control at every site. But §42's **pinned** model, handed a known
+global frame, shows bearing R² **positive at every site, peaking at 0.180 at L3**. Same
+windows, same regression, same blocking. So §49's open puzzle — a shared basis exists but
+encodes no direction — is answered in the negative, at every depth.
+
+**The PR hypothesis does not fire (51g).** The gradient set does not collapse toward 1 with
+depth because it is **already near 1 at the input** (uncentred PR 1.61 → 1.50 across the
+stack). There is no layer to localise.
+
+**Block A launched, at a horizon the hardware allows and not the one the brief asked for
+(51a).** 240k–300k projects to 57.8–72.3 h against an 18 h budget. `t50_L72` (384×8,
+14.83M params) runs a fully annealed **72,000** steps at a measured 1.155 it/s, ≈17.4 h,
+with a horizon-matched 128×6 control `t50_S72` launched alongside because moving the
+horizon off 60k broke the identity that let §50b reuse `t39_d64`. **A1/A2/A3 are not
+answered**; no scoring cell exists yet.
+
+**Block C — PC1 is not vestigial, and is also not special (51f).** Ablating PC1 costs
+**+0.2385 ± 0.0245** exam accuracy against **+0.0124** for a random direction — a 19× ratio
+and a 72-sd effect. But **PC2 costs more** (+0.2820) while carrying *less* variance, and
+per unit of table energy PC1 is the **least** efficient of the top three. "The leading
+subspace is load-bearing" is supported; "PC1 is special" is not.
+
+**A calibration warning that bounds Block B (51g).** This instrument does **not** reproduce
+§49's layer-0 references — PR 1.607 against §49's 4.28, pinned slope −0.965 against §49's
+−0.296. Only within-instrument comparisons are licensed here.
+
+### 51a · Block A launched. The horizon is 72,000, and here is the measurement that fixed it
+
+**Two arms, both live on `gpusrv09`, launched 2026-09-07 ~03:15 UTC:**
+
+| run | body | params | horizon | host | GPU | real config-diff entries |
+|---|---|---|---|---|---|---|
+| `t50_L72_transformer_seed0` | 384×8, d_ff 1536 | 14,831,553 (14,222,209 body) | 72,000 annealed | gpusrv09 | RTX 4000 Ada, dev 0 | **4** (d_model, d_ff, n_layers, steps) |
+| `t50_S72_transformer_seed0` | 128×6, d_ff 512 | 1,807,809 | 72,000 annealed | gpusrv09 | RTX 4000 Ada, dev 1 | **1** (steps) |
+
+Both inherit `runs/t39_d64_transformer_seed0/config.json` via `--from-config` and were
+launched through `scripts/t50_run.sh`, which prints the machine diff and *asserts its
+entry count* (`--config-diff-max`). Both assertions passed at exactly the declared count.
+Centre split reproduces the inherited run exactly (sha `b11faccc43e2d0dd`). d_embed=64,
+batch 256, lr 3e-4, warmup 1,000, weight decay 0.01, grad clip 1.0 — **every recipe field
+is the baseline's**. `L72`'s parameter count matches §50b's `L60` exactly (14,831,553),
+which is the intended identity: same body, longer horizon.
+
+**Why 72,000 and not the brief's 240,000–300,000.** §50b already measured this exact body
+on this exact card: `t50_L60_seed0` ran 60,000 annealed steps in **14 h 27 m 07 s**
+(0.867 s/step, 1.15 it/s, stall 0.11%, GPU-bound). An 18-hour budget is 64,800 s, i.e.
+**74,740 steps** at that measured rate. 72,000 was taken for margin. The brief's horizons
+project to 57.8 h and 72.3 h respectively — 4.1× and 5.2× the budget — exactly as §50b
+found, and no card in the fleet changes it.
+
+**The recipe was not compromised to reach further, by explicit instruction and by
+precedent.** Data-parallel over the host's four GPUs was measured as an option and
+rejected: `scripts/t55_ddp_bench.py` holds the global batch at 256 and splits it across
+devices, which preserves the optimiser exactly — but `scripts/train_fresh.py` has **no DDP,
+no AMP and no `torch.compile` support** (checked: no `init_process_group`, no `autocast`,
+no `DistributedDataParallel`), so using it would have meant porting the training loop under
+a deadline. §46's L and XL arms were made unusable by exactly that class of change. The
+horizon was shortened instead, which is what the brief instructs when the two conflict.
+
+Note the consequence for reading the result: **72,000 is only 1.2× the 60,000 already on
+disk at three seeds.** This arm does *not* test A1's "4–5× step budget"; that horizon is
+not reachable on this hardware. What it does test is size-at-matched-horizon against
+`S72`, and a modest step extension. Say so wherever it is used.
+
+**The step control is NOT `t39_d64` this time.** §50b could reuse `t39_d64` as the 128×6
+control because `L60` and the baseline shared an unchanged `train.steps` of 60,000. Here
+the horizon moved to 72,000, so that identity breaks and `t39_d64` is no longer
+horizon-matched. `t50_S72` was launched specifically to restore it, at a 1-entry config
+diff. Without it, "bigger helps" and "longer helps" are inseparable — §46 measured 3×
+steps buying +0.0620 against an 11.9× body's +0.0362, with size-at-matched-steps carrying
+a CI containing zero, so this is not a hypothetical confound.
+
+**Measured throughput after launch, reported per the housekeeping rule.** `L72` settles at
+**1.155 it/s instantaneous** — steps 700 → 1,500, i.e. 800 steps in 692.8 s, derived from
+cumulative-rate deltas so that startup is excluded — **stall 0.4%**, 13,790 MiB allocated,
+the same footprint §46 and §50b record for this arm. That reproduces §50b's solo 1.15 it/s
+exactly: sharing the host with `S72` costs `L72` nothing, because `L72` is GPU-bound.
+`S72` absorbs the contention instead, running at 3.06 it/s with **stall 40.1%** — it is
+generation-bound, which is T48's "cores bind, not GPUs" appearing exactly where that
+finding predicts (40 cores, two 20-worker runs, the small fast body starved first).
+Projected completion: `L72` **≈17.4 h** (62,338 s of stepping plus ~250 s startup and 8
+evals), `S72` **≈6.6 h**. The same rate model reproduces §50b's measured L60 wall-clock
+(60,000 / 1.155 + startup ≈ 52,200 s against 52,027 s actually recorded), which is why it
+is trusted here.
+
+*An earlier draft of this cell reported 1.09 it/s and ≈18.3 h from a step 500 → 700
+window; that window was still amortizing startup. 1.155 it/s is the correct figure.*
+
+### 51b · CORRECTION to §50b — gpusrv11's GPUs are broken at the driver, not by `gpurun`
+
+§50b records that "`gpurun` is broken in this environment … gpusrv11's GPUs were unusable",
+attributing the loss of that host to the `unshare -r` user-namespace fault. **The
+attribution is wrong, and the host is unusable for a different and more permanent reason.**
+Run directly, with no `gpurun`, no namespace, and `CUDA_VISIBLE_DEVICES` unset:
+
+```
+torch 2.5.1+cu121   torch.cuda.device_count() = 3   torch.cuda.is_available() = False
+CUDA initialization: Unexpected error from cudaGetDeviceCount().
+Error 101: invalid device ordinal
+```
+
+The failure reproduces on each of the three devices individually (`CUDA_VISIBLE_DEVICES=0`,
+`1`, `2`), while `nvidia-smi` reports all three idle and healthy. Driver 580.159.04 /
+CUDA 13.0 against a cu121 build.
+
+> **RETRACTED 2026-09-08 (§52h).** This cell went on to conclude "gpusrv11 has no usable GPU
+> for this project's torch build **regardless of launcher**". That is **false**, and §13 had
+> already recorded why: the kernel module registers four GPUs where `nvidia-smi` shows
+> three, so `cuInit(0)` walks all four minors and aborts with error 101 **before**
+> `CUDA_VISIBLE_DEVICES` is consulted (§44a) — which is exactly the symptom measured above.
+> `scripts/gpurun` masks the dead minor in an unprivileged mount namespace and restores all
+> three healthy GPUs. Verified 2026-09-08: `avail True, n 3, ALLOC OK Quadro RTX 4000`.
+> The measurement above is correct; the conclusion drawn from it was not, and it was drawn
+> without testing the launcher §13 names as the fix.
+Fleet state observed at launch: gpusrv09 4× RTX 4000 Ada / 40 cores (idle, taken),
+gpusrv07 and gpusrv08 4× Ada / 20 cores (one GPU busy each, foreign job), gpusrv10 4×
+Quadro RTX 4000 / 80 cores (idle), gpusrv12 4× Quadro RTX 4000 / 40 cores (idle).
+*Refines §50b's diagnosis; does not change any §50 number.*
+
+### 51c · Orphan cleared
+
+`scripts/t55_bench.py` and `scripts/t55_ddp_bench.py` (dated 02:22 and 02:50 on 2026-09-07)
+are sizing scripts written by a previous Task 55 session that died before recording a
+single result — no log, no manifest, no artifact. That session also left a **live orphan**:
+a `train_fresh.py` generator-ceiling probe (`--run t55g20b`, 2 processes) still holding
+GPU 0 on gpusrv09 nine minutes after its parent was gone, contending with the arm being
+launched onto that very device. Killed at launch. This is the §48/§54 orphan class again —
+it produces no bad artifact, so nothing in an artifact-based monitoring chain sees it.
+gpusrv11 itself was clean (0 orphans).
+
+### 51d · What ran and what did not
+
+* **Block A** — launched, training, ~17.4 h to go at the time of writing (51a). **No
+  measurement cell exists yet**; every scoring point is PENDING (51e).
+* **Block B** — **complete** (51g), 6 subjects × 6,400 gradients per site.
+* **Block C** — **complete** on its accuracy axis (51f), 3 seeds; its representational
+  half (c2, and c3's "does ablation improve anything representational") is PENDING, and
+  the null arm was not run.
+
+Block A's sizing had to be re-measured from scratch because the previous session recorded
+nothing, the intended host turned out to have no working GPU (51b), and the horizon change
+forced an unplanned second arm (51a).
+
+Both are unblocked and neither depends on Block A finishing. Notes for whoever picks them
+up, from the reconnaissance that was done:
+
+* **Block C is the cheaper start.** `scripts/task47_singleablate.py` is the closest
+  existing machinery — same table, same exam, same controls, one direction at a time — but
+  it ablates *pinned* frame directions (q1/q2/q3 from §42's known frame), not PCA
+  directions of the trained table. Block C needs the trained table's own PC1/PC2/PC3 plus a
+  matched-variance random control, which is a change of which basis is handed in, not a new
+  instrument.
+* **Block B needs new code.** §49's b1 computed the input-embedding gradient; the brief's
+  autograd formulation (one backward pass yielding every residual-stream layer at once) has
+  no existing implementation. `scripts/t53_common.py` carries the `Subject` interface, and
+  §50a records the load-bearing detail that `t53_common.Subject.predict` is decorated
+  `@torch.no_grad()` and silently returns a graph-less tensor — `t54_common.fwd` is the
+  same forward pass with the gradient left attached, and is what Block B should build on.
+* The three layer-0 reference values are on file and unchanged: gradient-set PR **4.28**
+  (§49 b2, against table PR 7.17); bearing decodability **absent** (region-blocked
+  held-out R² −0.147 ± 0.033 vs shuffled-bearing control −0.125 ± 0.021); metric scaling
+  slope **−0.712** (true metric −1.000, null −0.889, pinned −0.296, untrained +0.021).
+
+### 51e · Block A's measurement cells  [ALL PENDING]
+
+Block A specifically — Blocks B and C are complete (51g, 51f). **No Block A scoring cell
+exists**, so A1, A2 and A3 are unanswered. `L72` and `S72` write `ckpt_*.pt` every 5,000 steps and embedding
+snapshots on the §46 trajectory list; the 30k/60k/72k scoring points, the A2 coherence
+protocol, the 50k local-patch measure, and the §49/§54 behavioural set at the final
+checkpoint are all still to be run. `scripts/t50_score.py`, `scripts/t50_coherence.sh` and
+`scripts/t54_reportA.py` are the existing entry points. Every resulting number from this
+section is **single-seed by design** and must be labelled against the relevant seed sd
+(baseline accuracy 0.0033; registration gap 0.503) — treat any difference below that as a
+non-difference, per §46 P5 and §50e.
+
+### 51f · Block C — PC1 is NOT vestigial. It is also not special. *(complete, 3 seeds)*
+
+`scripts/t55_blockC.py`, run on `t39_d64_transformer_seed{0,1,2}` at `ckpt_final.pt`
+(sha16 `827d4b6025db3c74`, `4a9a508c0cc303fe`, `02d330c84a44be5c`), frozen `t28` exams,
+41.9 s total on gpusrv09 dev 2. Instrument is §47's `task47_singleablate.py` with one
+substitution: the basis is the trained table's own principal directions rather than §42's
+pinned frame. Ablation centres the table, zeroes the coordinate along the direction, and
+restores the mean, so the PC coordinate is exactly zeroed.
+
+**c1/c4 — the cost, `seenwin` triplet accuracy, drop against un-ablated baseline:**
+
+| direction | table energy | drop (seenwin) | drop (heldwin) | drop per unit energy |
+|---|---|---|---|---|
+| **PC1** | 0.2867 | **+0.2385 ± 0.0245** | +0.2203 ± 0.0098 | 0.832 |
+| PC2 | 0.1867 | **+0.2820 ± 0.0202** | +0.2603 ± 0.0209 | 1.510 |
+| PC3 | 0.1133 | +0.2049 ± 0.0624 | +0.1779 ± 0.0568 | 1.808 |
+| random direction (5 draws/seed) | 0.0166 | +0.0124 ± 0.0028 | +0.0114 ± 0.0015 | 0.750 |
+
+(± is sd over the three seeds. Baseline accuracy 0.8243 mean.)
+
+**c4 fires on its second branch, hard.** Removing PC1 costs **0.2385** accuracy — the model
+falls from 0.824 to 0.586 — against **0.0124** for an arbitrary unit direction, a **19×**
+ratio, and against a baseline seed sd of 0.0033 that makes the drop a **72 sd** effect.
+*"If it costs a lot, we know its function without knowing its meaning."* A quarter of the
+table's variance is **not vestigial**, and the question of what PC1 is *for* is answered in
+the affirmative even though six candidates for what it *means* have failed (§48). This
+agrees with §49 b1's gradient alignment of 0.245 against a 0.125 chance level — the
+computation does not ignore PC1 — and converts that correlational observation into a
+causal one.
+
+**But the framing the brief carried in does not survive the control.** PC1 is singled out
+in §48 because it is the largest variance component. On the exam it is **not the most
+load-bearing direction**: PC2 costs *more* in absolute terms (+0.2820 vs +0.2385) while
+carrying *less* variance (18.7% vs 28.7%), and per unit of table energy PC1 is the **least
+efficient of the top three** (0.832, against PC2's 1.510 and PC3's 1.808). Whatever PC1 is
+doing, it is doing roughly what a top principal direction of this table does, and slightly
+less of it than PC2. **"PC1 is special" is not supported; "the table's leading subspace is
+load-bearing" is.** *Refines §48, which established PC1's resistance to semantic
+identification but did not test its causal weight against its neighbours.*
+
+**Variance shares are seed-dependent and §48's 25.7% is seed 0's value.** Measured here:
+PC1 0.2574 / 0.2984 / 0.3043 across seeds 0/1/2 — mean **0.287 ± 0.026**. Seed 0's 0.2574
+reproduces §48's 25.7% exactly, which is the intended cross-check that this computes the
+same quantity. Quote the 3-seed figure, not the single-seed one, wherever the share matters.
+
+#### The brief's matched-variance control cannot be built, and that is a fact about PC1
+
+The brief asks for "a random direction carrying matched variance as control". **For PC1
+specifically, no such direction exists.** PC1 *is* the maximum-variance direction of the
+table by construction, so by the Rayleigh quotient the greatest table energy attainable by
+any direction orthogonal to it is exactly PC2's share — 0.187 here, against PC1's target of
+0.287. The constructor (`matched_direction`, a two-component mix solved to hit the target
+energy exactly) correctly returned `None` on every draw for every seed; the JSON records
+`control_matched.n = 0` and the reason. This is reported rather than patched, because
+patching it would mean building a control that is *partly PC1*, which is circular.
+
+The PC2 and PC3 rows are the substitute, and they are the stronger test anyway: they are
+real directions of the same table at the nearest attainable variances, and they are what
+show PC1 to be unremarkable among its neighbours.
+
+#### What Block C did NOT measure  [PENDING]
+
+c2 (registration, coherence length, local patch scale and the §49/§54 behavioural set after
+each ablation) and c3's representational half (does ablating PC1 *improve* any
+representational measure, given §50k's finding that the table is anti-correlated with
+competence) were **not run** — only the accuracy exam was. On the accuracy axis c3's
+question has a clean negative answer: every drop is positive, so ablation improves nothing
+there, on any seed, for any of PC1/PC2/PC3. The null arm (pair-MLP) was **not run** either;
+`ARMS` in `task46_b_ablate.py` carries no pair-MLP entry and `runs/t39_d64_pairmlp_seed0`
+would need a registry addition and an arch-aware load path.
+
+### 51g · Block B — depth localisation: the metric is built GRADUALLY, bearing is never built, and the pinned control proves the instrument can see bearing when it is there *(complete)*
+
+`scripts/t55_blockB.py`, 200 frozen `seenwin` windows × 32 target positions = **6,400
+gradients per site per subject**, 358.5 s total on gpusrv09 dev 3. Autograd, not finite
+differences: one backward pass from a target position yields the gradient w.r.t. every
+site at once, so §49's 316-direction finite-difference sweep was not ported (the brief's
+instruction, and it would have cost ~7× for no gain).
+
+**Sites.** `embed` is the 64-d input embedding; `L0` is the post-projection residual
+stream; `L1`…`L6` follow each encoder layer; `final` follows the output LayerNorm. All
+gradients are w.r.t. the **source** position's activation — the quantity §49 b1
+differentiated.
+
+**`L6` and `final` are STRUCTURALLY zero, and that is a fact rather than a failure.** The
+head is position-wise, so `pred[j]` depends on `h_L6[j]` alone; the source's own slot
+cannot influence it after the last mixing. The gradient there is exactly 0.0 for every
+subject. The artifact carries `structurally_zero: true` on those rows so a later reader
+does not mistake them for missing data. The readable sweep is therefore `embed` → `L5`.
+
+#### b3 — METRIC SCALING. The slope walks toward −1 with depth. This is the block's result.
+
+3-seed mean ± sd, `t39_d64_transformer_seed{0,1,2}`:
+
+| site | slope | Δ from previous | PR (uncentred) | bearing R² | shuffled control |
+|---|---|---|---|---|---|
+| `embed` | −0.792 ± 0.027 | — | 1.607 ± 0.048 | −0.035 ± 0.008 | −0.004 |
+| `L0` | −0.646 ± 0.032 | +0.146 | 1.951 ± 0.014 | −0.064 ± 0.013 | −0.010 |
+| `L1` | −0.931 ± 0.077 | **−0.285** | 1.723 ± 0.128 | −0.035 ± 0.015 | −0.005 |
+| `L2` | −0.984 ± 0.003 | −0.053 | 1.713 ± 0.026 | −0.031 ± 0.009 | −0.006 |
+| `L3` | −1.020 ± 0.060 | −0.036 | 1.691 ± 0.075 | −0.041 ± 0.008 | −0.008 |
+| `L4` | −1.182 ± 0.121 | −0.162 | 1.558 ± 0.062 | −0.033 ± 0.008 | −0.006 |
+| `L5` | −1.351 ± 0.237 | −0.169 | 1.501 ± 0.037 | −0.052 ± 0.016 | −0.005 |
+
+**Of the brief's three interpretations, the middle one fires: gradual, not a single
+transition layer.** The slope moves monotonically from −0.646 at `L0` to −1.351 at `L5`,
+crossing the true-metric value of **−1.000 between L2 and L3**, on all three seeds. No
+layer completes the job. The largest single increment is at the **first encoder layer**
+(−0.285, ~40% of the whole L0→L5 change), so the walk is front-loaded rather than uniform,
+but it does not stop there: L4 and L5 each contribute another ~0.17. *"Gradual across all
+six → distributed; explains why probing any single layer came back weak"* — that is what
+was measured, and it agrees with §11's "the map is assembled, not stored" while giving it
+a depth profile for the first time.
+
+**It overshoots.** By `L5` the slope is −1.351 (seed 2 reaches −1.579), past the −1.000 a
+true metric gives. The deep-layer gradient falls off with distance *faster* than a metric
+does. Recorded as an observation; this section does not have an account of it.
+
+**The untrained control never walks**: −0.257, −0.188, −0.125, −0.124, −0.127, −0.135,
+−0.148 across the same sites — flat and far from −1 at every depth. So the walk is a
+property of training, not of the architecture's depth.
+
+#### b2 — BEARING. Absent at EVERY depth in the trained model. Present in the pinned one.
+
+For all three trained seeds, region-blocked held-out R² for predicting bearing from the
+gradient is **negative at every site** (−0.031 to −0.064) and **worse than its own
+shuffled-bearing control** (−0.004 to −0.010) at every site. Bearing is not decodable
+anywhere in the stack. This extends §49 b2's input-layer null — R² −0.147 ± 0.033 against
+a shuffled control −0.125 ± 0.021 — through all six layers, and answers §49's open puzzle
+in the negative: a shared basis exists (|cos| 0.410 vs 0.100 null) and **no layer converts
+it into direction**.
+
+**The pinned model is what makes that null trustworthy.** §42's model, handed a known
+global frame, shows bearing R² **positive at every site and rising to 0.180 at L3**
+(0.045, 0.012, 0.084, 0.128, **0.180**, 0.076, 0.116) against a shuffled control of −0.006.
+So the instrument **does** detect bearing when bearing is present, in the same windows,
+with the same regression and the same blocking — and it peaks mid-stack, exactly where the
+brief predicted relative position would be constructed if it were constructed at all. The
+trained model's flat null is therefore an absence, not a lack of power. *This is the
+division-of-labour claim localised to a depth, which is what Block B was for — except that
+the answer is that the trained model never does it.*
+
+#### b1 — PARTICIPATION RATIO. No collapse. There is nothing to localise.
+
+Uncentred gradient-set PR is essentially flat across depth — 1.607 (`embed`), 1.951 (`L0`),
+then 1.72, 1.71, 1.69, 1.56, 1.50. It does not collapse toward 1 at any layer, because it
+is **already near 1 at the input**. The hypothesis b1 was built to test — "many coordinates
+becoming one scalar, and the layer it collapses at is where distance is computed" — does
+not fire: the response is close to one-dimensional everywhere. The untrained model is the
+degenerate case, uncentred PR **exactly 1.000** at every site (all gradients parallel; the
+output is a near-fixed linear functional).
+
+#### CALIBRATION WARNING — this instrument does not reproduce §49's layer-0 numbers
+
+Stated prominently because it bounds every claim above. §49's references and this block's
+`embed` site, which should be the same quantity:
+
+| quantity | §49 (finite differences, 316 directions) | here (autograd, 6,400 grads) |
+|---|---|---|
+| gradient-set PR at input | **4.28** | **1.607 ± 0.048** |
+| metric slope, model | **−0.712** | −0.792 ± 0.027 |
+| metric slope, pair-MLP null | **−0.889** | −0.968 |
+| metric slope, untrained | **+0.021** | −0.257 |
+| metric slope, pinned | **−0.296** | −0.965 |
+
+The slopes are in the same ordering and roughly the same range for model and null, but
+**PR differs by 2.7×** and **the pinned slope differs by a factor of 3**. These are
+therefore **different instruments**, not a replication. The likely sources are the gradient
+set's construction (which targets, how many, pooled or per-window) and the centring
+convention for PR — both conventions are now reported (`pr` centred, `pr_uncentred`) and
+neither matches 4.28. **Only within-instrument comparisons in this section are licensed:
+site-vs-site, and subject-vs-subject at the same site.** Do not read "−0.792 vs §49's
+−0.712" as agreement or as drift. Reconciling the two is open work and is the first thing
+to do before this block is used in the paper.
+
+#### The null is reported at one site only, on purpose
+
+`pairmlp_seed0`: `embed` slope **−0.968**, PR 1.237, bearing R² −0.021 (shuffled −0.003).
+A set-blind model predicts position *t* from `f([e_source ; e_t])` and has **no residual
+stream over tokens**, so "the gradient w.r.t. the source's slot at layer k" has no
+referent and the depth sweep is undefined for it. Only `embed` is defined — which is the
+site §49's references were measured at anyway, so the null still discriminates where it
+needs to. This is the same structural asymmetry §50c flagged: a set-blind model cannot be
+given a set-level test. *A first run of this block crashed on the null with
+`'Net' object has no attribute 'proj'`; the fix was to give it its own branch rather than
+to force it through the transformer path.*
+
+#### DEFECT found and fixed — `corpus.valid` is not a padding mask
+
+The first pilot returned an identically-zero source gradient at every site. Cause:
+`corpus.valid` is documented in `src/swm/dataset.py:27` as *"reachable, non-source,
+non-pad"* — it **excludes the source**, so it is the TARGET mask. Passing it as
+`pad_mask` zeroed the source token (`h * pad_mask`) and masked it out of attention
+(`src_key_padding_mask=~pad_mask`), making d(pred)/d(source) exactly zero by construction.
+The padding mask is `corpus.n`. Worth recording because the failure was **silent in the
+direction that looks like a result**: an all-zero gradient set yields PR = NaN and a
+bearing R² of ~0.005 identical at every site, which reads as "nothing is decodable
+anywhere" — the answer b2 was in fact going to give. Anyone repeating this should check
+`grad_norm_mean` before reading a null.
+
+---
+
+## §52 — Task 56: the nonlinear positive control, the 72k payload, and the two gradient instruments reconciled  [KEY RESULT · METHOD · CORRECTIONS · IN PROGRESS]
+
+*Written incrementally as results land. Training arms are marked with projected completion;
+analysis cells are marked complete or PENDING. Every number carries the provenance tuple
+(subject, site, seed, body, steps, instrument, encoding_variant) where it applies.*
+
+### 52a · Block A — three arms launched, none scored here by design
+
+| arm | body | params | horizon | host | GPU | it/s | stall | projected |
+|---|---|---|---|---|---|---|---|---|
+| `t50_L240` seed 0 | 384×8 | 14,831,553 | **240,000** annealed | gpusrv09 (40c, alone) | RTX 4000 Ada dev0 | 1.09→1.155 | 0.2% | **~57.7 h** |
+| `t50_S240` seed 0 | 128×6 | 1,807,809 | **240,000** annealed | gpusrv10 (80c) | RTX 4000 Ada dev0 | 3.51 | 0.6% | **~19 h** |
+| `t56_NLPINa` seed 0 | 128×6 + pinned | 1,807,809 | 60,000 annealed | gpusrv12 (40c, 2 arms) | Quadro RTX 4000 dev0 | 2.74 | 15.2% | **~6.1 h** |
+| `t56_NLPINa` seed 1 | 128×6 + pinned | 1,807,809 | 60,000 annealed | gpusrv10 (80c) | Quadro dev1 | 3.48 | 0.5% | **~4.8 h** |
+| `t56_NLPINa` seed 2 | 128×6 + pinned | 1,807,809 | 60,000 annealed | gpusrv12 (40c, 2 arms) | Quadro dev1 | 2.74 | 14.8% | **~6.1 h** |
+
+All five inherit `t39_d64_transformer_seed{0,1,2}/config.json` via `--from-config` and
+passed the machine config-diff assertion at exactly the declared entry count: **4** for
+L240 (d_model, d_ff, n_layers, steps), **1** for S240 (steps), **2** for each NLPIN
+(embed_init, embed_pin). Recipe is the baseline's in every other field — batch 256, lr
+3e-4, warmup 1,000, weight decay 0.01, grad clip 1.0, d_embed 64, 20 workers,
+`--shared-run t28`. No DDP, no AMP, no compile: `train_fresh.py` has no path for any of
+them and porting the loop is the change that made §46's L and XL unusable.
+
+**L240 and S240 are NOT scored in this section** (they will not be done), per the brief.
+**gpusrv11 was used for CPU-only analysis throughout despite its dead GPU (§51b)** — 40
+idle cores are 40 idle cores, and probe fitting needs no device.
+
+### 52b · NLPIN — what was built, and the one nonlinearity that was not
+
+**NLPIN-a, WARPED COORDINATES IN A LINEAR SUBSPACE, is what exists** (`scripts/t56_nlpin.py`):
+
+    E = sqrt(f) · a · normalise( W(X) · Rᵀ )  +  F
+
+`W` is §47 c2's T8 warp REUSED, not reinvented: `frames.table_nonlinear(X, R, seed=7,
+n_blocks=3, strength=0.6, freq=3.0)` — the exact call `t51_blockC.py` makes, so this arm
+and the T8 rung of the probe ladder carry the *same* warp. Everything else matches §42's
+`subspace_pinned` field for field: f = 0.900, `a` from `baseline_row_norm_rms()`, the same
+`R` (`frames.random_R(64, 3, 12345)`), the same complement noise seed (1000+seed), the same
+project-then-rescale order, the same npz field names, the same 1e-4 frame-intact assertion
+in `train.py`.
+
+Built and asserted at construction, all three seeds:
+
+| quantity | value | why it matters |
+|---|---|---|
+| achieved signal fraction | **0.9000** | matches §42's f exactly |
+| achieved row-norm RMS | **0.15986** | the frozen operating point |
+| `init_frame_residual` | **3.2e-16** | E R == P R holds at machine epsilon |
+| `frame_in_span_R_residual` | **3.1e-16** | the warped frame IS in span(R) |
+| warp-vs-linear row cosine | **−0.188** | the encoding really is different |
+| var_frac_top3 | **0.9000** | the frame occupies exactly 3 dimensions |
+
+The last two rows are the point. The frame still lives in the **same 3-D linear subspace**,
+so the projection hook `W ← W − (W R) Rᵀ + P` and the frame-intact assertion work
+UNCHANGED and §49 d1's gradient-fraction statistic still has a fixed subspace to project
+onto — while bearing has become a **nonlinear** function of the frozen content. That is
+what makes it the direct test of the exposed finding (i), §51 b2.
+
+**NLPIN-b — a curved 3-manifold with no fixed subspace — was NOT built.** It is the test of
+(ii) and (iii), it needs a per-row tangent-space constraint from the Jacobian of g at each
+city, and it was not attempted in this session. The brief's fallback ordering was explicit:
+if only one fits, build -a, because (i) is the most exposed finding and the cheapest to
+test. **So §49 d1 and §49 d2 remain tested only against a linear positive control after
+this task, and only §51 b2 gets a nonlinear one.** Said plainly rather than softened.
+
+### 52c · Block C — coherence length and local patch scale at 72k *(complete)*
+
+`scripts/t56_coherenceC.sh`, §41's A2 protocol via `task46_a2_coherence.py --extra`
+UNCHANGED, 300 bootstrap resamples, sweep `city_random k=5` plus `city_blocked` at
+k ∈ {1100, 450, 175, 100, 52, 15, 5, 2}. Tables staged by explicit run name, never by a
+`runs/t50_*` glob, because L240/S240 are training in that namespace and must not be scored.
+
+**R² (median over regions) against distance to the nearest fitted city:**
+
+| nearest fitted city | 31 | 58 | 72 | 112 | 145 | 212 | 402 | 810 | 1,546 km |
+|---|---|---|---|---|---|---|---|---|---|
+| **L72** @72k (384×8) | +0.615 | +0.543 | +0.470 | +0.329 | +0.390 | +0.167 | **−0.126** | −0.903 | −1.646 |
+| **S72** @72k (128×6) | +0.697 | +0.692 | +0.499 | +0.273 | +0.646 | +0.254 | **+0.097** | −0.431 | −1.454 |
+
+**R²=0 crossing — the local patch scale — with bootstrap CI95, 300/300 resamples crossing:**
+
+| arm | 30k | 60k | 72k |
+|---|---|---|---|
+| **L72** (384×8, 14.2M) | 327 km [206–357] | 304 km [211–347] | **305 km [213–347]** |
+| **S72** (128×6, 1.8M) | 490 km [425–525] | 459 km [380–501] | **457 km [377–499]** |
+
+**C3 holds, and in the stronger direction: patch scale does not grow with scale — it
+shrinks.** The 11.9× body has a *smaller* patch (305 km) than the small one (457 km), and
+within each arm the scale is flat in steps (L72 327→304→305; S72 490→459→457, every
+movement inside its own CI). This agrees with §50k, which measured `L60` at 260 km
+[209–316] against 332 km [279–408] — same ordering, same direction, now at a longer
+horizon. ⚠ **CORRECTED, §53a / §54g d4:** that 332 km is `t50_S` seed 0 mid-anneal, not
+the 128×6 baseline (**604.5 ± 88.8 km**, §41b), so the *ordering* survives but the gap is
+larger than stated. ⚠ **RE-FRAMED, §54g d2:** "many local patches, no chart" is dropped —
+nothing has established a structure with edges. Say instead that similarity decays with
+geographic separation and a global readout retains predictive value out to roughly N km.
+
+⚠ **WITHDRAWN as a framing, §54g d2** — kept only as a reproduction check on §50k's
+implementation, not as a finding. ~~As a patch count~~ (greedy cover of all 9,521 cities,
+§50k's construction): 653 patches at L72's 305 km (14.6 cities each) and 382 at S72's
+457 km (24.9 each). The implementation reproduces §50k's published counts exactly — 820 at
+260 km, 578 at 333 km,
+246 at 604 km — which is the instrument check for this cell, and it passed.
+
+`outside_fit_extent_frac` is **0.0000–0.0007 out to 402 km** for both arms and only rises
+at 810 km (0.041) and 1,546 km (0.059), i.e. the crossing is measured well inside the
+fitted extent and is not an extrapolation artifact. *(§41b reports 0.000 out to 212 km;
+this extends the same guard to the crossing point.)*
+
+**SCOPE, stated because it bounds every C cell:** 72k is only **1.2×** the 60k already on
+disk at three seeds. This is size at a slightly longer horizon, **not** a 4–5× step budget.
+That waits for L240. Note also that `S72`@60k is **mid-schedule** (LR still high, horizon
+72k) and is therefore NOT comparable to `t39_d64`'s annealed 60k — the §46c distinction.
+The horizon-matched comparison is L72@72k vs S72@72k, both fully annealed.
+
+### 52d · Block C — registration at 72k *(complete, single seed per arm)*
+
+`scripts/t56_scoreC.sh` → `t50_score.py`, a thin wrapper over `t48_score.score_table_at`,
+so every cell is produced by the identical function that scored Tasks 45–48. Floor is
+**−7.8016** (from `untrained`, the max of the T6/untrained ladder), matching the value the
+brief states. `emb_072000.npy` was staged from `ckpt_final.pt` with a step assertion
+(`t56_stage_final.py`) because the inherited snapshot list stops at 60,000 and
+`ckpt_every`=5,000 never lands on 72,000.
+
+| arm | step | reg. gap | raw | PR | dim_95 | `city_random` | `city_blocked` |
+|---|---|---|---|---|---|---|---|
+| **L72** 384×8 | 30k | −1.234 | −9.035 | 6.41 | 44 | 988 km | 2,228 km |
+| | 60k | −1.260 | −9.061 | 6.66 | 42 | 927 km | 2,296 km |
+| | **72k** | **−1.259** | −9.061 | 6.66 | 42 | 930 km | 2,302 km |
+| **S72** 128×6 | 30k | −1.852 | −9.654 | 8.01 | 44 | 798 km | 2,054 km |
+| | 60k | −1.934 | −9.735 | 8.14 | 43 | 784 km | 2,092 km |
+| | **72k** | **−1.939** | −9.740 | 8.14 | 43 | 789 km | 2,092 km |
+
+**C1 HOLDS — registration is flat in steps.** L72 moves **−0.018 per 30k** across its whole
+schedule and S72 **−0.062 per 30k**, both far inside the 0.503 seed sd, and both are if
+anything moving *away* from the floor rather than toward it. This agrees with §50e
+(+0.025/30k) and §46's S180 (+0.001/30k across a 6× extension while accuracy rose 11.7
+points): the direction is flat at every scale and horizon tested so far. **0 of 6 cells
+reach the floor**, continuing the run recorded in §50e.
+
+**Size at a matched, fully annealed horizon: L72 −1.259 against S72 −1.939, a difference of
+0.680.** Both are **single seed**, and against the 0.503 seed sd that is **1.35 sd** — so it
+is *suggestive and not significant*, and must be labelled that way. It sits consistently
+with §50e's 3-seed contrast (large −1.466 ± 0.303 vs baseline −2.181 ± 0.503, t = 2.11) and
+with §46c, but adds no independent confidence of its own. This is exactly the single-seed
+weakness that made §46's P5 fail 3 of 6 and that §50e was built to fix; one seed at 72k does
+not fix it again.
+
+**A caution on the `city_random` column.** L72's is **worse** than S72's (930 vs 789 km) and
+both are worse than §50k's baseline model figures (728/623/615 km). The larger body has the
+*worse* local interpolation and the *smaller* patch scale (52c) — the same direction §50k
+recorded, and consistent with its finding that the table is **anti-correlated with
+competence** (the pair-MLP null, at chance on the task, reads 462 km). Single seed; stated
+as consistent, not as confirmation.
+
+**Do not read the `procrustes` column against §49's 0.0466.** `procrustes_disparity_global`
+here is table-to-ECEF disparity (0.985–0.993, i.e. no global alignment); §49's 0.0466 is the
+*behavioural* Procrustes against travel MDS. Different instruments, similar name.
+
+**PENDING for Block C:** the accuracy columns on both exam splits, `steps to loss<0.10`, the
+**tail slope**, and the §49/§50 behavioural set at the final checkpoint (Procrustes, MDS
+residual curve, β ratio, path recovery, triangle violations, symmetry). None of those are in
+this cell and none should be quoted from it.
+
+### 52e · Block D — the two gradient instruments RECONCILED. It is displacement, and §49's headline PR is an out-of-distribution reading  [CORRECTIONS]
+
+`scripts/t56_blockD.py`. Same checkpoints, same 60 windows, same 240 (window, source,
+probed-city) picks, same 220-direction basis (PCA 1–20 + 200 random). Four cells isolate the
+two ways the implementations differ — the **slot** (§49 differentiates the prediction at the
+probed city w.r.t. THAT CITY'S OWN ROW; §51 w.r.t. the SOURCE activation) and the
+**displacement** (§49 finite differences over a sweep spanning ±0.0625 to ±3 RMS; §51
+infinitesimal autograd).
+
+**Reading §49's own quantities at §49's own slot, by autograd (δ→0), 3 seeds:**
+gradient-set **PR 2.103 ± 0.721**, metric slope **−0.746 ± 0.078**.
+
+**The slope reconciles immediately.** §49 reports **−0.712 ± 0.038**; autograd at §49's slot
+gives **−0.746 ± 0.078**. Those agree. §51's **−0.792** was measured at the *source* slot,
+and even that is close. **The metric-scaling slope was never really in dispute.**
+
+**The PR does not, and the reason is displacement.** PR of the same gradient set, finite
+differences, as δ grows (3 model seeds, mean):
+
+| δ (row-norm RMS) | 0.03 | 0.0625 | 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 3.0 |
+|---|---|---|---|---|---|---|---|---|
+| model PR | 2.01 | 1.96 | 2.08 | 2.62 | **3.73** | **4.83**† | 4.89† | 4.54† |
+| fit R² | 1.000 | 0.999 | 0.996 | 0.978 | 0.887 | 0.811 | 0.773 | 0.746 |
+| **in-distribution frac** | 0.994 | 0.990 | 0.990 | 0.993 | 0.987 | **0.009** | **0.000** | **0.000** |
+
+*(† 2 seeds at δ ≥ 1.0.)* **PR rises monotonically with displacement and passes §49's 4.28
+between δ = 0.5 and δ = 1.0 RMS.** So §49's 4.28 is not a different measurement of the same
+thing — it is **the same measurement at a finite displacement**, and §51's ~1.6–2.1 is its
+δ→0 limit. The brief's hypothesis (d1) fires.
+
+**d3 — AND THAT REGIME IS OUT OF DISTRIBUTION.** The in-distribution fraction, measured with
+§49's own `OODGuard`, collapses from **0.99 at δ = 0.5** to **0.009 at δ = 1.0** and **0.000
+at δ ≥ 2.0**. The displacement at which the model's gradient set reaches PR 4.28 is the
+displacement at which essentially **every probe point has left the distribution**. This
+reproduces §49 b5's own finding (0% in distribution at ±3 RMS) and shows it **applies to the
+headline PR statistic itself**. §49's "gradient-set PR 4.28, 6–7 dimensions for 95%" should
+be read as a large-displacement, largely out-of-distribution quantity, not as a local
+property of the model.
+
+*Proposed OOD guard for autograd, which is what d3 asked for:* autograd evaluates **at the
+real table row**, so there is no constructed vector and the evaluation point is in
+distribution **by construction** — reported as `in_dist = 1.0` by definition, not by
+measurement, and said that way in the artifact. The guard therefore belongs on the FD side,
+where it is now reported **per displacement**, and every FD cell is carried both unfiltered
+and with its in-distribution fraction attached.
+
+**The controls reproduce §49 exactly at δ→0, and that is what makes the correction sharp:**
+
+| subject | §49's value | autograd here | agrees? |
+|---|---|---|---|
+| untrained, PR | **1.00** | **1.000** | exactly |
+| untrained, slope | +0.021 | +0.065 | both ≈ 0 |
+| pair-MLP null, PR | **2.52** | **2.546** | to 1% |
+| pair-MLP null, slope | −0.889 | −0.959 | close |
+| pinned, PR | 2.26 | 2.032 (2.293 at δ=0.125) | yes, at small δ |
+| **pinned, slope** | **−0.296** | **−1.047** autograd; **−0.277 at δ = 0.5** | **only at large δ** |
+| model, PR | 4.28 | 2.103 (4.83 at δ = 1.0) | **only at large δ** |
+
+**So the null and the untrained control are displacement-INSENSITIVE (their fit R² is 1.000
+at every δ — their response is linear), while the model and the pinned arm are strongly
+displacement-SENSITIVE.** That has a consequence §49 did not state: **§49's
+model-vs-control PR comparison (4.28 vs 2.52 vs 1.00) is partly an artifact of the model
+being the only subject whose gradient set inflates with displacement.** At matched δ→0 the
+model reads 2.10 and the null 2.55 — *the null is higher*. The ordering §49 reported reverses
+at the local limit.
+
+**d2 — what may be quoted together.** §49's and §51's *slopes* may be quoted together; they
+agree once the slot is matched. §49's and §51's *PRs* may **not** be quoted together without
+naming the displacement: they are the same statistic at δ ≈ 1.0 RMS and δ → 0 respectively.
+Any comparison of PR across subjects must be made **at a single stated δ**, and if that δ is
+≥ 1.0 RMS the reading is out of distribution and must say so. A §13 row is added.
+
+**d4 — the overshoot is NOT explained.** §51 b3's source-slot slope overshoots −1.000 to
+−1.351 by L5. Nothing in this block accounts for it: at §49's slot the model sits at −0.746
+and the *pinned* arm — which carries a true linear metric — reads −1.047 by autograd, i.e.
+it too sits past −1. That an exactly-metric frame reads −1.047 rather than −1.000 suggests
+the estimator carries a mild negative bias at δ→0, which would explain part of §51's
+overshoot but not its growth with depth. **Recorded as open.**
+
+### 52f · Block C — accuracy, and THE TAIL SLOPE. It has not flattened *(complete)*
+
+`scripts/t56_tail_acc.py`. Accuracy via `task46_b_ablate.score` on the frozen **t28** exams
+— the same scorer §51f used, so the 0.8243 ± 0.0033 baseline is directly comparable.
+Trained-on: t28 train centres. Evaluated-on: t28 frozen exams. Both arms single seed.
+
+| arm | body | seenwin | heldwin | final train loss | steps to loss<0.10 |
+|---|---|---|---|---|---|
+| **L72** | 384×8, 14.2M | **0.8633** | 0.8546 | 0.01342 | 2,100 |
+| **S72** | 128×6, 1.8M | **0.8343** | 0.8278 | 0.01589 | 1,800 |
+| `t39_d64` (3 seeds, §45e) | 128×6, 60k annealed | 0.8243 ± 0.0033 | 0.8146 | — | — |
+
+**Size at a matched, fully annealed 72k horizon buys +0.0290** (L72 − S72), and **1.2× steps
+buys +0.0100** (S72 − `t39_d64`@60k). Against the 0.0033 seed sd those are 8.8 and 3.0 sd,
+but **both arms are single-seed**, so the sd is the baseline's between-seed spread and not a
+CI on these differences. The size figure sits close to §46's **+0.0362 for an 11.9× body**
+and to §50b's L60 seed-0 accuracy of 0.8606; the step figure is far below §46's **+0.0620
+for 3× steps**, which is what a 1.2× extension should give. Nothing here contradicts §46.
+
+**THE TAIL HAS NOT FLATTENED.** OLS on `train_loss` against step, per 1,000 steps:
+
+| window | L72 | S72 |
+|---|---|---|
+| last 10k (from 62k) | −6.80e−05 (R² 0.33) | −4.16e−05 (R² 0.15) |
+| last 20k (from 52k) | −1.45e−04 (R² 0.84) | −1.15e−04 (R² 0.78) |
+| last third (from 48.1k) | −1.73e−04 (R² 0.89) | −1.40e−04 (R² 0.84) |
+
+§46 records tail slopes of **−2.4e−05 to −1.8e−04 per 1k everywhere**. **Every one of these
+six values falls inside that band**, on both arms and at every window. The loss is still
+descending at 72,000 steps at a rate indistinguishable from every other arm this project has
+run. Three windows are reported because the last-10k fit is noisy (R² 0.15–0.33) and a
+single narrow window could be read as flattening when it is not; the 20k and last-third fits
+are well determined and clearly negative. **Nothing has flattened, and this arm is not the
+first.** *(The 4–5× step budget that might flatten it is L240's question, not this one.)*
+
+### 52g · NLPIN integrity during training — the frame holds, and it is being used
+
+The control is only a control if the frozen frame survives 60,000 optimiser steps.
+`train.py`'s assertion checks the residual every 1,000 steps and aborts the run if it ever
+reaches 1e-4. Measured on `t56_NLPINa_seed0` in-flight:
+
+    pin_frame_residual: 2.13e-07, 2.10e-07, 2.07e-07, 2.08e-07  (steps 1k-4k)
+
+**Two to three orders of magnitude below the abort threshold and flat**, i.e. the projection
+is idempotent and self-correcting exactly as §42 designed it, and the warped frame is as
+stable under Adam as the linear one. No arm has aborted.
+
+**The model is using the warped frame.** `pin_input_weight_mass` — the share of the
+first-layer input projection's squared weight mass landing on the pinned 3 of 64 dimensions,
+against a **4.69%** null — reads **0.167 / 0.206 / 0.212** on seeds 0/1/2 at steps 4k–5k,
+i.e. **3.6–4.5× the null**. For comparison §42's LINEAR pinned arm reaches **43.4% and
+41.1%**. *These are early-training values against §42's end-of-training ones and are not yet
+comparable*; the final figure is a Block F cell. But the direction is already informative: a
+warped frame is picked up and used, and — so far — less heavily than a linear one, which is
+what one would expect if the readout has to work harder to invert it.
+
+### 52h · CORRECTION to §51b — gpusrv11 has three usable GPUs, via `gpurun`, and §13 said so
+
+§51b measured `torch.cuda.is_available() == False` with `Error 101: invalid device ordinal`
+on each of gpusrv11's three devices with `CUDA_VISIBLE_DEVICES` unset and no launcher, and
+concluded the host had **no usable GPU regardless of launcher**. The measurement stands; the
+conclusion is **withdrawn**.
+
+§13 already carried the explanation, entered from §44a: the kernel module registers **four**
+GPUs where `nvidia-smi` shows three, so `cuInit(0)` walks all four minors and aborts on the
+dead one (`0000:b1:00.0`, minor 2) **before `CUDA_VISIBLE_DEVICES` is ever consulted** —
+which is precisely why every attempt to select around it fails, and is exactly the symptom
+§51b measured. `scripts/gpurun` masks that minor inside an unprivileged mount namespace.
+
+Verified 2026-09-08 on gpusrv11:
+
+    bash scripts/gpurun python -c "import torch; ..."
+    ->  avail True   n 3   ALLOC OK Quadro RTX 4000
+
+**Three healthy GPUs, no root.** §51b was also wrong to overturn §50b's attribution to
+`gpurun`; §50b's own claim that `gpurun` is broken here is likewise not reproduced today.
+The standing rule is that §13 registers first and §13 wins — §51b reached its conclusion
+without testing the launcher §13 names as the fix, and §44a records this same host being
+lost to the same misreading once before, for about two weeks. Recorded as a §13 row.
+
+*Operational consequence for this task:* gpusrv11 was used for CPU-only analysis throughout
+(Block C scoring, Block E), which was correct but under-used it. Its three GPUs were
+available the whole time.
+
+### 52i · Block C — the §49/§50 behavioural set at the final checkpoint *(complete)*
+
+`t53_blockE.py` per subject → `t54_reportE.py`, both UNCHANGED; `L72_seed0` and `S72_seed0`
+were added to `t53_common.SUBJECTS` additively so every earlier artifact stays reproducible.
+64 windows each. L72 ran on **gpusrv11 via `gpurun`** — the host §51b had written off (52h).
+
+**The instrument reproduces every value the brief lists as known, which is what licenses the
+new rows:**
+
+| quantity | known | measured here |
+|---|---|---|
+| baseline Procrustes (3 seeds) | 0.0466 ± 0.0021 | **0.0466 ± 0.0021** |
+| pair-MLP null Procrustes | 0.1214 | **0.1214** |
+| null β travel : β great-circle | 0.9 : 1 | **0.92 : 1** |
+| baseline negative-eigenvalue share | 0.073 | 0.0750 ± 0.0022 |
+| baseline path precision @ ε=0.005 | 0.417 | 0.425 ± 0.0036 |
+| `L60` Procrustes (3 seeds, §50e) | 0.0438 ± 0.0013 | **0.0438 ± 0.0013** |
+
+**The new arms**, against the 3-seed baseline mean and its own seed sd:
+
+| measure | baseline (3 seeds) | **L72** | sd away | **S72** | sd away | L72−S72 |
+|---|---|---|---|---|---|---|
+| Procrustes ↓ | 0.0466 ± 0.0021 | **0.0394** | −3.5 | 0.0417 | −2.4 | −1.1 sd |
+| β travel : β gc ↑ | 5.38 ± 0.25 | **7.38** | +8.1 | 5.55 | +0.7 | **+7.5 sd** |
+| path precision @.005 ↑ | 0.425 ± 0.0036 | **0.461** | +10.0 | 0.442 | +4.7 | **+5.3 sd** |
+| symmetry disagreement ↓ | 0.0377 ± 0.0004 | **0.0331** | −11.3 | 0.0378 | +0.3 | **−11.6 sd** |
+| triangle violation ↓ | 0.0323 ± 0.0014 | 0.0296 | −2.0 | 0.0299 | −1.8 | −0.2 sd |
+| neg-eigenvalue share | 0.0750 ± 0.0022 | 0.0745 | −0.2 | 0.0734 | −0.7 | +0.5 sd |
+
+**C2 — the behavioural geometry improves, and the size and duration halves separate
+cleanly.** At the **matched, fully annealed 72k horizon**, L72 beats S72 by **7.5 sd on the
+β ratio, 5.3 sd on path precision and 11.6 sd on symmetry** — three measures that move with
+**size**. Procrustes and triangle violation improve in *both* arms relative to baseline
+(−3.5 and −2.4 sd; −2.0 and −1.8 sd) but barely separate L72 from S72 (−1.1 and −0.2 sd), so
+their improvement is attributable to the **longer horizon**, not to size. The
+negative-eigenvalue share moves on neither axis. **So: 3 of 6 measures move with size, 2 move
+with duration, 1 moves with neither** — and the step control is what makes that decomposition
+possible, which is the entire reason A2/S240 is not optional.
+
+**Read against §50e, which fired on 3 of 5 at three seeds.** The three that separate here
+with size — β ratio, symmetry, path precision — are **exactly the three §50e reported**, and
+Procrustes again fails to separate on the size axis, exactly as §50e found when it corrected
+its own single-seed draft. **That is a genuine replication at a different horizon.**
+
+**LABELLED SINGLE-SEED, and this is the specific trap §50e fell into.** L72 and S72 are one
+seed each; the sd's above are the *baseline's* between-seed spread, not intervals on these
+arms. A single-seed draft of §50e claimed 5 of 5 and three seeds cut it to 3 — so the honest
+reading here is that the three size-separating measures **replicate a 3-seed result** and are
+credible, while any measure that moves only in this table should be treated as unconfirmed.
+
+*Also on file:* the "L60 vs base" aggregate `t54_reportE.py` prints reproduces §50e's own
+comparison, which is the cross-check that this run used the same pipeline.
+
+### 52j · Block E — PC1 IS special, just not for accuracy *(complete, 3 seeds + null)*
+
+`scripts/t56_blockE.py`. The representational half of §51f's PC ablation, plus the null arm
+§51f could not run. Every measure is a function of the **table alone**
+(`t48_score.score_table_at`: registration at the `four_fit_one|linear|ecef_abs|
+align_from_fit` primary cell against the −7.8016 floor, both city diagonals as the median
+`km_median` over regions, Procrustes, PR, `dim_95`), which is why **e3's pair-MLP arm drops
+straight in** — it needs no arch-aware forward pass, and `task46_b_ablate.ARMS` having no
+pair-MLP entry was never the real obstacle.
+
+Conditions per subject: `none`, `pc1`, `pc2`, `pc3`, and 2 random unit directions. Ablation
+centres the table, zeroes the coordinate along the direction, and restores the mean, exactly
+as §51f. Ablated tables are written to `runs/sep08/t56_ablated_tables/` so the A2 coherence
+protocol can read them unchanged.
+
+**e4 is settled and NOT re-run**, per the brief and §51f: PC1 is the maximum-variance
+direction, so by the Rayleigh quotient no orthogonal direction can carry more than PC2's
+share (0.187 against a 0.287 target), and any "matched-variance" control would be partly PC1
+and therefore circular. The reasoning is now a §13 row. PC2/PC3 are the substitute.
+
+**Cost note, recorded because it shaped the run.** `score_table_at` takes **~28 minutes per
+table** on a 40-core host at 8 threads — 24 tables serially is ~11 h, which would have
+consumed the whole analysis budget. Restructured to **one process per subject, four in
+parallel** on gpusrv11 (4 × 8 = 32 of 40 cores), bringing it to ~2.8 h wall. Each process
+writes its own `t56_blockE_<subject>.json`, so a kill loses one subject rather than all four.
+
+### 52k · Housekeeping — an unintended write, caught by `stage_check`
+
+Registering Task 56's stages with declared keys immediately paid for itself. `stage_check`
+flagged **`t56 C behavioural` as NEVER RAN** although the aggregation had visibly run and
+printed a correct table. Cause: **`scripts/t54_reportE.py` takes no command-line arguments at
+all** — no `argparse` — and always rebuilds `runs/sep06/t54_E.json` from every subject
+present under `runs/sep05/t53_e`. The invocation here passed `--subjects` and `--out`; both
+were accepted without error, both were ignored, and **Task 54's artifact was overwritten**.
+
+Checked before anything was cited: the rebuild is a strict **superset** and §50e's values
+reproduce from it exactly — L60 **0.0438 ± 0.0013**, baseline **0.0466 ± 0.0021**, null
+**0.1214**. No data was lost. Task 56 now keeps its own copy at
+`runs/sep08/t56_blockC_behavioural.json` with the provenance recorded inside the artifact,
+so a later `t54` re-run cannot silently change what §52i cites. A §13 row is added; the
+generalisable form is **"a script with no `argparse` silently ignores every flag you pass
+it"**, same silent-success family as §45f and §45b.
+
+`stage_check` also flagged `t56 D reconciliation` as HOLLOW. That one was **my key spec, not
+the artifact**: the FD cell names embed the displacement (`B_49slot_49pool_fd_0.5rms`) and
+`_dig` splits key paths on `.`, so a dotted cell name can never be found. Fixed by asserting
+a dot-free cell. Worth recording because a declared-key check that cannot match its own key
+reports exactly like real data loss.
+
+#### 52j (results) — the ablation dissociates the task from the table
+
+**Instrument validation first, because everything below is a delta against it.** The
+un-ablated `city_random` / `city_blocked` medians reproduce §50k **exactly**:
+
+| | seed 0 | seed 1 | seed 2 | pair-MLP null |
+|---|---|---|---|---|
+| `city_random`, measured | **727.7** | **622.8** | **615.2** | **462.3** |
+| `city_random`, §50k | 728 | 623 | 615 | 462 |
+| `city_blocked`, measured | **1821.0** | **1510.5** | **1773.7** | **1405.6** |
+| `city_blocked`, §50k | 1821 | 1511 | 1774 | 1406 |
+
+PC1 variance shares also reproduce §51f (0.2574 / 0.2984 / 0.3043).
+
+**e1 — paired deltas against each seed's own un-ablated table (3 model seeds):**
+
+| ablated | reg. gap Δ | paired t | `city_random` Δ km | paired t | `city_blocked` Δ km | paired t |
+|---|---|---|---|---|---|---|
+| **PC1** | **+0.496 ± 0.487** | +1.76 | **+388.7 ± 26.4** | **+25.5** | **+668.5 ± 83.3** | **+13.9** |
+| PC2 | +0.035 ± 0.131 | +0.46 | +100.4 ± 50.4 | +3.45 | +124.0 ± 376.1 | +0.57 |
+| PC3 | +0.173 ± 0.293 | +1.02 | +247.5 ± 100.7 | +4.26 | +449.2 ± 397.4 | +1.96 |
+| random | +0.035 ± 0.060 | +1.00 | **+3.4 ± 6.1** | +0.96 | −13.4 ± 9.0 | −2.59 |
+
+**THE HEADLINE, and it refines §51f rather than repeating it. PC1 is the most load-bearing
+direction for the TABLE's local structure — by a factor of nearly four over PC2 — even
+though §51f showed PC2 costs MORE ACCURACY.** Removing PC1 costs **+389 km** of local
+interpolation error against PC2's +100 km and a random direction's +3 km; removing PC2 costs
+**+0.2820** accuracy against PC1's +0.2385 (§51f). The two orderings are **different**, and
+they are measured on the same tables with the same seeds.
+
+So §51f's conclusion — *"'PC1 is special' is not supported; 'the table's leading subspace is
+load-bearing' is"* — was **right about accuracy and wrong as a general statement**. PC1 *is*
+special. It is the direction the table's ~300 km local geometry (§52c) is carried in, and it
+is *not* the direction the task most depends on. **A quarter of the table's variance is doing
+something the exam does not reward.** That is a sharper form of §50k's finding that the
+table's location structure is anti-correlated with competence, and it is now localised to a
+specific direction. *Refines §51f, §50k; agrees with §49 b1's gradient alignment 0.245 vs
+0.125 chance.*
+
+**e2 — does ablation IMPROVE anything? On registration, in all four subjects, but it is not
+significant.** The registration gap moves *toward* the floor for every model seed (+0.293,
++1.052, +0.144) and for the null (+0.726) — 4 of 4 subjects, same sign. But the model's mean
+is **+0.496 ± 0.487, paired t = 1.76 at n = 3**, which is **not significant**, and the
+0.503 seed sd is the same size as the effect. **Reported as a consistent direction and an
+unestablished magnitude.** §51f's clean negative on accuracy stands (every drop positive);
+the representational axis gives a *different sign* but not yet a confident one.
+
+If it holds, the reading is a genuine **dissociation**: removing PC1 makes the table *less
+actively anti-transfer* (§35: the trained table registers **worse** than a random one,
+−9.84 vs −7.81, which §35 attributes to warped local structure) while **destroying** the
+local structure that warping consists of. Both halves are what a "many local patches, no
+chart" table predicts, and they move in opposite directions under the same intervention.
+
+**e3 — the null arm, run for the first time.** The pair-MLP's leading subspace is also
+load-bearing, but **less so, on a better table**: it starts at 462 km (vs the model's
+615–728) and loses only **+165 km** to PC1 ablation against the model's **+389 km**. Its
+registration improves *more* (+0.726). So the model's table concentrates its local structure
+in PC1 substantially harder than the null's does — the null spreads the same kind of
+information more evenly, which is consistent with it having more of that information in
+total and less task competence. `ARMS` having no pair-MLP entry was never the obstacle: every
+measure here is a function of the table alone.
+
+**Ablation raises PR**, as removing a dominant direction must: 8.00→9.40, 7.12→9.57,
+6.38→7.53 for the model and 8.19→11.97 for the null. Recorded so it is not mistaken for a
+representational gain.
+
+### 52l · Block E — coherence length after ablation, and an inconsistency in the existing record
+
+`task46_a2_coherence.py` UNCHANGED over the 20 ablated tables. **The un-ablated baseline
+reproduces §41b exactly: 604.5 ± 88.8 km against §41b's published 604 ± 88 km** (3 seeds).
+That is the instrument check for this cell and it could not be tighter.
+
+| ablated | coherence length | Δ vs un-ablated | paired t (n=3) |
+|---|---|---|---|
+| **none** | **604.5 ± 88.8** | — | — |
+| **PC1** | **289.8 ± 152.2** | **−314.7 ± 167.1** | **−3.26** |
+| PC2 | 463.4 ± 124.1 | −141.1 ± 105.3 | −2.32 |
+| PC3 | 444.6 ± 144.8 | −159.9 ± 76.7 | −3.61 |
+| random | 602.0 ± 84.9 | **−2.5 ± 9.8** | −0.44 |
+
+**PC1 removal halves the coherence length** (604 → 290 km) while a random direction of the
+same table changes it by **2.5 km**. This is the same ordering the `city_random` deltas gave
+(§52j: PC1 +389 km, PC2 +100, PC3 +247, random +3) measured by a completely different
+instrument, and it is the second independent confirmation that **PC1 carries the table's
+local geometry**. At n = 3 the PC1 effect is t = −3.26, i.e. suggestive rather than
+conclusive on its own; taken with the `city_random` t = +25.5 it is not in doubt.
+
+**The null inverts the ordering.** The pair-MLP's un-ablated coherence is **875.1 km** — far
+longer than the model's 604 — and its largest losses are to **PC2 (−369 km)** and **PC3
+(−342 km)**, not PC1 (−143 km). So the null carries more local structure *and* distributes
+it differently: the model concentrates it in PC1, the null does not. *Consistent with §50k's
+anti-correlation with competence, now with a directional structure attached.*
+
+#### FLAGGED — §41b and §50k disagree about the same table, and this run sides with §41b
+
+⚠ **RESOLVED in §53a; the hypothesis recorded below is REFUTED.** The protocol is
+byte-identical between the two sections. §50k's 332 km is `t50_S` **seed 0** at the 60k
+checkpoint of a **120k** schedule — a different run, a single seed quoted as an arm, and
+a city bootstrap compared against a seed sd. §41b's **604.5 ± 88.8 km** stands. §54g d4
+
+§41b reports the 128×6 baseline's coherence length as **604 ± 88 km**. §50k reports
+"**332 km [279–408]** for the 128×6 baseline at 60k". Both describe `t39_d64`, annealed 60k.
+Measured here with `task46_a2_coherence.py` on the same checkpoints: **604.5 ± 88.8**,
+reproducing §41b to three significant figures. §52c's arms land in between (S72 457 km,
+L72 305 km), and §50k's L60 figure (260 km) is close to §52c's L72 (305 km) — so the *large*
+arm agrees across sections while the *small* one does not. The likely cause is a different
+sweep point-set or fold construction behind §50k's crossing, but that is a hypothesis, not a
+finding. **Recorded as an open inconsistency in the register rather than resolved by
+picking one.** Anything quoting a 128×6 coherence length should say which section it came
+from until this is settled.
+
+### 52m · Block F — THE SCOPE VERDICT. §51 b2's instrument fails on a model that provably encodes position  [KEY RESULT · CORRECTIONS]
+
+`scripts/t56_blockF.py`, 200 windows × 32 targets = 6,400 gradients per site per subject;
+`t56_nlpin_post.py` and `t56_coherenceF.sh` for the table-level cells. All three NLPIN seeds
+trained to 60,000 steps, `EXIT=0`, manifests complete, **`pin_frame_residual` max 2.16e−07
+across the whole run** against the 1e−4 abort threshold.
+
+#### First: NLPIN really does carry position, globally. This is what makes the test valid.
+
+| quantity | NLPIN-a (3 seeds) | reference |
+|---|---|---|
+| coherence length / patch scale | **NO CROSSING** — R² **+0.99 → +0.89** out to 1,546 km, regime `above_range`, **0/300** bootstrap crossings | §41: T1/T3 also never cross out to 1,546 km; the trained baseline crosses at 604 km |
+| registration gap | **+5.727 ± 0.047** | baseline **−2.181 ± 0.503**; floor 0 |
+| gradient fraction in span(R), `embed` | **0.868 ± 0.022** | chance **0.0469**; linear pinned 0.987; trained model **0.054** |
+| first-layer frame weight mass | **0.331 ± 0.032** | null 0.0469; §42's LINEAR pinned 0.434 / 0.411 |
+| accuracy (seenwin) | 0.7878 ± 0.0115 | baseline 0.8243 ± 0.0033 |
+
+**Position is fully and globally readable from NLPIN's table** — no finite coherence length,
+registration nearly 8 points above the baseline's — and the computation **uses** it: 87% of
+the input-slot gradient lies inside the frozen 3-D subspace, 18.5× chance. It costs ~3.7
+accuracy points against baseline, i.e. a warped frame is harder to exploit than a linear one
+(frame weight mass 0.33 vs §42's 0.41–0.43), which is the expected direction.
+
+#### Then: the bearing instrument returns a NULL on it anyway
+
+Region-blocked held-out R², bearing from the source-slot gradient, per site:
+
+| site | NLPIN-a (3 seeds, linear) | linear **pinned** | trained model |
+|---|---|---|---|
+| `embed` | −0.008 | **+0.045** | −0.044 |
+| `L1` | −0.043 | +0.084 | −0.028 |
+| `L2` | −0.066 | +0.128 | −0.026 |
+| **`L3`** | **−0.063** | **+0.180** | −0.039 |
+| `L5` | −0.049 | +0.116 | −0.042 |
+
+*(shuffled controls −0.002 to −0.010 throughout.)*
+
+**NLPIN's bearing readout is indistinguishable from the trained model's null at every site,
+and the linear pinned control fires at every site.** On a model where position is *known*
+to be present, globally readable, and demonstrably used, **§51 b2's instrument reports
+"bearing is never constructed at any depth"** — the exact failure the objection predicted.
+
+**B2 FIRES. §51 b2 must be rescoped**, and the rescoping is not a softening:
+
+> §51 b2 licenses **"bearing is not LINEARLY decodable from the source-slot gradient at any
+> depth"**, and **not** "bearing is never constructed". A model carrying a warped but
+> complete global frame reads identically to the trained model on this instrument.
+
+**B1 fires for §49 d1, with a boundary.** The gradient-fraction test **survives the warp**:
+0.868 on NLPIN against 0.0469 chance. So §49 d1's statistic is not defeated by *warping
+inside a fixed linear subspace*. But NLPIN-a keeps that fixed subspace **by construction**,
+which is precisely the case d1 was always going to handle — the case it cannot handle is a
+**curved manifold with no fixed subspace**, and that is NLPIN-b, which was **not built**.
+**§49 d1 and §49 d2 therefore remain tested only against encodings that live in a fixed 3-D
+linear subspace.**
+
+**The MLP reader does not rescue anything, and is reported as a failed control rather than a
+result.** It returns −0.28 to −0.79 on NLPIN, −0.70 to −0.81 on the model, and −0.20 to
++0.18 on pinned — i.e. it overfits badly under region-blocked CV on every subject including
+the one where the linear reader succeeds. **It has no power here**, so this block cannot
+claim "a nonlinear reader recovers what the linear one misses". What it can claim, and does,
+is the weaker and sufficient statement: **the linear reader returns a null on a known
+positive.** A working nonlinear reader is open work.
+
+**NOT affected, restated:** §50's inversion (no pinned control at all — it optimises against
+the model's own outputs and validates by held-out-window transfer) and §51 b3's metric slope
+(a property of any metric regardless of encoding, and §52e reconciles it independently).
+
+---
+
+## §53 — Task 57: the reader validated, and the three findings that depended on it  [KEY RESULT · METHOD · CORRECTIONS · IN PROGRESS]
+
+`scripts/t57_nlpinb.py`, `t57_blockB.py`, `t57_blockD.py`, `t57_blockE.py`,
+`src/swm/readers.py`; artifacts under `runs/sep09/t57_*`. Written incrementally as each
+block lands, so a fresh session can read this section against the JSONL on disk.
+
+### 53a · Block E — §41b and §50k never measured the same thing. §52l's hypothesis is REFUTED  [CORRECTIONS · RESOLVED]
+
+`scripts/t57_blockE.py`, pure artifact forensics on `runs/aug30/t46_a2_coherence.json`
+and `runs/sep03/t50_coherence.json`. Nothing refitted; both numbers reproduced from the
+JSON that produced them.
+
+**The protocol is byte-identical.** `sweep` (all nine points), `max_folds_per_region` (6),
+`n_boot` (300), `split_rng` (0) and the resulting nearest-fitted x-axis
+(30.7 / 57.9 / 71.6 / 111.8 / 145.0 / 211.8 / 401.8 / 810.4 / 1,545.6 km) agree exactly.
+**§52l's recorded hypothesis — "a different sweep point-set or fold construction" — is
+refuted, not confirmed.** Both figures came out of `task46_a2_coherence.py` unchanged.
+
+**Three causes, compounding, all in what was measured and how it was summarised:**
+
+| # | cause | evidence |
+|---|---|---|
+| 1 | **Different training runs.** §41b measures `t39_d64` (a **60k** schedule, read at its end). §50k measures `t50_S` (a **120k** schedule, read at its **60k checkpoint**, i.e. mid-anneal). Same 128×6 architecture, different run; both labelled "the 128×6 baseline at 60k". | `config.json`: `t39_d64` steps 60,000; `t50_S` steps 120,000. §50's own Q4 table distinguishes them as `S@120k` and `BASE60@60k`; its coherence sentence does not. `t50_coherence.json` contains **no BASE60 arm at all**, so the sentence could only have come from `Ss*`. |
+| 2 | **A single seed quoted as an arm.** 332 km is `Ss0_060000` **alone**. | Per-seed at 60k: **332.1 / 465.6 / 558.2 km**, arm mean **452.0 ± 113.7**. §41b's 604 is a three-seed mean: **510.8 / 687.3 / 615.4**, mean **604.5 ± 88.8**. A single seed was compared to an arm. |
+| 3 | **Incompatible uncertainty units.** §41b's ±88 is a **seed sd over three seeds**; §50k's [279–408] is a **within-seed bootstrap over cities**. | `Ss0_060000` CI = [279, 408], reproduced to the digit. The two intervals answer different questions and were read as the same. |
+
+**Verdict — the wrong one is §50k, on its LABEL, not its arithmetic.** 332 km [279–408] is
+a correct measurement of `t50_S` seed 0 at the 60k checkpoint of a 120k schedule. It is not
+a measurement of the 128×6 baseline. **§41b's 604.5 ± 88.8 km for `t39_d64` stands
+unchanged.** Sections affected: **§50k** (restate), **§13**'s open-inconsistency row
+(close), **§51** (quotes §50k's "~300 km"), **§52l** (hypothesis refuted).
+
+**A methodological finding that outlives this correction: coherence length has a very large
+seed spread** — 511–687 km across `t39_d64`'s three seeds, 332–558 km across `t50_S`'s, a
+1.7× range in both. **A single-seed coherence length carries almost no information about its
+arm** and no cell of it should be quoted without a seed sd. Several §50 cells are
+single-seed.
+
+### 53b · Block B b1/b2 — THE GATE. Three readers are admissible; the polynomial family explodes  [KEY RESULT · METHOD]
+
+`scripts/t57_blockB.py` on `pinned_seed0`, the LINEAR positive control, 40 windows × 20
+targets = 800 gradients per site, sites `embed`/`L0`–`L5`. `L6` and `final` are
+**structurally zero** (`grad_norm_mean` = 0 exactly; the head is position-wise after the
+last encoder layer) and **no null is reported from them** — the project-wide assertion,
+enforced in code before scoring.
+
+Peak bearing R² over sites, per reader and protocol. The gate reference is `ridge1e3`,
+§51 b2's estimator verbatim, measured on **the same rows**:
+
+| reader | random_source (primary) | random_row | shuffled_guard | region_blocked (secondary) | verdict |
+|---|---|---|---|---|---|
+| `ridge1e3` (§51 b2) | +0.266 | +0.297 | −0.007 | **+0.234 @ L3** | gate reference |
+| `linear` (RidgeCV) | +0.245 | +0.452 | −0.007 | +0.241 | **admissible**, marginal |
+| **`krr_rbf`** | **+0.629** | +0.877 | −0.008 | **+0.388** | **ADMISSIBLE** |
+| **`mlp_reg`** | **+0.542** | +0.603 | −0.018 | **+0.359** | **ADMISSIBLE**, erratic |
+| `krr_poly` | +0.083 | +0.316 | −0.262 | −0.485 | **fails** |
+| `poly2` | −0.003 | +0.330 | −0.086 | −0.265 | **fails** |
+| `poly3` | −90.6 | −53.8 | −22.3 | −210.8 | **fails catastrophically** |
+
+**b1's question — which readers degrade gracefully outside the fitted range and which
+explode — is answered, and the answer is structural.** Kernel ridge with an **RBF** kernel
+**cannot** explode: outside the fitted range every kernel value decays to zero and the
+prediction decays to the fit-set mean. Its `pred_norm_ratio_p99` stays at 1.1–1.9
+everywhere. **Polynomial bases explode, and the higher the order the worse** — `poly3`
+reaches R² −51,466 at L1. The regularised MLP sits in between and is admissible but
+erratic (−0.889 at L2 under region blocking).
+
+**§52's MLP failure is explained AND repaired.** The cause was not "nonlinear readers
+cannot do this": it was an unregularised MLP with a picked hidden size. **The same
+architecture with weight decay, early stopping on a held-out slice of the fit set, and a
+width chosen on that slice passes the gate on every protocol**, region blocking included
+(+0.359 against `ridge1e3`'s +0.234). So the repair is the **reader class**, not only the
+protocol — §52's diagnosis named the right cause but the wrong remedy.
+
+**The design point holds, and is now a number.** Region blocking costs the admissible
+readers roughly a third of their signal (`krr_rbf` +0.629 → +0.388) at an
+`eval_input_outside_fit_range_frac` of only 0.028–0.036, while the **shuffled guard sits at
+−0.008 to −0.032 for every admissible reader**. Both jobs region blocking was doing are
+therefore separable, and separating them is what makes the instrument work: **grouping by
+source city closes the leakage channel without forcing extrapolation.**
+
+**Caveat on the gate value.** §52m's +0.180 at L3 was measured at 200 windows × 32 targets
+= 6,400 gradients per site; this table is 800. `ridge1e3` reads **+0.234 at L3** here, same
+site, same sign, same order. The gate is applied against `ridge1e3` **on the same rows**,
+which is the comparison the gate actually needs.
+
+### 53c · Block D — PRELIMINARY, gated on 53b. T8 does NOT cross under the linear reader
+
+**In progress** — `krr_rbf`, `krr_poly` and a superseded `linear` pass are on disk;
+`poly2`/`poly3`/`mlp_reg` and the corrected `linear` pass are still running. Recorded now
+because the deciding comparison has already landed and is unambiguous.
+
+**Block D d2, the deciding comparison.** Does T8 — a warped but complete frame — cross zero
+around 600 km under the LINEAR reader?
+
+| table | linear reader | `krr_rbf` |
+|---|---|---|
+| **T8_nonlinear** | **NO CROSSING**, `above_range`, R² +0.991 → +0.983 (402 km) → +0.957 (810) → **+0.823 (1,546)** | **NO CROSSING**, +1.000 → +0.962 (810) → +0.101 |
+| T1_global | no crossing, +1.000 at every radius | no crossing |
+| T3_charts | no crossing | no crossing |
+| model (3 seeds) | 488.6 / 688.7 / 599.3 km | 593.0 / 611.3 / 723.1 km |
+
+**Answer: NO.** The linear reader tracks a curved-but-complete encoding all the way to
+1,546 km without crossing. **604 km is therefore not the linear reader failing on
+curvature**, and the live possibility raised in the brief is closed in the direction that
+lets the number stand. Under the admissible nonlinear reader the **model's** curve does
+**not** go flat either — `krr_rbf` crosses at 593 / 611 / 723 km, i.e. in the same place.
+**The decay is a property of the model's table, not of the reader.**
+
+**A warning that must travel with the number (d3).** The **pair-MLP null is not below the
+model**: 876.6 km under the linear reader against the model's 592 ± 100, and 593.8 under
+`krr_rbf` against 642 ± 71. On this axis the null matches or exceeds the model, which is
+§50k's anti-correlation with competence showing up again. **The coherence length is not a
+competence measure and must not be quoted as one.**
+
+*Numbers in 53c are provisional until the full reader grid completes; the `linear` row is
+final and reproduces §41b exactly (see 53e).*
+
+### 53d · Block B b3/b4 — the second gate FIRES, and `random_row` is exposed as inadmissible  [KEY RESULT · METHOD]
+
+Peak bearing R² over sites, admissible readers, all four protocols. First pass, 800
+gradients per site; a 120 × 32 = 3,840-gradient confirmation pass is running.
+
+| subject | reader | random_source (PRIMARY) | random_row | shuffled_guard | region_blocked |
+|---|---|---|---|---|---|
+| **linear pinned** (b2 positive) | `krr_rbf` | **+0.629** | +0.877 | −0.008 | +0.388 |
+| **NLPIN-a** (b3 positive, warped) | `krr_rbf` | **+0.277** | +0.816 | +0.007 | −0.033 |
+| | `mlp_reg` | **+0.351** | +0.428 | −0.015 | +0.044 |
+| | `ridge1e3` | **+0.167** | +0.151 | −0.012 | +0.075 |
+| **model** seed 0 / 1 / 2 | `krr_rbf` | **+0.018 / +0.024 / +0.022** | +0.771 / +0.756 / +0.744 | −0.011 / −0.006 / −0.015 | −0.076 / −0.027 / −0.121 |
+| **untrained** | `krr_rbf` | +0.056 | **+0.392** | −0.008 | −0.017 |
+| **pair-MLP null** | `krr_rbf` | −0.184 | +0.427 | −0.020 | −0.380 |
+
+**b3 FIRES. The instrument works on a warped complete frame.** `krr_rbf` reads **+0.277**
+and `mlp_reg` **+0.351** on NLPIN-a under the primary protocol, against guards of +0.007
+and −0.015. So this is the working nonlinear instrument §52 called open work, and its
+reading on the trained model is **meaningful** rather than uninterpretable.
+
+**And the model reads at null.** +0.018 / +0.024 / +0.022 across three seeds, guard-level,
+and **at or below the UNTRAINED model's +0.056** on the same reader and protocol. This is
+strictly stronger than §52 could say: it is not "the linear reader nulls on a known
+positive", it is **"a reader that demonstrably recovers warped bearing from a known
+positive recovers none from the model."**
+
+**`random_row` is inadmissible and must never be quoted.** `krr_rbf` reads **+0.392 on the
+UNTRAINED model** and **+0.427 on the pair-MLP null** under it, where no bearing
+information exists to recover. Rows from one source city land on both sides of a row-wise
+split, and the reader memorises the source. **Grouping the split by source city closes the
+channel** — the same readers drop to +0.056 and −0.184 on those two subjects — **without
+forcing extrapolation**, which is what region blocking does. The brief's design point is
+therefore confirmed with a measured leak, and the correct primary is `random_source`, not
+a plain random split.
+
+**Region blocking demonstrably destroys real signal.** On NLPIN-a, where a complete frame
+provably exists, `krr_rbf` falls from **+0.277 to −0.033** and `mlp_reg` from **+0.351 to
++0.044** under region blocking, at an `eval_input_outside_fit_range_frac` of only 0.03. A
+null measured under region blocking on this quantity cannot be distinguished from an
+extrapolation failure, which is exactly what §52 ran into.
+
+**A correction to §52's reading of its own linear result.** `ridge1e3` — §51 b2's estimator
+verbatim — reads **+0.167 on NLPIN-a under `random_source`**, not a null. §52 reported it
+at −0.008 to −0.066 under region blocking. **The linear reader's null on NLPIN-a was
+substantially a PROTOCOL artifact, not only a linearity limit.** §52m's rescoping of §51 b2
+stands, but its stated mechanism ("the instrument cannot distinguish no bearing from warped
+bearing") is only half the story: the instrument also could not distinguish either from
+being asked to extrapolate.
+
+### 53c-vc · Block A validity check — NLPIN-b encodes position globally, and it makes d2 much harder to escape  [KEY RESULT]
+
+The brief requires NLPIN-b to be shown to encode position globally *before* it is used as
+a control. That check was run on the **frozen init table**, before the arms finished, so a
+failure would surface early rather than at the end. It passes, and it turns out to answer
+Block D's question better than T8 did.
+
+**How curved is each "complete frame" control?** Global linear R² of position from the
+table:
+
+| control | global linear R² | verdict |
+|---|---|---|
+| T7_redundant | 1.00000 | not curved |
+| T8_nonlinear (the d2 subject) | **0.92893** | mildly curved |
+| T8_hi | 0.87766 | |
+| **NLPIN-b** | **0.46240** | **strongly curved** |
+
+NLPIN-b is a genuinely different object: its best 3-D linear subspace holds only **63.7%**
+of the frame's variance (nine dimensions are needed for 95%), and its per-city tangent
+spaces disagree by **75.1° on average**. T8, by contrast, is written into a **fixed** 3-D
+subspace and a global linear map already explains 93% of it.
+
+**The A2 sweep on the NLPIN-b init table, all readers:**
+
+| reader | regime | R² at 31 / 402 / 810 / 1,546 km |
+|---|---|---|
+| `linear` | `above_range` | +0.967 / +0.930 / +0.797 / +0.125 |
+| `krr_rbf` | `above_range` | +0.995 / +0.947 / +0.819 / +0.045 |
+| `krr_poly` | `above_range` | +0.995 / +0.961 / +0.832 / +0.134 |
+| `poly2` | `above_range` | +0.989 / +0.961 / +0.754 / +0.047 |
+| `poly3` | **crosses at 869 km** | +0.991 / +0.902 / +0.442 / −3.668 |
+| every reader, shuffled guard | `below_floor` | negative at every radius |
+
+**Two things follow.**
+
+**1. NLPIN-b is a valid control.** Position is recoverable from the curved frame at every
+radius out to 1,546 km, by every admissible reader, against a guard that reads negative
+everywhere. Block C's d1/d2 half is not void.
+
+**2. d2's verdict is much more robust than T8 alone could make it.** The brief's worry was
+that a linear map applied to a *curved* encoding degrades with distance from where it was
+fitted, and that 604 km measures that. Here is a frame **twice as curved as T8** — global
+linear R² 0.46 against 0.93, no fixed subspace at all, tangent spaces 75° apart — and the
+**linear reader still reads +0.797 at 810 km and never crosses**. The mechanism is that the
+A2 sweep fits **locally**, per region and per fold, and a smooth manifold is locally
+near-flat however curved it is globally. **Curvature does not produce a ~600 km crossing
+under a locally-fitted linear reader**, and the model's 604 km therefore cannot be
+attributed to one.
+
+`poly3` crossing at 869 km on a table that provably encodes position globally is a third
+independent demonstration that it is a broken instrument, consistent with its failure at
+the Block B gate.
+
+### 53d-hp · Block B at 4.8x the power — the model reading REVISED, and one flagged observation  [CORRECTIONS · KEY RESULT]
+
+A null was being claimed on the trained model and 800 gradients per site is thin support
+for one, so every subject was re-run at **120 windows x 32 targets = 3,840 gradients per
+site**. The conclusions about the READERS are unchanged; **the reading on the model
+changes and 53d's characterisation of it is corrected.**
+
+**The gate reproduces better at matched power.** `ridge1e3` on the pinned arm under region
+blocking reads **+0.167 at L3**, against §52m's **+0.180 at L3** at 6,400 gradients — where
+the 800-gradient pass gave +0.234. The gate reference converges on §52m's value as the
+sampling approaches it.
+
+**The reader verdicts hold.** On the pinned arm, `krr_rbf` **+0.651** and `mlp_reg`
+**+0.478** under `random_source`, **+0.252** and **+0.185** under region blocking, all above
+`ridge1e3`. On NLPIN-a, `krr_rbf` **+0.342** and `mlp_reg` **+0.216** under `random_source`,
+both collapsing to **−0.137** and **−0.154** under region blocking. **b2 and b3 both pass,
+and region blocking again destroys a signal that provably exists.**
+
+**CORRECTION to 53d.** At 800 gradients the model read +0.018 to +0.024 and *below* the
+untrained control, and 53d called that a null. At 3,840 gradients the model reads **above**
+untrained, and the peak-over-sites statistic 53d used is **biased**: it is the largest of
+seven values, and for the model the largest sits at a **different site in every seed**.
+Three summaries of the same `krr_rbf` / `random_source` profile:
+
+| summary | linear pinned | NLPIN-a | model (3 seeds) | untrained | pair-MLP null |
+|---|---|---|---|---|---|
+| max over 7 sites | **+0.651** | **+0.342** | +0.095 ± 0.034 | −0.055 | — |
+| mean over 7 sites | +0.373 | +0.112 | **−0.025 ± 0.067** | −0.081 | — |
+| at L0 (both positives' peak) | +0.651 | +0.342 | **+0.062 ± 0.088** | −0.132 | — |
+| at `embed` (the only site the set-blind null has) | +0.466 | +0.143 | **−0.053 ± 0.078** | −0.086 | **+0.026** |
+
+Peak sites: pinned **L0**, NLPIN-a **L0**, model **L5 / L5 / L0**. **Both known positives
+peak at the same site; the model peaks nowhere consistently.** Its mean over sites and its
+reading at L0 both include zero, and at `embed` — the one site where the **set-blind
+pair-MLP null** can be measured at all, because a set-blind model has no residual stream —
+**the model reads at or below that null** (−0.053 against +0.026).
+
+**Verdict, and it is stronger than §52's.** The instrument is now validated on **two**
+positives, one linear and one warped, and it recovers **+0.34 to +0.65** from them at a
+consistent site. It recovers **nothing comparable** from the trained model at any site.
+
+> **§51 b2, rescoped upward:** bearing is not decodable from the source-slot gradient by
+> any reader in this family, at any depth, at a level remotely comparable to a model
+> carrying a complete frame — **under a protocol on which those same readers succeed on
+> both a linear and a warped complete frame.** This is now a statement about the model, not
+> about the reader.
+
+**FLAGGED, not claimed — one small sign-consistent positive.** `krr_rbf` at **L5** is
+positive in **all three seeds**: **+0.061 / +0.094 / +0.042, mean +0.066 ± 0.027**, against
+untrained −0.058 and a shuffled guard of −0.013. It is the only reader-site cell out of 28
+where the sign holds across seeds (`ridge1e3` at L1 also does, at +0.004 to +0.022, i.e.
+negligible). **It was found post hoc by scanning 7 sites x 4 readers**, so the honest status
+is an observation requiring a pre-registered replication, **not a finding**. For scale, the
+linear pinned arm reads +0.305 at the same site.
+
+### 53e · Block D — the `linear` reader reproduces §41b to the digit, and 604 km SURVIVES
+
+`swm.readers.RIDGE_ALPHAS` was aligned to `swm.probes._RIDGE_ALPHAS` (`logspace(-3,4,24)`)
+after a first pass used a coarser 6-point grid; the first pass's `linear` cells are
+superseded. With the grids matched, Block D's `linear` reader **is** §41's:
+
+| model seed | Block D `linear` | §41b / A2 |
+|---|---|---|
+| 0 | **511 km** | 510.8 |
+| 1 | **687 km** | 687.3 |
+| 2 | **615 km** | 615.4 |
+| mean ± seed sd | **604.5 ± 88.8** | 604.5 ± 88.8 |
+
+R²=0 crossing, primary protocol, in km (`--` = no crossing anywhere out to 1,546 km):
+
+| table | `linear` | `krr_rbf` | `krr_poly` | `poly2` | `poly3` |
+|---|---|---|---|---|---|
+| T1_global | -- | -- | -- | -- | -- |
+| T3_charts | -- | -- | -- | -- | |
+| T7_redundant | -- | 1117 | -- | -- | |
+| **T8_nonlinear** | **--** | **--** | 1025 | -- | -- |
+| T6_random / untrained | -- (`below_floor`) | -- | -- | -- | -- |
+| linear pinned | -- | -- | -- | -- | -- |
+| NLPIN-a | -- | -- | -- | -- | 1204 |
+| **model** seed 0/1/2 | **511 / 687 / 615** | 593 / 611 / 723 | 638 / 671 / 821 | 646 / 582 / 729 | 503 / 427 / 585 |
+| pair-MLP null | 877 | 594 | 867 | 849 | 483 |
+| pinned [complement] | 417 | 475 | 445 | 444 | 412 |
+
+**d2's verdict: 604 km STANDS.** T8 — warped, complete, curved — does **not** cross zero
+anywhere under the linear reader, reading +0.983 at 402 km, +0.957 at 810 and **+0.823 at
+1,546**. The live possibility the brief raised, that 604 measures a linear map failing on a
+curved encoding, is **closed**. And the model's crossing is **reader-invariant**: every one
+of five reader classes puts it between 427 and 821 km, spanning the three seeds. **The decay
+is a property of the model's table.**
+
+**The framing correction (d4) applies regardless and is adopted.** "Coherence length" and
+"patches" both imply a structure with edges and nothing has established one. **The patch
+count is dropped from the write-up** — it is area arithmetic on top of a distance, not a
+result. The reportable quantity is: *embedding similarity decays with geographic separation,
+and a global linear readout retains predictive value out to roughly 600 km.* Same number, no
+implied boundaries. This matches §47a's independent finding that similarity is driven by
+window co-occurrence out to ~600 km and by shared routes beyond, with geographic position
+leading at no distance band.
+
+**d3's warning stands and must travel with the number.** The pair-MLP null is **not** below
+the model: 875 km against 604 under the linear reader. Coherence length is not a competence
+measure.
+
+**FINAL — Block D complete, 13 tables x 6 readers x 2 protocols, 156 curves.**
+
+The linear reader reproduces §41b's baseline_seed0 curve **point by point**:
+
+| nearest-fitted km | 31 | 58 | 72 | 112 | 145 | 212 | 402 | 810 | 1,546 |
+|---|---|---|---|---|---|---|---|---|---|
+| **T1_global** | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 | +1.000 |
+| **T8_nonlinear** | +0.991 | +0.989 | +0.987 | +0.964 | +0.987 | +0.988 | **+0.983** | **+0.958** | **+0.823** |
+| model seed 0 | +0.725 | +0.509 | +0.495 | +0.406 | +0.573 | +0.368 | +0.104 | −0.200 | −1.290 |
+| pair-MLP null | +0.874 | +0.828 | +0.766 | +0.451 | +0.774 | +0.713 | +0.615 | +0.188 | −1.393 |
+| §41b / A2, seed 0 | +0.725 | +0.509 | +0.495 | +0.406 | +0.573 | +0.368 | +0.104 | −0.200 | −1.290 |
+
+T8's `outside_fit_extent_frac` is 0.000–0.093 out to 810 km (0.355 at 1,546), so its
+positive readings are not propped up by an easy extrapolation regime.
+
+**The crossing is READER-INVARIANT.** Three-seed mean ± seed sd of the model's crossing,
+with the pair-MLP null beside it:
+
+| reader | model (3 seeds) | pair-MLP null | admissible? |
+|---|---|---|---|
+| `linear` | **604.5 ± 88.8 km** | 875 | gate reference |
+| `krr_rbf` | 642.4 ± 70.4 | 594 | **yes** |
+| `mlp_reg` | 697.8 ± 55.4 | 854 | **yes** |
+| `krr_poly` | 709.8 ± 97.9 | 867 | no (failed b2) |
+| `poly2` | 652.3 ± 73.5 | 849 | no |
+| `poly3` | 504.8 ± 79.0 | 483 | no |
+
+**Regimes are distinguished, not conflated.** T1, T3, T8, the linear pinned arm and
+NLPIN-a are `above_range` — positive at every radius. T6_random and untrained are
+`below_floor` — negative at the shortest radius, which is the opposite result and must
+not share a label with it. **Every one of the 78 shuffled-guard curves is `below_floor`**,
+so the guard is not mimicking a complete frame; it is reading nothing, as it must.
+
+## §54 — Task 58: registration is a FIXED-SUBSPACE instrument, and what that rescopes  [KEY RESULT · METHOD · CORRECTIONS]
+
+`scripts/t58_common.py`, `t58_blockA.py`, `t58_blockA_report.py`, `t58_blockA_a5.py`,
+`t58_blockC.py`, `t58_blockB_extra.py`; artifacts under `runs/sep10/t58_*`. Written
+incrementally as each block lands, so a fresh session can read this section against the
+JSONL on disk.
+
+**Instrument identity, asserted not assumed.** The reader is a parameter here where
+`t48_score.score_table_at` hard-codes `{"linear","mlp"}`, so the fold construction, the
+`align_from_fit` step and the cell statistics are taken from `task43_transfer` unchanged
+and only the estimator is swapped. `reader="linear"` through the new path reproduces
+Task 48's primary cell **bit-identically** — max per-cell |ΔR²| = **0.0** on
+`t39_d64_transformer_seed0`. Every known value reproduces to four decimals: model gap
+**−2.1806** (known −2.181), NLPIN-a **+5.7274** (+5.727), NLPIN-b **−0.9600** (−0.960),
+floor **−7.8016**, T3_charts raw **−19.4339**.
+
+### 54a · Block A a3 — THE VERDICT: outcome (ii). Registration cannot see a curved frame in a trained table  [KEY RESULT]
+
+**Outcome (ii) fired.** NLPIN-b stays invisible while the readers retain demonstrable
+sensitivity on every other rung. It is **not** outcome (iii): these readers are not
+underpowered, they read the linear pinned arm at ceiling and a *frozen* curved frame at
+61–69% (54c).
+
+**The floor is reader-dependent and was recomputed, not reused.** `max(T6_random,
+ck_untrained)` under each reader's own estimator:
+
+| reader | floor | from | §53 Block B bearing gate |
+|---|---|---|---|
+| `linear` | **−7.8016** | untrained | +0.286 at L3 — **pass** |
+| `krr_rbf` | **−8.0745** | untrained | +0.408 at L3 (peak +0.651 at L0) — **pass** |
+| `mlp_reg` | **−7.7899** | T6_random | +0.342 at L3 (peak +0.478 at L0) — **pass** |
+| `krr_poly` | −7.9612 | untrained | **+0.083 at L3, never positive above it — FAILS** |
+
+`krr_poly` was scored for completeness and is **INADMISSIBLE**. It carries no weight in
+anything below and is reported only so its absence is not mistaken for its not having
+been tried.
+
+**a3, the separation test.** Three seeds per arm, gap against the reader's own floor:
+
+| reader | NLPIN-b | trained model | Welch t | p | NLPIN-b vs its own floor |
+|---|---|---|---|---|---|
+| `linear` | −0.960 ± 0.176 | −2.181 ± 0.503 | +3.97 | 0.040 | t −9.45, **p 0.011 — BELOW floor** |
+| `krr_rbf` | **+0.167 ± 0.527** | −3.152 ± 1.422 | +3.79 | 0.043 | t +0.55, **p 0.64 — AT floor** |
+| `mlp_reg` | −0.929 ± 0.321 | −4.637 ± 1.166 | +5.31 | 0.025 | t −5.02, p 0.037 — below floor |
+
+**Read the second column before the third.** The separation is real but it is not
+recovery. Under the best reader a model that **provably carries a complete global frame**
+(§53's 53c-vc validity check: position recoverable from the curved frame at every radius
+to 1,546 km, by every admissible reader, against a guard negative everywhere) registers at
+**+0.167 ± 0.527**, statistically indistinguishable from isotropic noise. The trained
+model separates from it only by reading **further below** the noise floor. So the
+instrument discriminates "at chance" from "below chance"; it never reads the curved frame
+as present.
+
+**What the primary cell therefore licenses.** `(embed_table, four_fit_one, linear,
+ecef_abs, align_from_fit)` cannot distinguish *a model with no global frame* from *a model
+with a curved global frame*. Its negative readings are evidence about frames in a **fixed
+3-D subspace** and about nothing else.
+
+### 54b · Block A a2 — the sensitivity ladder  [KEY RESULT]
+
+Gap, and retention as a fraction of the linear pinned arm's gap under the **same** reader.
+§53's c3 answer for bearing was 21% at the curved rung.
+
+| rung | `linear` | `krr_rbf` | `mlp_reg` |
+|---|---|---|---|
+| linear pinned — fixed subspace, straight | +8.802 · **100%** | +9.043 · **100%** | +8.667 · **100%** |
+| NLPIN-a — fixed subspace, warped | +5.727 ± 0.047 · 65.1% | +5.650 ± 0.246 · 62.5% | +5.840 ± 0.406 · 67.4% |
+| **NLPIN-b — curved manifold** | −0.960 ± 0.176 · **−10.9%** | +0.167 ± 0.527 · **+1.8%** | −0.929 ± 0.321 · **−10.7%** |
+| trained model | −2.181 ± 0.503 · −24.8% | −3.152 ± 1.422 · −34.9% | −4.637 ± 1.166 · −53.5% |
+
+**Registration's collapse is far more complete than bearing's.** Bearing kept 21% at the
+curved rung; registration keeps **1.8%** at best and is negative under two of the three
+admissible readers.
+
+**The boundary is not linear versus nonlinear.** `T8_nonlinear` is a *nonlinear* encoding
+in a *fixed* subspace and reads **+8.849 (97.9% of the pinned arm)** under `krr_rbf` and
+**+7.119 (80.9%)** under the plain linear reader. A warp inside a fixed subspace costs
+registration almost nothing. What costs it everything is the subspace varying from city to
+city. **"Linear-only" is the wrong scope statement; "fixed-subspace-only" is the right
+one.**
+
+### 54c · Block A a2b/a2c — curvature alone is NOT the cause, and this is the sharper finding  [KEY RESULT · MECHANISM]
+
+The rungs above are all *trained* arms. Scoring the **same frozen frames before any
+training** — §53's `E_init` tables, where the table's content IS the frame and nothing
+competes with it — separates two causes that the trained ladder confounds.
+
+| frozen frame (no training) | `linear` | `krr_rbf` | `mlp_reg` |
+|---|---|---|---|
+| T1 — linear, whole table | +8.802 · 100% | +9.074 · 100% | +8.715 · 100% |
+| NLPIN-a frozen — fixed subspace, warped | +7.105 · 80.7% | +8.818 · **97.2%** | +7.032 · 80.7% |
+| **NLPIN-b frozen — curved manifold** | +5.374 ± 0.118 · **61.1%** | +5.712 ± 0.009 · **63.0%** | +5.982 ± 0.215 · **68.6%** |
+
+**Registration is not blind to curvature.** A complete curved frame, read in isolation,
+registers at **+5.7 gap, 63% of a linear frame's** — a large, unambiguous positive. The
+2% figure in 54b is therefore not a fact about curvature.
+
+What it is a fact about is what training in the **other 60 directions** does to a frame
+that is still provably intact. The frame-intact residual is asserted at 1e−4 every
+`diag_every` steps and never exceeds **1.03e−7** across NLPIN-b's three seeds (final
+7.76e−8 / 7.82e−8 / 7.76e−8; NLPIN-a peaks at 2.17e−7) — three orders of magnitude inside
+the assertion, so the frozen frame is present in the final table to numerical precision:
+
+| frozen frame → its trained arm | `linear` | `krr_rbf` | `mlp_reg` |
+|---|---|---|---|
+| linear pinned / T1 | +8.80 → +8.80 · keep **100%** | +9.07 → +9.04 · keep **100%** | +8.71 → +8.67 · keep 99% |
+| NLPIN-a (warped, fixed subspace) | +7.10 → +5.73 · keep 81% | +8.82 → +5.65 · keep 64% | +7.03 → +5.84 · keep 83% |
+| **NLPIN-b (curved manifold)** | +5.24 → −0.96 · keep **−18%** | +5.70 → +0.17 · keep **3%** | +5.79 → −0.93 · keep **−16%** |
+
+**A dose-response in curvature, on the cost of coexisting with trained content.** Training
+costs a linear frame nothing, a warped-but-fixed-subspace frame about a third, and a
+curved frame **all of it**. The mechanism the instrument runs into is not that a curved
+frame is unreadable, but that a *single global rule fitted on four regions* cannot isolate
+a curved frame from trained content sharing the same 64 dimensions, whereas it can project
+away anything outside a fixed 3-plane. That is a property of `four_fit_one`, not of the
+model.
+
+**This does not soften 54a.** The subject that matters for every comparison in the
+document is the *trained* NLPIN-b arm, because the trained model is a trained table. On
+that subject the instrument reads the floor.
+
+### 54d · Block A a5 — the coherence sweep does NOT collapse, and local-vs-global is why  [METHOD · CONFIRMATION]
+
+`scripts/t58_blockA_a5.py`, re-reading §53 Block D's cells. No new compute. Same statistic
+as 54b — R² at the 402 km sweep point as a fraction of the linear pinned arm's, under the
+same reader:
+
+| rung | `linear` | `krr_rbf` | `mlp_reg` | R²=0 crossing |
+|---|---|---|---|---|
+| linear pinned | +1.000 · 100% | +0.979 · 100% | +0.952 · 100% | none, all readers |
+| T8 — nonlinear, fixed subspace | +0.983 · 98.3% | +0.999 · 102% | +0.978 · 103% | none |
+| NLPIN-a | +0.986 · 98.6% | +0.942 · 96.2% | +0.879 · 92.3% | none / none / 958 km |
+| **NLPIN-b (trained arm)** | +0.721 · **72.1%** | +0.728 · **74.4%** | +0.728 · **76.4%** | 942 / 731 / 935 km |
+| trained model | +0.305 · 30.5% | +0.498 · 50.9% | +0.578 · 60.7% | 605 / 642 / 698 km |
+
+**Side by side, at the curved rung:** registration **−10.9% / +1.8% / −10.7%**; the
+coherence sweep **+72.1% / +74.4% / +76.4%**.
+
+**Why the two instruments diverge, and this belongs in the write-up as the reason.**
+Registration fits on four whole **regions** and transfers to a fifth. That is a **global**
+operation, and a per-city frame rotation accumulates across it. The sweep fits **locally**,
+on blocks of nearby cities, and **a smooth manifold is locally flat**, so even a linear
+reader tracks a curved frame inside one block. §53's 53c-vc reached the same conclusion
+from the other direction and this is the quantified version of it.
+
+**One correction to record.** The sweep is curvature-**tolerant**, not curvature-**proof**,
+and the distinction has been blurred. §53's "NLPIN-b never crosses" is true of the
+`NLPINb_init` table (the pure frozen frame) and **false of the trained `NLPINb_seed0` arm**,
+which crosses at 942 / 731 / 935 km under the three admissible readers — where every
+fixed-subspace complete frame (T1, T7, T8, NLPIN-a, the linear pinned arm) crosses nowhere
+out to 1,546 km. So a finite crossing does not establish the absence of a global frame
+either; it establishes the absence of a global frame **in a fixed subspace**. And the
+discrimination is weak in absolute terms: under `krr_rbf` a provably complete curved frame
+crosses at 731 km against the model's 642 ± 70 — **inside one seed sd**.
+
+### 54e · Block A a4 — SCOPE CORRECTION to "no global frame", and where it appears  [CORRECTIONS]
+
+`four_fit_one` does not show "no global frame". A model may hold one that this task does
+not induce a probe to find, and — per 54a — may hold a *curved* one that this instrument
+reads at the floor. §50 narrowed this once ("no global frame", not "no location
+information"). It needs narrowing again.
+
+**What the primary cell licenses:** *no single linear rule fitted on four regions transfers
+to a fifth.* Nothing about frames in general.
+
+**Audit — every place the stronger phrasing appears:**
+
+| line | section | text | verdict |
+|---|---|---|---|
+| 37 | §1 summary | "…so 'no global frame' is a claim about the model and not merely about storage" | **NARROW** — the evidence is `four_fit_one` at the table and at every layer |
+| 646 | §12 open questions | "'No global frame' is a claim about the model, not about storage" | **NARROW** |
+| 742 | §12 headline | "A correct global frame is not merely unreached by this objective — it is unrewarded… **the strongest single result in the project**" | **NARROW, and this one matters most** — the injected frame was T1-linear, so what decays to −1.61 is a *linearly-encoded* frame's readability |
+| 6761 | §37 Q3 | "The objective does not maintain a correct global frame" | **NARROW** — "does not maintain a *linearly-registrable* frame" |
+| 6795 | §37 | "a global frame is not merely unreached, it is [unrewarded]" | **NARROW** |
+| 7027, 7030, 7031 | §38 | "the residual stream has no global frame at any depth"; "a claim about the model, not about storage" | **NARROW** |
+| 820 | §20 | "Why no global frame is possible — it is the vocabulary, not the strait" | **NOT AFFECTED** — a claim about graph connectivity in the corpus, not about the model |
+| 12114, 12121 | §51 | "regions mutually rotated, so no global frame exists" (T3_charts) | **NOT AFFECTED** — a synthetic table, true by construction |
+| 12141 | §51 | already records the storage/model conflation | **already correct** |
+
+**Scale of the rescoping.** 22 of the document's sections carry at least one registration
+number: §0, §7, §13, §29, §30, §32, §33, §35, §36, §37, §38, §39, §41, §42, §43, §44, §45,
+§46, §47, §50, §51, §52. The ones whose **headline** rests on a registration null are
+**§33, §35, §37, §38, §43, §44, §46, §50**, plus the §0 summary and §13. Under outcome (ii)
+none of these numbers changes — the rescoping is of what they are claims **about**, and it
+is uniform: substitute "frame in a fixed 3-D subspace" for "frame" throughout. The
+flat-direction result, the width sweep, the scale results and the pinned arms all stand as
+measured and all narrow in the same way.
+
+### 54f · Block C — a positive control caught a bug that would have entered the document as a finding  [METHOD · WORKED EXAMPLE]
+
+`scripts/t58_blockC.py` over `runs/sep09/t57_blockC/t57_c2_calib{,2}_seed0.jsonl`, 48
+records each, 30 windows × {land, water_crossed}. Bootstrap CI over **windows**, the
+resampling unit; median, because multiplicative errors are ratios.
+
+**The bug.** §49 d2's invented-city test was re-run on the curved frame. The first draft
+built the invented row **once** from NLPIN-b's curved frame and handed the same row to
+every subject. The linear pinned arm — added specifically as the positive calibration —
+was therefore fed a frame it has never seen.
+
+**The two runs, `mult_err_travel` on land, median [95% CI over windows]:**
+
+| subject | broken first draft | corrected | §49 d2 reference |
+|---|---|---|---|
+| **linear pinned** (the positive control) | **×1.41 [1.11, 1.72]** | **×1.04 [1.00, 1.06]** | ×1.11 |
+| NLPIN-b | ×1.03 [0.99, 1.09] | ×1.03 [0.99, 1.09] | — |
+| trained model (negative control by design) | ×1.08 [1.01, 1.16] | ×1.08 [1.01, 1.16] | — |
+
+and the control columns, which is where the failure was legible:
+
+| subject, land | zero-**complement** (the positive construction) | all-zero **row** (the control) |
+|---|---|---|
+| linear pinned, broken | **×3.50** | ×3.33 — **indistinguishable** |
+| linear pinned, corrected | **×1.10** | ×3.33 — **separated** |
+| NLPIN-b (both runs) | ×1.30 | ×2.17 |
+| trained model (both runs) | ×2.08 | ×2.22 |
+
+**Corrected run, water-crossed:** linear pinned ×0.94 travel [0.89, 1.00] / ×1.34
+great-circle — the travel/great-circle dissociation §49 d2 reports at ×1.11 / ×1.43, in the
+same direction and of the same size.
+
+**Why this is a methods-section worked example and not a §13 row.** The broken run was
+internally consistent, had a plausible headline (NLPIN-b ×1.30 land against a negative
+control's ×2.08 — a result that survives correction unchanged, because NLPIN-b was the
+frame the shared row was built from), and would have entered the document as a finding
+about curved frames. What caught it was not the finding looking wrong; it was **the
+positive control failing**, at ×3.50 against §49's ×1.11 and level with its own null-row
+control. An instrument that fails on a known positive is measuring itself — the same
+principle that condemned §52's MLP reader and gated `krr_poly` out of 54a. **This is the
+whole argument for calibration in one incident, and it belongs in the paper's methods
+section.**
+
+### 54g · Block D — four write-up corrections, overdue  [CORRECTIONS]
+
+#### d1 · §51 b2 bearing — the final scope, and the three readings it passed through
+
+**The reader is validated on FIXED-SUBSPACE frames only.** On §42's linear pinned arm it
+recovers bearing at **+0.651** (`krr_rbf`, peak over sites, `random_source` protocol;
+**+0.408 at L3**) and the plain linear reader reads **+0.286 at L3**. On NLPIN-a — warped,
+but still a fixed 3-D subspace — it retains **+0.342**.
+
+**On a curved manifold it retains 21% and separates nothing.** Peak over sites,
+`random_source`, three seeds each:
+
+| subject | `krr_rbf` bearing R² | retention vs the linear pinned arm |
+|---|---|---|
+| linear pinned | +0.651 | 100% |
+| NLPIN-a | +0.342 | 52.5% |
+| **NLPIN-b** | **+0.136 ± 0.085** | **20.9%** |
+| trained model | **+0.095 ± 0.034** | 14.6% |
+
+**Welch t = 0.773, p = 0.503.** At that sensitivity the reader cannot distinguish the
+trained model from a model **provably carrying a complete curved frame**. Under the
+`region_blocked` protocol both arms are negative (−0.151 ± 0.048 vs −0.159 ± 0.037,
+t = 0.226, p = 0.833) and the non-separation is the same.
+
+**§51 b2 therefore licenses NOTHING about whether the model represents bearing.** Not "no
+bearing", not "warped bearing", not "less bearing than a control". The instrument has no
+resolving power in the region where the answer lies.
+
+**The reading moved three times and all three are recorded:**
+
+| # | claim | status |
+|---|---|---|
+| 1 | "Bearing is never constructed at any depth" (§51 b2, original) | **withdrawn** — a linear instrument nulling on a nonlinear encoding |
+| 2 | "Bearing is not LINEARLY decodable from the source-slot gradient at any depth" (§52m walk-back) | **true but vacuous** — §53 Block B's validated readers show the linear reader also nulls on NLPIN-a, a known positive |
+| 3 | **Non-separation** (§53 c3, final) | **stands** — the best admissible reader cannot separate the model from a known complete curved frame, p = 0.50 |
+
+**And the low-power −0.041 was a power artifact.** It was read as a signed result; at
+21% retention against a 0.085 seed sd the instrument cannot resolve a difference of that
+size from zero in either direction. Recorded so it is not re-quoted.
+
+**Naming discipline, for the record.** §13 quotes the pinned arm's bearing as "+0.180 at
+L3". That is §51 b2's *original* estimator under its own protocol. §53 Block B's
+high-power run reads the same arm at **+0.286 at L3** with the `linear` reader and
+**+0.651 at L0 / +0.408 at L3** with `krr_rbf`. "+0.651 at L3" is a **mislabel** — 0.651
+is a peak over sites and occurs at **L0**. Both numbers are correct; the site labels were
+crossed.
+
+#### d2 · Drop "coherence length" and "patches" as framings  [FRAMING]
+
+Both imply a structure with **edges**, and nothing in this project has established one.
+The patch count in particular is **area arithmetic on top of a distance**, not a result:
+it takes one measured radius and divides the world by it.
+
+**Report instead, and this is the same measurement with no implied boundaries:**
+*embedding similarity decays with geographic separation, and a global readout retains
+predictive value out to roughly N km.*
+
+This is also what §47a's direct finding says. Similarity is driven by **window
+co-occurrence** out to ~600 km and by **shared routes** beyond it; **geographic position
+leads at no distance band**. A quantity produced by co-occurrence and route sharing has no
+reason to have edges, and calling it a patch radius asserts that it does.
+
+Withdrawn in place at §50 (the 820/578/246 cover) and §52 (the 653/382 cover); the
+arithmetic is left visible, struck through, with the reason, because it reproduces §50k's
+implementation exactly and that reproduction is worth keeping.
+
+#### d3 · The distance is not a competence measure — the null reads FURTHER  [CORRECTIONS]
+
+Crossing distance, three-seed mean ± seed sd for the model, against the pair-MLP null
+(one seed), from §53 Block D:
+
+| reader | model | pair-MLP null | null further? |
+|---|---|---|---|
+| `linear` | 604.5 ± 88.8 | **875.1** | **yes** |
+| `krr_poly` | 709.8 ± 97.9 | **866.9** | **yes** |
+| `poly2` | 652.3 ± 73.5 | **848.5** | **yes** |
+| `mlp_reg` | 697.8 ± 55.4 | **853.7** | **yes** |
+| `krr_rbf` | 642.4 ± 70.4 | 593.8 | no |
+| `poly3` | 504.8 ± 79.0 | 482.6 | no |
+
+**Four of six.** A model that is chance-level on the task has a *longer* readout distance
+than the trained model under the majority of readers, including the one every published
+number uses. **This is not a competence measure.** It is the same anti-correlation the
+probe-error and UMAP-purity results show, and it must be stated wherever the distance is
+quoted — a larger N is not a better model.
+
+#### d4 · §50k's 332 km — the correction is now in §13 and nothing quotes it as the baseline
+
+§53's Block E established that §50k's **332 km [279–408]** is a correct measurement of a
+**different training run** (`t50_S` seed 0, read at the 60k checkpoint of a **120k**
+schedule), quoted as an **arm** when it is a **single seed** (per-seed 332.1 / 465.6 /
+558.2, arm mean 452.0 ± 113.7), with a **within-seed city bootstrap** compared against a
+**seed sd**. The protocol is byte-identical, so §52l's recorded hypothesis is **refuted**.
+**§41b's 604.5 ± 88.8 km stands.**
+
+Fixed in this pass: §13's open row **closed** with the verdict; §50 (the 260/332 sentence
+and the R²=0 crossing statement), §51 and §52l each carry the correction inline. No
+remaining occurrence of 332 describes the 128×6 baseline. **Methodological residue, which
+outlives the correction: coherence length has a 1.7× seed spread in both arms (511–687 km
+across `t39_d64`, 332–558 across `t50_S`), so no single-seed coherence length may be quoted
+without a seed sd.** Several §50 cells are single-seed.
+
+### 54h · Block B — L240 and S240: registration is FLAT at 14.2M and 240k, and both arms' loss has flattened  [SCALE · KEY RESULT · COMPLETE]
+
+`scripts/t58_blockB_extra.py`, `t58_blockB_report.py`, `t50_score.py` unchanged, plus
+`task46_a2_coherence.py` and `t53_blockE.py` unchanged. Artifacts: `runs/sep10/t58_*`,
+`runs/t50_*240*/t58_score_*.json`.
+
+**Both arms are SINGLE SEED by design.** Every cell below is read against the relevant
+seed sd — accuracy **0.0033**, registration gap **0.503** (**0.302** for the 384×8 body,
+from §46's three L60 seeds), coherence **88.8 km**, Procrustes **0.0021** — and anything
+smaller is reported as a **non-difference**. §52's C2 is the precedent: a single-seed draft
+claimed 5 of 5 behavioural measures moving and three seeds cut it to 3.
+
+**The arms.** `L240` = 384×8, 14.2M body, 240k annealed, seed 0. `S240` = 128×6 at the
+**same** horizon, which is what makes "bigger" and "longer" separable. At the time of
+writing L240 is at step **206,300** of 240,000 (gpusrv09, 1.16 it/s, stall 0.2%); its 210k
+and 240k cells are pending and the watchers will fill them.
+
+#### THE RECORDED PREDICTION HELD. Registration is flat at both ends
+
+Gap against the linear reader's own floor (−7.8016), single seed:
+
+| step | L240 (384×8) | S240 (128×6) |
+|---|---|---|
+| 30,000 | −0.563 | −1.766 |
+| 60,000 | −0.597 | −2.029 |
+| 90,000 | −0.650 | −1.944 |
+| 120,000 | −0.650 | −1.894 |
+| 150,000 | −0.673 | −1.864 |
+| 180,000 | −0.679 | −1.875 |
+| 210,000 | −0.681 | −1.860 |
+| 240,000 | **−0.682** | **−1.865** |
+| **drift per 30k** | **−0.016** | **+0.005** |
+
+Both drifts are inside §46's band (−0.018 and −0.062 per 30k at two body sizes) and both
+are **two orders of magnitude inside the 0.503 seed sd**. **0 of 14 cells reaches the
+floor**; every one is negative, i.e. still registering *worse than isotropic noise*. Under
+`krr_rbf` (Block A's admissible nonlinear reader, floor −8.0745) the same picture holds:
+L240 −4.638 → −2.811, S240 −2.544 → −2.743, never positive.
+
+**The "small model, short training" objection is closed at both ends.** 14.2M parameters
+and 240k steps do not register the regions, and the trajectory is not trending toward
+doing so. **S240 settles it on a completed arm**: over 210,000 steps its registration gap
+moves from −1.766 to −1.865 while its exam accuracy climbs 14.3 points to 0.8973.
+
+**One thing that is NOT flat, and must be labelled single-seed.** L240 sits about **1.2–1.5
+gap units above** S240 and the 128×6 baseline (−2.181 ± 0.503) at every step, and above
+§46's L60 arm (−1.530 / −1.136 / −1.731, mean **−1.466 ± 0.302**) by ~0.79 ≈ 2.6 large-arm
+seed sd. **The offset is already present at 30k** (−0.563, before any long-horizon effect),
+so it is a run-level difference, not a horizon effect, and it rests on **one seed**. It is
+also *not* evidence of a frame: −0.68 is still **below** the noise floor, so the correct
+reading is "closer to chance from below", not "better registered".
+
+#### The loss curve: BOTH 240k arms have left §46's band — the first flattening in this project
+
+⚠ **This supersedes the reading taken mid-session.** L240 was scored at step **206,000**
+while still training and read −5.13e−5 per 1k, squarely inside §46's band, and was written
+up as "has not flattened". At its **full 240,000-step horizon it has left the band too.**
+The earlier reading was correct for 206k and wrong as a statement about the arm.
+
+Slope of `train_loss` against step by OLS, per 1,000 steps, with a 95% CI, over three
+windows so the answer cannot depend on the window. §46's band is **−2.4e−5 to −1.8e−4**
+per 1k and nothing in this project had previously left it.
+
+| arm | last 20% | last 20k | last 10k |
+|---|---|---|---|
+| **L240** (384×8) | −2.11e−5 [−2.25e−5, −1.96e−5] | −7.29e−6 [−1.24e−5, −2.16e−6] | −9.24e−6 [−2.35e−5, **+5.0e−6**] |
+| | **below the band**, still falling | **below the band**, still falling | **indistinguishable from zero** |
+| **S240** (128×6) | −1.71e−5 [−1.87e−5, −1.55e−5] | **+3.4e−6 [−1.8e−6, +8.7e−6]** | **+1.0e−5 [−4.8e−6, +2.5e−5]** |
+| | **below the band**, still falling | **indistinguishable from zero** | **indistinguishable from zero** |
+
+**Both arms are below §46's band at every window.** They differ in how far along they are:
+over the final 20,000 steps **L240 is still measurably falling** (CI strictly negative, but
+at −7.3e−6 per 1k, a quarter of the band's shallow edge) while **S240 is not** (CI spans
+zero). Over the final 10,000 steps neither is distinguishable from zero.
+
+**So the honest statement is that 240k is where this training setup runs out of descent, at
+both body sizes** — and the larger body gets there later, which is the expected ordering.
+Final train loss: L240 **0.00934**, S240 **0.01118**. Steps to loss < 0.10: L240 **2,200**,
+S240 **1,800**. Both single seed.
+
+⚠ **A defect in `t50_score.py`, recorded.** Its `performance.flattened` boolean thresholds
+at &#124;slope&#124; < 1e−4 per 1k, which sits **inside** §46's band, so it returns `True`
+for ordinary ongoing descent — it fired for L240 at 206k, when that arm was still squarely
+in the band. The flag is mis-calibrated and must not be quoted; the windowed slopes above
+replace it.
+
+#### Accuracy climbs 14 points while registration does not move — the dissociation, sharpened
+
+Triplet accuracy on the frozen t28 exams by forward pass (`task46_b_ablate.score`, the
+scorer §51f used, so **0.8243 ± 0.0033** is directly comparable). Trained on: seenwin
+centres (8,569), fresh-per-batch, no example seen twice. Evaluated on: the frozen seenwin
+exam, and the frozen heldwin exam whose centres were **never trained on**.
+
+**S240 is complete, so read it first.**
+
+| step | S240 seen / held | S240 reg. gap | L240 seen / held | L240 reg. gap |
+|---|---|---|---|---|
+| 30,000 | 0.7543 / 0.7520 | −1.766 | 0.7711 / 0.7635 | −0.563 |
+| 60,000 | 0.8263 / 0.8081 | −2.029 | 0.8067 / 0.7973 | −0.597 |
+| 90,000 | 0.8299 / 0.8257 | −1.944 | 0.8413 / 0.8397 | −0.650 |
+| 120,000 | 0.8607 / 0.8485 | −1.894 | 0.8594 / 0.8592 | −0.650 |
+| 150,000 | 0.8809 / 0.8706 | −1.864 | 0.8824 / 0.8757 | −0.673 |
+| 180,000 | 0.8884 / 0.8812 | −1.875 | 0.9072 / 0.8961 | −0.679 |
+| 210,000 | 0.8921 / 0.8868 | −1.860 | 0.9128 / 0.9046 | −0.681 |
+| 240,000 | **0.8973 / 0.8903** | **−1.865** | **0.9186 / 0.9092** | **−0.682** |
+
+**Both completed arms show it. S240: accuracy rises 14.3 points — about 43 seed sd — over
+30k→240k while registration moves 0.10 gap units, a fifth of one seed sd, in the wrong
+direction. L240: accuracy rises 14.8 points to 0.9186 while registration moves 0.12 units,
+also the wrong way.** Two arms, two body sizes, the same dissociation.
+
+**Two controls make the accuracy climb real, not an artifact.** The seenwin/heldwin gap
+closes to **0.7 points** on both arms, so this is not memorisation of trained centres. And
+S240 at 60k reads **0.8263** against the 128×6 baseline's **0.8243 ± 0.0033** at the same
+horizon — a **0.6 seed sd** agreement, so the arm is the baseline until the extra training
+starts.
+
+This is the project's central dissociation in its cleanest form yet. Earlier statements of
+it compared *different models*; here it is a **single completed run**, one seed, one
+schedule, where the thing that improves and the thing that does not are read off the same
+checkpoints. The task is learned progressively and substantially better — to near 0.90 on
+centres never trained on — and the global frame is not built at any point along the way.
+
+Participation ratio and `dim_95` track accuracy rather than registration — L240 6.44 → 9.49
+and 41 → 34, S240 7.70 → 10.29 and 42 → 36 — which is the §10z result (PR is a property of
+the configuration, not of induced spatial structure) holding at 240k.
+
+#### Coherence sweep, A2 protocol unchanged
+
+R²=0 crossing, single seed, reported as a **distance** and never as a patch count (§54g d2):
+
+| step | L240 | S240 |
+|---|---|---|
+| 30,000 | 350 km | 478 km |
+| 60,000 | 420 | 476 |
+| 90,000 | 463 | 467 |
+| 120,000 | 481 | 465 |
+| 150,000 | 495 | 479 |
+| 180,000 | 497 | 487 |
+| 210,000 | 500 | 489 |
+| 240,000 | **500** | **489** |
+
+S240 is **flat within one seed sd** (478 → 489 km, against 88.8). L240 **rises 350 → 500 km**
+and then plateaus from 180k (497 / 500 / 500), about 1.7 seed sd of total movement, which is
+suggestive and single-seed. Both land **below** §41b's
+604.5 ± 88.8 km for the 128×6 baseline, S240 by 1.3 sd. Per §54g d3 this is **not** a
+competence measure and a larger number is not a better model.
+
+#### Both city diagonals — local position improves, spatial extrapolation does not
+
+Median over the five regions, `t50_score` unchanged. `city_random` interleaves fit and eval
+cities; `city_blocked` holds out a spatial block, so it is the within-region analogue of
+the extrapolation `four_fit_one` demands.
+
+| arm | step | `city_random` linear / MLP | `city_blocked` linear / MLP |
+|---|---|---|---|
+| L240 | 30,000 | +0.668 / +0.714 | −0.670 / −1.335 |
+| L240 | 180,000 | **+0.709 / +0.847** | −0.624 / −1.261 |
+| S240 | 30,000 | +0.716 / +0.768 | −0.432 / −1.197 |
+| S240 | 210,000 | **+0.771 / +0.845** | −0.482 / −0.917 |
+
+`city_random` **rises** with training on both arms and reaches +0.85 under the MLP reader —
+position is plainly there and plainly improving. `city_blocked` stays **negative
+throughout**, never approaching zero, on both arms and under both readers. The split is the
+same local-versus-global one 54d isolates for the two instruments: **what training improves
+is position readable among neighbours; what it does not build is anything that survives
+being asked about a region the reader has not seen.**
+
+#### The behavioural set at the final checkpoint — BOTH arms improve where registration does not
+
+`t53_blockE.py --unit all`, 64 windows, both arms complete. Baselines are `t39_d64` three
+seeds ± seed sd; the move is quoted in seed sd.
+
+| measure | baseline (3 seeds) | **S240** | sd | **L240** | sd |
+|---|---|---|---|---|---|
+| Procrustes vs true-travel MDS | 0.0466 ± 0.0021 | **0.0300** | −8.0 | **0.0300** | −8.0 |
+| β travel : β great-circle | 5.38 ± 0.25 | **8.84** | +14.0 | **11.60** | **+25.2** |
+| symmetry disagreement | 0.0377 ± 0.0004 | **0.0312** | −17.7 | **0.0281** | **−26.3** |
+| path precision @ ε=0.005 | 0.4251 ± 0.0036 | **0.4909** | +18.3 | **0.5171** | **+25.6** |
+| negative-eigenvalue share | 0.0750 ± 0.0022 | 0.0757 | +0.3 | 0.0768 | +0.8 |
+| triangle violation rate | 0.0323 ± 0.0013 | 0.0305 | −1.3 | 0.0291 | −2.4 |
+
+Reference points: pair-MLP null Procrustes **0.1214**, NLPIN-b **0.0413–0.0504**, untrained
+**0.9915**; truth's negative-eigenvalue share **0.079**, which both arms match.
+
+**The same four measures move on both arms, in the same direction, and further on the
+larger one.** Procrustes, the travel/great-circle β ratio, symmetry disagreement and path
+precision all clear 8 seed sd; the negative-eigenvalue share and the triangle-violation rate
+are **non-differences** on both. That two independent arms at different body sizes agree on
+*which* four move is a stronger check than either arm alone, and it is the reason this is
+reported rather than held — **though both are still single seed, and §52's C2 is the
+precedent** (a single-seed draft claimed 5 of 5 behavioural measures moving and three seeds
+cut it to 3). Two of six moving is what three seeds would have to overturn here, and the
+margins are 8–26 sd.
+
+**The dissociation is the result.** Quadrupling the horizon moves four behavioural measures
+far outside seed noise on both arms and moves **registration not at all**. The model's
+*behaviour* becomes markedly more geometry-consistent while its *table* stays below the
+noise floor for cross-region transfer. This is the same table-versus-behaviour split §47i
+and §48 found, now with training duration as the lever and with the two sides read off the
+same checkpoints.
+
+**BLOCK B IS COMPLETE.** All 16 (arm, checkpoint) cells of both arms are scored on every
+unit — registration under both readers, both exam splits, both city diagonals, PCA, the
+coherence sweep, the loss curve and the behavioural set. `runs/sep10/t58_manifest.json`
+reports **0 pending cells** and `scripts/stage_check.py` reports **OK** on all nine Task 58
+stages. L240's last four cells were produced unattended by the detached watchers after the
+session that launched them had ended, which is the arrangement working as intended.
+
+Regenerate with `python3 scripts/t58_blockB_report.py && python3 scripts/t58_manifest.py`.
+
+⚠ **One claim in this section was superseded by its own completion**, and the correction is
+recorded above rather than silently applied: L240 was written up mid-run at step 206,000 as
+"has not flattened", which was true of that checkpoint and false of the arm. See the loss
+curve subsection. **No other conclusion in 54h changed** — registration's flatness, the
+accuracy dissociation and the coherence plateau all read the same at 240k as at 180k.
+
+### 54i · Provenance, gates and two defects  [INFRASTRUCTURE]
+
+**Instrument identity.** `reader="linear"` through `t58_common.registration_cells`
+reproduces `t48_score.score_table_at`'s primary cell **bit-identically** on
+`t39_d64_transformer_seed0` — per-cell R² −9.836855 / −7.167208 / −27.051225 / −6.901101 /
+−15.682172, max |ΔR²| **0.0**. Only the estimator differs from Tasks 45–48.
+
+**Reproducibility.** Block A was run twice from a cold start — once before the frozen-frame
+subjects were added to the shared module and once after — and **84 of 84 (subject, reader)
+cells reproduce exactly**, to full float precision. The first pass is kept at
+`runs/sep10/t58_blockA_firstpass/`.
+
+**Known values, all reproduced before anything was concluded:** model registration gap
+**−2.1806** (known −2.181), NLPIN-a **+5.7274** (+5.727), NLPIN-b **−0.9600** (−0.960),
+floor **−7.8016**, T6_random raw **−7.8053**, T3_charts raw **−19.4339**, T1 **+1.0000**,
+row-norm RMS of the NLPIN-b frozen table **0.15986** (the frozen §4 reference), region file
+sha **da1ccf45741825eb**.
+
+**`grad_norm_mean` asserted before any null was reported**, from §53 Block B's cells. No
+subject is structurally zero at any site. At the embedding site: pair-MLP null **12.87**,
+`untrained` **0.0265**, trained model 2.96 / 3.17 / 3.91, NLPIN-b 4.28 / 4.55 / 3.69,
+linear pinned 39.07. The nulls are real nulls, not a plumbing artifact.
+
+**Reader admissibility enforced, not documented.** `krr_poly` reads **+0.083 at L3** on the
+linear pinned arm and is never positive above it, failing §53 Block B's gate (+0.180 at L3).
+It was scored and is reported as **INADMISSIBLE**; it carries no weight in 54a–54d. Its
+Block A numbers are the reason to keep it visible — under `krr_poly` the trained model reads
+**−8.461 ± 3.754**, which would have looked like a dramatic result from a reader that cannot
+find bearing on a known positive.
+
+**Hosts, GPUs and wall clock.** Block A: gpusrv11, 40 cores, CPU only (its GPU is
+unusable — `cudaGetDeviceCount` Error 101; torch reports `cuda.is_available() == False` and
+falls back cleanly), 21 subjects in parallel at 2 threads each, ~60 s per (subject, reader)
+for the kernel readers and ~1 s for linear. Block B scoring: gpusrv08 / gpusrv07 / gpusrv12,
+6 threads per cell. Behavioural set: gpusrv12, GPU 1, **174 s** for S240. gpusrv09 was kept
+clear throughout — it is training L240 at 1.16 it/s with **stall 0.2%**, and stall is a
+reported number.
+
+**Artifacts and schemas.** `t58.a.cell.v1`, `t58.a.subject_reader.v1`, `t58.a.report.v1`,
+`t58.a.a5.v1`, `t58.b.acc.v1`, `t58.b.reg.v1`, `t58.b.report.v1`, `t58.c.c2.v1`. Every
+required key is declared in `scripts/stage_check.py` and checked there, not here. All Block
+A and Block C stages read **OK**; Block B's pending cells read **NEVER RAN** with the
+missing files named, which is the correct state for work waiting on a checkpoint that does
+not exist yet. Every cell is appended under an exclusive `flock` with an `fsync`, so a
+session that dies mid-block leaves every completed cell readable.
+
+**Two defects found:**
+
+| # | defect | consequence | fix |
+|---|---|---|---|
+| 1 | `t50_score.py`'s `performance.flattened` thresholds at &#124;slope&#124; < 1e−4 per 1k, **inside** §46's own band of −2.4e−5 to −1.8e−4 | returns `True` for ordinary ongoing descent — it fires for L240, which is plainly still falling | flag **must not be quoted**; `t58_blockB_report.py` refits over three windows with CIs and reports all of them |
+| 2 | `stage_check.py`'s `newest()` called `.stat()` on gate paths without checking existence, while `stage_pairwise`'s status logic already tolerated a missing gate | registering any stage gated on an in-flight run's later checkpoints **crashed the whole checker** with `FileNotFoundError` instead of reporting GATE OPEN | fixed in `newest()` — skip paths that do not exist |
+
+---
+
+## §55 — Task 59: fit-set controls and fragmentation calibration  [KEY RESULT · METHOD · CORRECTIONS · PRE-REGISTERED]
+
+**Status at the time this heading was written: Block B's three training arms are running
+and NO Block A or Block B number exists.** §5 of the brief requires the interpretation to
+be fixed before the numbers are seen, so the branch table below is written first and is
+not edited afterwards. Block A0's geometry audit was in flight and its partial output
+(the first four sweep points) had been seen; nothing about a crossing point had.
+
+### 55a · PRE-REGISTERED INTERPRETATION
+
+| If | Then |
+|---|---|
+| T3 arms hold near-ceiling out to 1,546 km while the model crosses ~600 km | Fragmentation **at those scales** is ruled out as an explanation for the decay. The sweep is confirmed insensitive to that family and §41b stands. |
+| Any T3 arm crosses near 600 km | The sweep **cannot distinguish a fragmented frame from no frame**. Every claim resting on the crossing point is rescoped, and this enters §13 as a new row, not as a footnote. |
+| The crossing point moves materially under the matched control | §41b's **604.5 ± 88.8 km** is **withdrawn** and replaced by the controlled figure. |
+| T3-5 and T3-50 disagree | Report **fragment-scale dependence as a calibration curve**, not a single verdict, and state the scale at which the instrument stops discriminating. |
+
+**What a negative result here would and would not license.** T3 is ONE specific and
+unusually clean fragmentation: coherent regions, hard boundaries, exactly one rigid
+rotation each, and within a region the map is *exactly* linear (measured: per-region
+linear reader R² = 1.000000 at every k, including k=50's smallest 22-city chart). A T3
+arm that fails to cross therefore bounds **that family only**. It does not establish what
+the trained model does, and it must not be written as if it does. The model's own
+fragments, if it has any, need not be coherent, need not have hard boundaries, and need
+not be rigid motions of the truth.
+
+### 55b · A0 — WHAT VARIES ACROSS THE SPACING SWEEP  [MEASURED]
+
+`scripts/t59_blockA0.py`, reproducing `task46_a2_coherence.sweep_point`'s fold
+construction exactly (same `folds_at` clamp, same rng 4242, same `MAX_FOLDS=6` pick, same
+≥40-city region filter, same `len(fit)≥20 / len(ev)≥2` fold filter). Subjects
+`t39_d64_transformer_seed{0,1,2}`, region file `t43_region.npz`@`da1ccf45741825eb`,
+V=9,521. Artifact `runs/sep12/t59_A0.json`. 85.1 s.
+
+The sweep's own ladder reproduces: **30.7 / 211.8 / 401.8 / 810.4 / 1,545.6 km** against
+the requested 31 / ~200 / ~402 / ~810 / ~1,546.
+
+| design | k | nearest-fit km | N_fit | N_eval | hull km² | 500 km occ | train R² | test R² |
+|---|---|---|---|---|---|---|---|---|
+| city_random | 5 | 30.7 | 1,523.4 | 380.8 | 4.684e7 | 0.967 | 0.7711 | +0.7480 |
+| city_blocked | 1100 | 57.9 | 2,063.4 | 3.7 | 5.443e7 | 1.000 | 0.7702 | +0.5638 |
+| city_blocked | 450 | 71.6 | 2,033.3 | 5.5 | 5.010e7 | 0.999 | 0.7698 | +0.6012 |
+| city_blocked | 175 | 111.8 | 1,996.9 | 10.9 | 5.065e7 | 0.998 | 0.7697 | +0.3781 |
+| city_blocked | 100 | 145.0 | 1,919.7 | 21.5 | 4.959e7 | 0.995 | 0.7694 | +0.5931 |
+| city_blocked | 52 | 211.8 | 1,873.6 | 30.6 | 4.867e7 | 0.992 | 0.7695 | +0.4514 |
+| city_blocked | 15 | 401.8 | 1,779.9 | 124.3 | 4.602e7 | 0.951 | 0.7715 | +0.3189 |
+| city_blocked | 5 | 810.4 | 1,523.4 | 380.8 | 4.058e7 | 0.821 | 0.8001 | −0.1946 |
+| city_blocked | 2 | 1,545.6 | 952.1 | 952.1 | 2.178e7 | 0.525 | 0.8677 | −1.2549 |
+
+**Plainly, which quantities vary and by how much.** Across the swept range:
+
+| quantity | min → max | factor |
+|---|---|---|
+| nearest-fit distance (the intended axis) | 30.7 → 1,545.6 km | ×50.4 |
+| **N_fit** | 952 → 2,063 | **×2.17** |
+| N_eval | 3.7 → 952.1 | ×256.3 |
+| fit-set convex hull area | 2.178e7 → 5.443e7 km² | ×2.50 |
+| 500 km grid occupancy over populated land | 0.525 → 1.000 | ×1.90 |
+| train R² | 0.7694 → 0.8677 | ×1.13 (rises) |
+
+**N_fit is NOT constant, so the premise of the coverage-only reading fails.** Per region
+the shrinkage is the same factor, not a pooling artefact — r0 3,886→1,946, r1 2,455→1,230,
+r2 828→416, r3 1,081→542, r4 1,253→628, i.e. almost exactly ×2 in every region, because
+the largest-block point (k=2) holds out half of each region by construction.
+
+**Train R² rises rather than falls** (0.7694 → 0.8677) as spacing grows. Every cell is
+well inside range, so no cell in this sweep is void under §13's rule; and the test decay
+is therefore not a failure of the fit. It also means the shrinking fit set is *easier* to
+fit, which is the opposite of the naive "less data hurts" story and is why the count
+control has to be run rather than argued about.
+
+### 55c · THE CONTROL CHOSEN, AND WHY ONLY ONE  [DECISION]
+
+**Chosen: match COUNT.** Every fit set is subsampled to the smallest configuration's
+N_fit, computed PER REGION (r0 1,946 / r1 1,230 / r2 416 / r3 542 / r4 628), 5 draws per
+spacing. Rationale, in the order that decided it:
+
+1. **Count is what the decision rule points at.** The brief's rule was: if N_fit is
+   already constant, match coverage instead. It is not constant — it moves ×2.17, and by
+   a near-identical factor inside every region. The "less data" confound is live and is
+   the one the control must kill.
+2. **Coverage is not independently controllable against this axis — it is the axis.**
+   Median nearest-fitted distance and 500 km grid occupancy are two measurements of the
+   same hole. If occupancy over populated land were ~1.0, every eval city would sit in a
+   500 km cell containing a fitted city and the nearest-fit distance could not exceed
+   ~500 km. The observed pair (occ 0.525, nf 1,546 km) is forced. So "hold coverage fixed
+   while sweeping spacing to 1,546 km" has no admissible construction, and running it as
+   a second arm would produce a fit set that is not at the spacing it claims.
+3. Count is separable in exactly the way coverage is not: 952 cities can be scattered
+   (small nearest-fit) or a contiguous half-region (large nearest-fit). Holding it fixed
+   therefore isolates the spacing axis rather than collapsing it.
+
+Coverage is **reported as an uncontrolled residual** at every spacing rather than
+matched, and any conclusion that turns on it is stated as such. This is the "name the
+choice and the reason" the brief asks for; both controls were NOT run.
+
+### 55d · BLOCK B ARMS — inventory, construction, and the gradient assertion  [METHOD]
+
+**Inventory first, as the brief asks: NO trained T3 arm existed.** T3 has only ever been
+scored as a frozen table (§45 Stage 0, §48 `t48_score`, §53 Block D, §58). The trained
+pinned arms on disk are `t46sp` (linear), `t56_NLPINa` and `t57_NLPINb` (×3 seeds each).
+So all three T3-k arms are new and none could be reused.
+
+**Regions.** `task43_crossregion.Frame.region_labels` is already parameterised by k —
+`KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(xyz)` — so **T3-20 and
+T3-50 required no change to any builder**, only a different region array.
+`scripts/t59_mkregions.py` makes that call and asserts that k=5 reproduces
+`t43_region.npz`@`da1ccf45741825eb` **bit-for-bit**, which is what licenses "identical
+code path". Artifact `runs/sep12/t59_regions.json`.
+
+| k | min | median | max | regions < 40 cities | region file sha |
+|---|---|---|---|---|---|
+| 5 | 831 | 1,256.0 | 3,892 | 0 | `da1ccf45741825eb` (the frozen file) |
+| 20 | 62 | 405.0 | 1,275 | 0 | `4d79239b2cc51ae9` |
+| 50 | 22 | 190.5 | 429 | 1 | `83a81bbfe3a7eb53` |
+
+**k=50 was kept, and the "too small to fit a rotation stably" test is answered
+empirically rather than by a rule of thumb.** The per-region rotation in
+`frames.table_charts` is **drawn, not fitted** (`_random_rotation(rot)`), so cluster size
+cannot destabilise the construction itself. What could fail is reading it back, and that
+is measured: the **per-region linear reader recovers every chart at R² = 1.000000 at every
+k, including k=50's smallest 22-city chart**. One of fifty regions falls below the
+40-city floor that `transfer_blocked`/`frames.diagonal` use, covering 22 of 9,521 cities
+(0.23%). No substitution was needed.
+
+**Construction.** `scripts/t59_t3pin.py`, exactly ONE change from `task46_pin.build`
+(§42's `subspace_pinned`), the same one-change discipline `t56_nlpin.build` follows:
+`S = normalise(X @ R.T)` becomes `S = normalise(table_charts(X, R, region))`, with
+`table_charts` **unmodified** and called at `SYN_SEED=7`, the same call
+`t58_common.get_table("T3_charts")` makes. T3's per-region rotation acts in the 3-D
+coordinate space *before* the lift through R, so the frame still lies in **span(R), a
+fixed 3-D subspace** — the pin is the global (64,3) basis, ndim 2, §42's exactly. T3 is a
+**fragmented** frame, not a curved one, which is what makes it the right foil for NLPIN-b.
+
+| arm | row-norm RMS | signal frac | frame resid | span(R) resid | global linear R² | per-region linear R² (min) |
+|---|---|---|---|---|---|---|
+| T3-5 | 0.15986 | 0.9000 | 3.16e−16 | 2.80e−16 | +0.4622 | 1.000000 |
+| T3-20 | 0.15986 | 0.9000 | 3.14e−16 | 2.91e−16 | +0.0691 | 1.000000 |
+| T3-50 | 0.15986 | 0.9000 | 3.16e−16 | 2.87e−16 | +0.1124 | 1.000000 |
+
+**The builder diff, as required.** No diff to `frames.table_charts` and none to
+`Frame.region_labels`. The only new code is the arm builder (`t59_t3pin.py`, derived from
+`task46_pin.py`) and the region maker. `scripts/t59_t3pin_run.sh` differs from
+`t57_nlpinb_run.sh` in comments, the `k`-vs-`tag` argument name and the log directory
+only — **the `train_fresh.py` invocation is byte-identical**.
+
+**One guard fired and is recorded because it worked.** The first launch set
+`WORKERS=12` to fit three arms on a 40-core host. `train_fresh.py` refused: that makes
+**three** real config-diff entries against the baseline where at most 2 are allowed, and
+worker count is not a free knob — the example stream is generated per worker. The arms
+were moved to the 80-core host at the baseline's `WORKERS=20` instead, giving the required
+2-entry diff (`model.embed_init`, `model.embed_pin`). This is the §13 "not the ablation it
+claims to be" check doing its job.
+
+**THE §13 GRADIENT ASSERTION — PASSED, read from `history.json`, not from a log.**
+`scripts/t59_gradcheck.py`, artifact `runs/sep12/t59_gradcheck.json`:
+
+| arm | grad_norm @ step 100 | grad_norm min | grad_norm_embed min | train loss |
+|---|---|---|---|---|
+| T3-5 | **6.3230** | 0.5857 | **0.39751** | 1.3533 → 0.0588 |
+| T3-20 | **0.6952** | 0.4431 | **0.15581** | 1.3541 → 0.0555 |
+| T3-50 | **0.7468** | 0.4326 | **0.11528** | 1.3619 → 0.0570 |
+
+Non-zero at step 100 on every arm, and the **embedding** gradient is non-zero at every
+diagnostic step, so the pinned table is receiving gradient in its free complement rather
+than being silently frozen whole. `ALL_PASS = True`.
+
+### 55e · T3-5 IS DEGENERATE AS A FRAGMENTATION TEST — the charts ARE the folds  [CORRECTIONS · KEY RESULT]
+
+Measured before any T3-5 number is interpreted, because it changes what every previous
+T3 result meant.
+
+| k | charts per scoring fold (median) | chart diameter km (median) | chart RMS radius km |
+|---|---|---|---|
+| 5 | **1.0** | 8,616 | 2,133 |
+| 20 | 4.0 | 4,022 | 1,004 |
+| 50 | 10.0 | 2,218 | 547 |
+
+**T3-5's chart partition is `t43_region.npz` — the SAME partition the coherence sweep
+holds its folds out of.** The median number of charts falling inside one scoring region
+is exactly **1.0**. So inside every fold T3-5 is a *single rigid rotation of the truth*,
+which a linear reader inverts exactly, and the sweep reads **R² = 1.0000 at all nine
+spacings with train R² = 1.0000** (T3-5 and the pure `T3_charts` table alike).
+
+**This retracts the standing reading of T3, not its arithmetic.** §13 carries "T3 — an
+independent random rigid rotation of true coordinates per region, i.e. literal local
+charts — reads +1.000 under the blocked split, indistinguishable from T1", and §41b's
+ladder uses T3 as the calibration point for "a fragmented frame is still read as
+coherent". The +1.000 is correct and reproduces here. What it measures is **not** that
+this instrument is blind to fragmentation; it is that the instrument is blind to
+fragmentation **whose boundaries coincide with its own fold boundaries** — a condition
+that holds for T3-5 by construction and for nothing the model is likely to do. Five
+regions was not merely an arbitrary choice; it was *the same five* as the scoring
+partition, which is the one choice that makes the test vacuous.
+
+### 55f · Block A — THE INSTRUMENT REPRODUCES BEFORE IT IS TRUSTED  [METHOD · CONFIRMATION]
+
+`scripts/t59_blockAB.py --draws 1 --no-match` is the §41b/§53-Block-D protocol with the
+control switched off. Run on the three baseline seeds, it must return the published
+numbers or nothing downstream means anything:
+
+| reader | seed0 | seed1 | seed2 | mean ± seed sd | published |
+|---|---|---|---|---|---|
+| `linear` | 510.8 | 687.3 | 615.4 | **604.5 ± 88.8** | 604.5 ± 88.8 (§41b) |
+| `krr_rbf` | 593.0 | 611.3 | 723.1 | **642.4 ± 70.4** | 642.4 ± 70.4 (§54d) |
+| `mlp_reg` | 675.5 | 657.2 | 760.9 | **697.8 ± 55.4** | 697.8 ± 55.4 (§54d) |
+
+Exact on all three readers and all nine per-seed values. So "the crossing moved under the
+control" is a within-path comparison here, not a comparison against a different script.
+
+**One artifact-hygiene note, recorded because it nearly produced a wrong answer.**
+`runs/sep09/t57_blockD/cells_model_seed*_curves.jsonl` holds `linear` crossings of
+488.6 / 688.7 / 599.3 (mean 592.2), which do NOT match §41b. Those are the SUPERSEDED
+pre-fix cells (`alpha=100.0`); the authoritative ones are the `linfix_*` shards
+(`alpha=74.057`), which give 510.8 / 687.3 / 615.4 exactly. Both live in the same
+directory under near-identical names and `stage_check.py` registers them as two separate
+stages. Anyone re-deriving §41b from that directory must read `linfix_`, not `cells_`.
+
+### 55g · Block A — THE CROSSING POINT UNDER THE MATCHED COUNT CONTROL  [KEY RESULT]
+
+`scripts/t59_blockAB.py`, count matched per region to the smallest fit block that region
+attains anywhere in the sweep (targets r0 1,491 / r1 1,113 / r2 289 / r3 407 / r4 411),
+5 independent subsamples per spacing, city bootstrap 300×. Artifacts
+`runs/sep12/t59_blockAB/*_curves.jsonl`, assembled in `runs/sep12/t59_report.json`.
+
+**The control does what it claims.** Pooled N_fit across the nine spacings goes from
+952 → 2,063 (**×2.17**) uncontrolled to 742 → 807 (**×1.087**) controlled. The residual
+8.7% is regional *composition*, not imperfect matching: per fold the count is exactly the
+region's target (`N_fit_min` = 289 at every point, region 2's target), but the tiny
+regions drop folds at the finest spacings when `len(ev) < 2`, which reweights the pooled
+mean. Draw-to-draw spread in R² is 0.003–0.06 at every point except the 1,546 km extreme
+(0.20), so the subsample is not a material source of noise.
+
+| reader | unmatched (3-seed mean) | **matched** | shift | one seed sd | published |
+|---|---|---|---|---|---|
+| `linear` | 604.5 ± 88.8 | **597.1 ± 84.2** | −7.4 km | 84.2 | 604.5 ± 88.8 |
+| `krr_rbf` | 642.4 ± 70.4 | **600.6 ± 64.5** | −41.9 km | 64.5 | 642.4 ± 70.4 |
+| `mlp_reg` | 697.8 ± 55.4 | **668.1 ± 77.9** | −29.8 km | 77.9 | 697.8 ± 55.4 |
+
+**§41b's 604.5 ± 88.8 km STANDS.** Every shift is well inside one seed sd under its own
+reader, and all three move in the same direction and by a similar small amount. The
+fit-set-size confound A0 found is **real but not load-bearing**: removing it costs the
+crossing point 7–42 km against a seed sd of 65–84. Reader invariance also survives the
+control — 597 / 601 / 668 against the published 605 / 642 / 698.
+
+### 55h · Block B — THE FRAGMENTATION CALIBRATION CURVE  [KEY RESULT]
+
+All numbers matched-count. `init` = the arm's own frozen `E_init`; `trained` = the same
+arm after 60k steps with the frame pinned throughout (§55d's gradient assertion passed).
+
+| subject | charts/fold | `linear` | `krr_rbf` | `mlp_reg` | train R² median |
+|---|---|---|---|---|---|
+| **T1** — one global frame | — | none | none | none | 1.000 / 1.000 / 0.997 |
+| T3-5 frozen | 1.0 | none | none | none | 1.000 / 1.000 / 0.999 |
+| T3-5 trained | 1.0 | none | none | none | 1.000 / 1.000 / 0.994 |
+| T3-20 frozen | 4.0 | **582 [570–597]** | 940 [936–944] | 896 [891–901] | 0.785 / 0.999 / 0.973 |
+| T3-20 trained | 4.0 | 828 [819–837] | 966 [957–972] | 930 [922–936] | 0.963 / 1.000 / 0.986 |
+| T3-50 frozen | 10.0 | *66 — VOID* | **591 [585–598]** | 464 [459–467] | 0.759 / 0.998 / 0.933 |
+| T3-50 trained | 10.0 | **502 [487–510]** | **474 [464–480]** | **503 [493–512]** | 0.951 / 1.000 / 0.982 |
+| **T6** — random rows | — | *none — VOID* | *none — VOID* | *none — VOID* | 0.014 / 0.158 / 0.126 |
+| NLPIN-b trained | — | 952 [942–963] | 1014 [1005–1022] | 911 [902–921] | 0.961 / 1.000 / 0.988 |
+| pair-MLP null | — | 862 [857–868] | 583 [574–593] | 839 [829–847] | 0.908 / 0.989 / 0.972 |
+| **model, 3 seeds** | — | **597 ± 84** | **601 ± 65** | **668 ± 78** | 0.87 / 0.99 / 0.97 |
+
+**The instrument does NOT separate a fragmented frame from the model.** Three cells land
+on the model's crossing with a valid train fit: T3-20 frozen at **582 km** under `linear`
+against the model's **597 ± 84**; T3-50 frozen at **591 km** under `krr_rbf` against
+**601 ± 65**; T3-50 trained at **474–503 km** under all three against **597 / 601 / 668**.
+None of those differences is resolvable against the seed sd.
+
+**Where the instrument stops discriminating, stated as the brief asks.** The discriminating
+window is narrow and sits between 1 and 4 charts per scoring fold, i.e. between chart
+diameters of ~8,600 km and ~4,000 km. At 1 chart/fold the test is vacuous (§55e). At
+4 charts/fold the frozen frame is already indistinguishable from the model under the
+linear reader. At 10 charts/fold (~2,200 km charts) the trained arm is indistinguishable
+under **all three** readers. Beyond that the linear reader cannot fit its own training
+data (T3-50 frozen, train R² median 0.288, min 0.078 — VOID), so the instrument returns
+nothing rather than something wrong.
+
+**Void cells, and which are real.** `T6_random` under all three readers (train R²
+0.014–0.158) — that IS the floor's definition, not a defect, and its "none
+(below_floor)" carries no coherence information. `T3k50_init|linear` (train R² median
+0.288) — a genuine systematic failure, so its 66 km is **withdrawn, not reported as a
+short coherence length**. `T3_charts|mlp_reg` is flagged on a **single** non-converged
+fold (min −0.170) against a median train R² of 0.990–0.997; the flag is honest but the
+cell is not systematically broken, and it is the only one of T3-5's nine cells that
+crosses at all.
+
+### 55i · The frozen/trained delta, and it runs OPPOSITE to NLPIN-b's  [KEY RESULT]
+
+| arm | reader | frozen → trained crossing | ΔR² at 402 km |
+|---|---|---|---|
+| T3-5 | `linear` / `krr_rbf` / `mlp_reg` | none → none | −0.000 / −0.037 / −0.051 |
+| T3-20 | `linear` | 582 → **828** (+246 km) | **+0.245** |
+| T3-20 | `krr_rbf` / `mlp_reg` | 940 → 966 / 896 → 930 | −0.129 / −0.148 |
+| T3-50 | `linear` | 66 (void) → **502** | **+0.500** |
+| T3-50 | `krr_rbf` | 591 → 474 (−117 km) | −0.380 |
+| T3-50 | `mlp_reg` | 464 → 503 (+39 km) | +0.005 |
+
+**Training makes a fragmented frame read as MORE coherent, not less — under the linear
+reader, dramatically so.** T3-50's linear crossing goes from an unfittable 66 km to a
+valid 502 km, and T3-20's from 582 to 828 km. The mechanism is available from the
+construction: the pin freezes only 3 of 64 dimensions, and the trained free complement
+carries the model's own globally-organised content, which a linear reader can lean on
+where the fragmented frame alone defeats it.
+
+**This is the opposite sign to §53/§54c**, where training cost a *curved* frame its
+entire readable structure (NLPIN-b's trained arm fell to ~72–76% of the pinned arm's R²
+and acquired a finite crossing where the frozen table had none). So the frozen/trained
+delta is **not a single effect with one sign**: training masks fragmentation and exposes
+curvature. Any argument that treats "frozen vs trained" as one correction is wrong.
+
+**One number of §54d's moves materially under the control, and it strengthens §54d.**
+NLPIN-b trained, `krr_rbf`: **731 km uncontrolled → 1,014 km controlled** (+283 km),
+while its `linear` and `mlp_reg` barely move (942→952, 935→911). §54d reads "under
+`krr_rbf` a provably complete curved frame crosses at 731 km against the model's
+642 ± 70 — inside one seed sd" and concludes the discrimination is weak. Under the count
+control that comparison becomes **1,014 against 601 ± 65**, which is NOT inside one seed
+sd. §54d's conclusion that the sweep discriminates weakly **at that cell** is therefore
+an artifact of the uncontrolled fit set and is withdrawn; the rest of §54d stands.
+
+### 55j · WHICH PRE-REGISTERED BRANCH FIRED  [PRE-REGISTERED · VERDICT]
+
+Against §55a, written before any Block A/B number existed.
+
+**Branch 1 — "T3 arms hold near-ceiling to 1,546 km while the model crosses ~600" —
+DID NOT FIRE.** Only T3-5 holds, and §55e shows T3-5 cannot test the hypothesis because
+its charts *are* the scoring folds. Every non-degenerate T3 arm crosses.
+
+**Branch 2 — "any T3 arm crosses near 600 km" — FIRED.** T3-20 frozen crosses at
+**582 km** under `linear` against the model's **597 ± 84**, with a valid train fit
+(median 0.785). T3-50 frozen crosses at **591 km** under `krr_rbf` against **601 ± 65**
+(train R² 0.998). T3-50 trained crosses at **474–503 km** under all three readers.
+**The coherence sweep cannot distinguish a fragmented frame from no frame** at chart
+scales of ~4,000 km and below. This is a §13 row, not a footnote, and is entered there.
+
+**Branch 3 — "the crossing point moves materially under the matched control" — DID NOT
+FIRE.** Shifts of −7.4 / −41.9 / −29.8 km against seed sds of 84.2 / 64.5 / 77.9.
+**§41b's 604.5 ± 88.8 km is NOT withdrawn.**
+
+**Branch 4 — "T3-5 and T3-50 disagree" — FIRED.** They disagree maximally: T3-5 never
+crosses under any reader, T3-50 trained crosses at 474–503 km under all three. Reported
+above as a calibration curve over chart scale (§55h), with the non-discriminating window
+named, rather than as a single verdict.
+
+**THE SCOPE LIMIT, restated as the brief requires.** T3 is one specific and unusually
+clean fragmentation — coherent regions, hard boundaries, exactly one rigid rotation each,
+and *exactly* linear within a region (per-region reader R² = 1.000000 at every k). What
+Task 59 establishes is a bound on **this instrument**: the sweep's crossing point does not
+separate that family from the model once the fragments are smaller than the scoring folds.
+It establishes **nothing about what the trained model actually does**, and must not be
+written as if it does. The model's fragments, if it has any, need not be coherent, need
+not have hard boundaries, and need not be rigid motions of the truth. A negative result
+about T3 bounds T3.
+
+**What survives, and what it is now worth.** §41b's number stands as a *measurement*, and
+it is reproducible to the decimal across three readers and two code paths. What it cannot
+be used for is the inference it has been carrying: "the model has no global frame beyond
+~600 km" does not follow, because a frame that is globally complete but fragmented at
+4,000 km reads the same. That inference was already narrowed by §50, §54e and §13's
+fixed-subspace row; this closes the remaining gap by exhibiting the confound rather than
+arguing about it.
+
+### 55k · Infrastructure, provenance and the standing requirements  [INFRASTRUCTURE]
+
+**(trained-on, evaluated-on) on every cell.** Carried in each curve's `provenance` block:
+`trained_on` = the t28 shared corpus for the model, pair-MLP, NLPIN-b and T3-k trained
+arms, `none` for T1 / T6 / T3-k frozen / T3_charts; `evaluated_on` = held-out blocks of
+the `t43_region.npz` k=5 partition. Every cell also carries `region_sha`, `split_rng`,
+`d_embed`, `km_per_unit`, `V`, the reader, the protocol and the `count_targets` used.
+
+**Training.** 3 arms × 60k steps on gpusrv10 (80 cores, 4 GPUs), one GPU each, 20 workers
+each at the baseline's value. Launched 02:30:18; `ckpt_final.pt` mtimes **07:05:53 /
+07:03:49 / 07:07:28**, i.e. 4.53–4.59 h of wall clock after launch and freshly written,
+not reused (§45 A7). `exit_code` 0 and `complete: True` on all three manifests. Generator
+stall 0.59% / 0.78% / 0.60% — the 80-core host was the right call; the rejected 40-core
+plan would have put 63 processes on 40 cores.
+
+**Scoring.** 17 jobs × (9 spacings × 3 readers × 5 draws) across gpusrv01/02/05/06/07/12/09
+at `OMP_NUM_THREADS=6`, two per host. The three trained arms were dispatched by
+`scripts/t59_watch_trained.sh`, a `setsid`-detached poll loop written **because** of §13's
+"a gated analysis stage runs once its gate passes — it does not, and nothing noticed".
+It fired at 07:07, scored all three arms, and regenerated the gradcheck, the report and
+`stage_check` at 07:36 — hours after the session that launched it had gone quiet. §48's
+failure mode did not recur.
+
+**Completeness, asserted not assumed.** `t59_report.json` carries `complete: true` and
+`missing_cells: []` over **42 of 42** (subject, reader) curves. This check lives in the
+report rather than in `stage_check.py` on purpose: `stage()` verifies that a shard EXISTS
+and is current, and each job appends its first reader's curve long before the other two
+land, so the stage reads OK on a third-finished file. Existence is not completeness.
+
+**Gated stages all fired.** `stage_check.py` reads **OK** on all seven Task 59 stages
+(`t59 regions`, `t59 pin tables`, `t59 A0 audit`, `t59 AB frozen`, `t59 AB trained`,
+`t59 gradcheck`, `t59 report`). No HOLLOW. The one non-OK stage in the whole checker is
+`t57 B pinned_seed0` (STALE), which predates this task and is untouched by it.
+
+**Workers and memory.** Start: gpusrv11 40 cores / 503 GB (4 GB used), gpusrv10 idle.
+Peak: gpusrv10 68 processes at load 63/80 and 36 GB/250 GB; the five scoring hosts at
+load ~3/20 and 1–4 GB each. End: **zero** Task 59 processes on all nine hosts (verified
+with `ps -u ... | grep`, not `pgrep -f`, which self-matches the probing command and
+reported a spurious 2 everywhere), all four gpusrv10 GPUs at 0 MiB, load ≤0.16
+everywhere. No orphans to kill.
+
+**Results read from artifacts only** — `runs/sep12/t59_A0.json`,
+`runs/sep12/t59_regions.json`, `runs/sep12/t59_gradcheck.json`,
+`runs/sep12/t59_blockAB/*_curves.jsonl`, `runs/sep12/t59_report.json`. `check_runs.py`
+was not consulted; per-arm progress during the run was read from `history.json`, and the
+final numbers exclusively from the curve shards.
+
+**Schemas.** `t59.ab.cell.v1`, `t59.ab.curve.v1`, `t59.grad.v1`, `t59.report.v1`, plus
+the A0 and regions artifacts, all registered in `scripts/stage_check.py` with
+`require_keys`.
+
+**New code.** `scripts/t59_mkregions.py`, `t59_t3pin.py`, `t59_t3pin_run.sh`,
+`t59_launch_all.sh`, `t59_blockA0.py`, `t59_blockAB.py`, `t59_launch_AB.sh`,
+`t59_watch_trained.sh`, `t59_gradcheck.py`, `t59_report.py`; `stage_check.py` extended.
+No change to `swm/frames.py`, `swm/readers.py`, `swm/probes.py`,
+`task46_a2_coherence.py` or `task43_crossregion.py` — the sweep protocol and the T3
+construction are imported, not re-specified.
+
+
+## §56 — Task 60: the depth curve recomputed, calibrated, and gated  [KEY RESULT · METHOD · CORRECTIONS · PRE-REGISTERED · IN PROGRESS]
+
+**Status at the time this heading was written: Block A's first sites are scored, the two
+new T6 training arms are at step ~2,000 of 60,000, and NO Block B L4 cell exists** —
+`grep '"site": "L4"' runs/sep13/t60_cells/{T1,T3k50,NLPINb}_trained.jsonl` returns zero
+rows at the moment of writing. The brief fixes the interpretation before the numbers are
+seen, so 56a is written first and is not edited afterwards.
+
+### 56a · PRE-REGISTERED INTERPRETATION
+
+| If | Then |
+|---|---|
+| T6 reads within one seed sd of the model at L4 under the `linear` reader | The depth curve **does not discriminate**. Every claim resting on it is withdrawn, Block D is pointless, and this becomes a §13 row of the same kind as Task 59's T3-5. |
+| At least one calibration subject reads **materially below** the model at L4 under `linear` | The curve discriminates. **Block D fires.** |
+| Every subject including T6 reads near the model | Curve degenerate; spend the night on the Block B grid at more depths instead of Block D. |
+| The untrained transformer reads high at L4 on the centroid-subtracted target | Much of the model's rise is **architectural** — mixing without learning — not learned geometry. |
+| `pos_vs_setmean` and `source_rel_xyz` give near-identical R² at L4 | The two targets are **not separable**; the centroid result must be reported as source-relative geometry, which is much closer to "the model does the task" than to "the model builds a map". |
+
+**The gap is reported, not read.** §11a/§11b read the linear/nonlinear gap as a
+diagnostic of how the information is laid out. That reading is too crude and is not used
+here: a large gap is ambiguous between (i) the model storing position nonlinearly and
+using it, (ii) information present but unused, and (iii) the probe supplying the
+computation. This pass reports both readers and the gap, and draws no conclusion from
+the gap alone.
+
+### 56b · THE T6 DESIGN DECISION, MADE BEFORE THE NUMBERS  [METHOD]
+
+The brief asks for "T6 (random rows), trained", on the rationale that its embedding rows
+carry no position, so any rise across depth is produced by attention mixing and the
+target's construction rather than learned geometry.
+
+**That rationale is not delivered by the ladder's usual pin, and saying so afterwards
+would have been unfalsifiable.** `train.py`'s `--embed-pin` freezes only span(R) — **3 of
+64 dimensions** — and leaves the other 61 **free**. An arm built that way learns position
+in the free complement exactly as the baseline does, reads at the baseline, and closes
+the Block D gate for a construction reason. That is §55e's failure mode exactly: a
+control made vacuous by a construction choice nobody checked.
+
+So **both** arms were built and both are reported (`scripts/t60_t6pin.py`):
+
+| arm | pin | what it bounds |
+|---|---|---|
+| **T6-perm** | f=0.900, **3 of 64** dims. `S = normalise(X[perm] @ R.T)` — ONE change from `task46_pin.build`: the city→position assignment is SHUFFLED. | "no GIVEN frame, same pin budget." Matched to T1 / T3-50 / NLPIN-b in every other respect. |
+| **T6-frozen** | **64 of 64** dims. `P = frames.table_random(...)`, asserted **bit-identical** to `t58_common.get_table("T6_random")`; `R = random_R(64,64)` so `E ← E − (E R)Rᵀ + P` collapses to `E ← P`. | "no position in the embedding **at all**", for all 60k steps. The brief's stated floor. |
+
+Build witnesses: T6-perm row-norm RMS **0.15986** (the ladder's), signal fraction
+**0.900**, frame residual **3.1e−16**, global linear reader on TRUE coordinates
+**+0.00031** (chance) and on the PERMUTED coordinates **1.000000**. T6-frozen
+`pin_is_identity_on_full_space` **5.5e−15**, linear reader on true coordinates
+**+0.00033**. Both assertions are in the builder and both fired.
+
+**What T6 does NOT bound, stated now rather than after the fact.** Even with the table
+frozen whole, the *body* is free to learn to decode a random 64-d code per city into
+whatever the task needs. So "no position to find" is **not** what either arm establishes.
+T6-frozen bounds *no position handed to the model in the embedding*; the untrained
+transformer bounds *architecture without learning*. Neither is an absolute floor on what
+the residual stream can contain, and the report must not read them as one.
+
+### 56c · OPERATING POINT AND PROVENANCE  [SETUP]
+
+Corpus `cities_cities15000_wdedup_pop50000.parquet`, V=**9,521**, n=250, r=3,000 km, k=6,
+W=50, `winlocal`, α=19.0247, `--shared-run t28`, d_embed=64, body 128×6.
+**(trained-on, evaluated-on)** for every cell: trained on the **t28 fresh-per-batch
+stream** at the operating point; evaluated on **`t28_heldwin`** — the frozen
+held-out-window eval set, 425 windows / 90,000 destination tokens after the cap.
+Sites: `embedding` (the residual stream at layer 0, already projected to d_model=128)
+and `L1…L6`. Readers: `linear` (RidgeCV) and `mlp` (MLPRegressor 128×128), both exactly
+`swm.probes._fit_model`. Every site wider than 128 is PCA'd to 128 **fitted on the fit
+tokens only** — §11a's width confound, without the eval leakage that fitting on all
+tokens would introduce. All ten subjects are read at **one `site_sha` = `342a70461b1300a9`**,
+asserted per subject in `t60_collect.py`; a mismatch refuses to score.
+
+**Old-corpus column.** Every number in the existing write-up (transformer 0.265 → 0.752
+by L4; pair-MLP 0.341 → 0.101; leakage 0.944 → 0.082; untrained −0.30; ECEF L4 linear
+0.296 / MLP 0.676) was measured at **V=2,092 under the old water rule**, alongside the
+retired 0.8824 headline and the 0.4460 set-blind ceiling. It is carried below **only** as
+an "old corpus" column and none of it is asserted at this operating point until Block A
+reproduces it.
+
+### 56d · BLOCK C — THE CENTROID TARGET IS NOT SEPARABLE FROM SOURCE-RELATIVE GEOMETRY  [KEY RESULT]
+
+`scripts/t60_blockC.py`, artifact `runs/sep13/t60_blockC.json`; the c4 arm is
+`t60_probe.py --targets source_rel_xyz`, i.e. the **Block A code path with one argument
+changed**, so the comparison is within-instrument.
+
+**c3 — how the source is drawn, read from the sampler and quoted.** Uniform, with no
+centrality weighting anywhere in the chain:
+
+| what | `src/swm/generate.py` | code |
+|---|---|---|
+| window centre | :245 | `centre = int(self.centres[self.rng.integers(len(self.centres))]` |
+| window radius | :248 | `radius = float(np.exp(self.rng.uniform(np.log(self.cfg.radius_km_lo),` |
+| set size | :292 | `n = int(self.rng.integers(self.cfg.n_min, self.cfg.n_max + 1))` |
+| set members | :294 | `rows = self.rng.choice(pool, size=n, replace=False)` |
+| **the source** | **:309** | **`source = int(self.rng.integers(n))`** |
+
+**c1 — the centroid does NOT sit near the source.** 425 held-out windows:
+
+| quantity | median | IQR | full range |
+|---|---|---|---|
+| source-to-centroid | **1,389 km** | 822 – 1,889 | 124 – 3,656 |
+| typical member-to-centroid (per-window median) | 1,361 km | 1,075 – 1,596 | 757 – 2,162 |
+
+Ratio of medians **1.021**: the source sits at essentially the distance from the centroid
+that any set member does, which is exactly what a uniform draw predicts. **0.0%** of
+windows put the source within 100 km of the centroid. So the "the centroid is secretly
+the source" version of the confound is **refuted**.
+
+**c2 — but the two targets overlap heavily as vectors.** Centroid displacement
+`x − centroid` against source displacement `x − x_source`: pooled per-axis correlation
+**0.698 / 0.732 / 0.661**, mean cosine **0.579**, per-window cosine median **0.571**, and
+source displacement predicts centroid displacement at **R² = 0.488**. Roughly half the
+variance is shared — geometrically distinct, not independent.
+
+**c4 — and the instrument cannot tell them apart at all.** 3 model seeds, identical path:
+
+| site | `linear` src-rel | `linear` centroid | Δ | `mlp` src-rel | `mlp` centroid | Δ |
+|---|---|---|---|---|---|---|
+| embedding | +0.052 | +0.101 | **−0.049** | +0.164 | +0.322 | **−0.158** |
+| L1 | +0.420 | +0.433 | −0.013 | +0.961 | +0.951 | +0.010 |
+| L2 | +0.481 | +0.444 | +0.037 | +0.979 | +0.957 | +0.022 |
+| L3 | +0.473 | +0.413 | +0.060 | +0.978 | +0.945 | +0.032 |
+| L4 | +0.453 | +0.387 | +0.065 | +0.977 | +0.929 | +0.048 |
+| L5 | +0.442 | +0.368 | +0.074 | +0.975 | +0.918 | +0.057 |
+| L6 | +0.444 | +0.361 | +0.083 | +0.974 | +0.915 | +0.059 |
+
+**VERDICT: not separable.** The two targets differ by R² 0.49 as *vectors* and by at most
+**0.083** (`linear`) / **0.059** (`mlp`) as *probe scores* at any in-context site. Per the
+brief's pre-registered rule, the centroid result must therefore be reported as
+**source-relative geometry** — much closer to "the model does the task" than to "the
+model builds a map". From L2 onward the source-relative target reads **higher**, and the
+gap **widens monotonically with depth** (+0.037 → +0.083 under `linear`, +0.022 → +0.059
+under `mlp`): as the computation proceeds the residual stream becomes relatively better at
+the source-relative geometry the task actually requires and relatively worse at the
+centroid-relative geometry the probe was designed to read. The depth curve's own gradient
+points away from the map reading.
+
+The one site where they genuinely separate is the **embedding** (0.052 vs 0.101 linear,
+0.164 vs 0.322 MLP), and that separation is in the direction §11 predicted and for the
+reason it gave: the embedding is a pure function of city identity and cannot know which
+token was tagged source.
+
+### 56e · THE IDENTITY FLOOR — the "honest column" carries a large no-model floor  [KEY RESULT · CORRECTIONS]
+
+**Found by looking at a cell that should have been boring.** The pair-MLP null's INPUT
+site is literally `[e_source ; e_dest]` — a pure function of the two city identities, with
+no set information of any kind. At the old corpus it read **0.341** on the
+centroid-subtracted target. At V=9,521 it reads **+0.950** (`mlp`). That is not a null.
+
+Two no-model references, on TRUE coordinates, through the Block A path, city-disjoint
+folds (`city_identity`, `city_plus_source`):
+
+| reference (no model at all) | `linear` | `mlp` |
+|---|---|---|
+| set composition only (other set members' mean) vs **absolute** position | +0.905 | +0.905 |
+| set composition only vs **centroid-subtracted** | +0.007 | +0.027 |
+| **true xyz of the token's city** vs centroid-subtracted | **+0.143** | **+0.408** |
+| **true xyz of (token city, source city)** vs centroid-subtracted | **+0.538** | **+0.821** |
+
+**Centroid subtraction removes leakage from SET COMPOSITION — and it does, completely
+(0.905 → 0.027). It does not remove IDENTITY leakage, and nothing in §11 noticed the
+difference.** The mechanism is immediate once stated: the source is a uniformly-drawn set
+member (56d, c3), so `x_source` is a **one-sample estimate of the set centroid**. Knowing
+the two identities therefore gets you `x − x_source ≈ x − centroid` — and c2's measured
+R² of source displacement on centroid displacement is **0.488**, which is the linear
+reference's **0.538** to within the reader's slack. The two measurements are the same
+fact seen from two directions.
+
+**What this does to the depth curve's headline.** §11 reads the rise as city-specific
+positional content being assembled in context, against an implicit floor of zero. The
+floor is not zero:
+
+| | embedding | L1 | L4 |
+|---|---|---|---|
+| model, `mlp` (3-seed mean) | +0.322 | +0.951 | (pending) |
+| **no-model identity floor**, `mlp` | +0.408 (city only) | +0.821 (city+source) | +0.821 |
+| model, `linear` (3-seed mean) | +0.101 | +0.433 | (pending) |
+| **no-model identity floor**, `linear` | +0.143 (city only) | +0.538 (city+source) | +0.538 |
+
+Under the **linear** reader the model sits **below** the no-model floor at every site
+measured so far. Under **`mlp`** the model clears it by ~**0.13** at L1, not by the ~0.65
+the raw curve suggests. The correct reference for the *embedding* site is the city-only
+row (the embedding cannot know which token is the source); the correct reference from L1
+on is the city+source row, because that is the first thing attention makes available.
+
+This is a §13 row, and it is entered as one: **"The centroid-subtracted target is the
+honest column; set identity is constant within a set, so it cannot help."** — true of set
+composition, **false of city identity**, and the quantity it was protecting is inflated by
+a floor of 0.54 (linear) / 0.82 (`mlp`) that no model had to earn.
+
+### 56f · BLOCK A — THE DEPTH CURVE RECOMPUTED AT V=9,521  [KEY RESULT · CORRECTIONS]
+
+3 model seeds, the parameter-matched pair-MLP null, and an untrained transformer; seven
+sites; both readers; 90,000 destination tokens from 425 held-out windows; 3 city-disjoint
+folds; city bootstrap 300×. Artifacts `runs/sep13/t60_cells/*.jsonl`, assembled in
+`runs/sep13/t60_report.json`. N_fit 20,000 tokens / ~6,347 cities, N_eval 10,000 tokens /
+~3,174 cities per fold, every cell. Train R² is in the table and **no Block A cell is
+VOID** except the untrained rows, which are discussed below.
+
+**Centroid-subtracted target, 3-seed mean, against the old corpus:**
+
+| site | old `mlp` (V=2,092) | **new `mlp`** | old `linear` | **new `linear`** | verdict |
+|---|---|---|---|---|---|
+| embedding | +0.265 | **+0.322** | +0.066 | **+0.101** | reproduces |
+| L1 | +0.676 | **+0.951** | +0.243 | **+0.433** | **moves up** |
+| L2 | +0.689 | **+0.957** | +0.284 | **+0.444** | **moves up** |
+| L3 | +0.728 | **+0.945** | +0.279 | **+0.413** | **moves up** |
+| L4 | +0.752 | **+0.929** | +0.300 | **+0.387** | **moves up** |
+| L5 | +0.722 | **+0.918** | — | **+0.368** | moves up |
+| L6 | +0.715 | **+0.921** | +0.275 | **+0.357** | moves up |
+
+**The SHAPE is withdrawn.** §11 reports "rising then flat", peaking at L4. At this
+operating point the curve rises steeply to **L1–L2 and then declines monotonically** —
+0.957 (L2) → 0.929 (L4) → 0.920 (L6) under `mlp`, 0.444 (L2) → 0.387 (L4) → 0.357 (L6)
+under `linear`. **L4 is not the peak and never was at this corpus**; every prior statement
+that picks L4 out as the site where position is maximal is picking a site that is already
+past the maximum. The three seeds agree on this (peak at L1 or L2 in 3/3 under both
+readers).
+
+**The untrained control — the brief's key question — answers cleanly.** Old: −0.30, site
+unclear. New, at **every** site on the centroid-subtracted target:
+
+| untrained | embedding | L1 | L2 | L3 | L4 | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| `linear` | −0.005 | −0.002 | −0.002 | −0.002 | **−0.001** | −0.002 | −0.000 |
+| `mlp` | −0.302 | −0.370 | −0.281 | −0.279 | **−0.238** | −0.159 | −0.130 |
+
+**It does NOT read high at L4, so the rise is not architectural.** An untrained
+transformer with fully active attention extracts nothing about centroid-relative position
+at any depth. (Its train R² of 0.02 under `linear` and 0.31–0.44 under `mlp` against
+negative test scores is over-fitting, not a failed fit — the more flexible reader fits
+*better* on train and generalises *worse*, which is the opposite signature.) The old
+−0.30 reproduces almost exactly at the embedding (−0.302) and in sign everywhere.
+
+**But the untrained model DOES read absolute position from mixing alone** — `linear`
+**+0.638 / +0.630** at L1 / L4 on `position_xyz` against +0.404 at the old corpus. That is
+the set-composition leakage the centroid subtraction exists to remove, and it is larger
+here than it was. Centroid subtraction removes it: the untrained rows above are the proof.
+
+**THE PAIR-MLP NULL IS NO LONGER A NULL.** Old: 0.341 → 0.101, "it discards position as
+it computes". New:
+
+| pair-MLP null (SET-BLIND) | input `[e_src;e_dst]` | h1 | h2 | h3 |
+|---|---|---|---|---|
+| `mlp`, old corpus | +0.341 | +0.354 | +0.245 | +0.101 |
+| **`mlp`, V=9,521** | **+0.950** | **+0.934** | +0.681 | +0.499 |
+| `linear`, V=9,521 | +0.162 | +0.216 | +0.199 | +0.136 |
+
+The **decline with depth reproduces** (0.950 → 0.499). The **level does not**: its INPUT
+site — a pure function of `(source_id, dest_id)` with **no set information whatsoever** —
+already scores **+0.950**, which is the transformer's **peak** (L1 +0.951, L2 +0.957). Its
+embedding table reads `position_xyz` at **+0.9967** on held-out cities: a set-blind
+pairwise model trained on distances has done classical MDS and recovered a near-perfect
+global map, while scoring **0.540** adversarial triplet accuracy — near chance on the task
+the map is supposed to serve. (Task accuracy, heldwin adversarial: model seeds 0.817 /
+0.816 / 0.811; T1 0.792; T3-50 0.829; NLPIN-b 0.786; pair-MLP **0.540**.)
+
+**So the §11 contrast "the transformer rises, the set-blind control declines" survives as
+a statement about SHAPE and fails as a statement about LEVEL.** The control declines from
+a value the transformer never exceeds. Combined with 56e, the reading that the depth curve
+shows a map being *assembled in context* has no support here: the transformer's rise from
+the embedding (+0.322) to L1 (+0.951) is the token gaining access to the **source's
+identity**, and a model that is handed both identities at its input and never sees the set
+reaches the same +0.950 immediately.
+
+### 56g · BLOCK B — THE CALIBRATION LADDER  [KEY RESULT]
+
+Same code path, same sites, same folds, same bootstrap — `t60_probe.py` with a different
+`--subject`. T6 is still training at the time this paragraph is written.
+
+**L4, `linear` reader — the gate cell:**
+
+| subject | test R² | 95% CI | train R² | Δ vs model, in seed sd |
+|---|---|---|---|---|
+| **model, 3 seeds** | **+0.387 ± 0.014** | — | 0.39–0.41 | — |
+| T1 (perfect global frame) | **+0.883** | [+0.880,+0.885] | 0.885 | **+34.9** |
+| T3-50 (fragmented, ~547 km charts) | +0.387 | [+0.380,+0.394] | 0.399 | **+0.006** |
+| NLPIN-b (complete curved frame) | +0.389 | [+0.382,+0.395] | 0.394 | **+0.116** |
+| T6-frozen / T6-perm | *training* | | | |
+
+**At L4 the instrument separates T1 and nothing else.** A fragmented frame and a complete
+curved frame both land on the model to within **0.12 seed sd** — the same failure Task 59
+found for the coherence sweep, now reproduced in a second instrument on the same two foils.
+
+**At L1, where the curve actually peaks, it does discriminate — and the model reads
+LOWEST of every trained arm:**
+
+| L1, `linear` | T1 **+0.932** | NLPIN-b **+0.594** | T3-50 **+0.539** | model **+0.433 ± 0.030** |
+|---|---|---|---|---|
+
+So the ladder is ordered and well separated at L1 (T1 > NLPIN-b > T3-50 > model, every
+gap outside the seed sd) and collapsed at L4. **Any calibration of this instrument must
+be done at the site being quoted**, and L4 is the worst site in the curve for it.
+
+**The discriminating power of the depth curve DECAYS WITH DEPTH, and is gone by L4.**
+Ladder minus model, in units of the model's own 3-seed sd, at every site:
+
+| `linear` | embedding | L1 | L2 | L3 | **L4** | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| model mean | +0.101 | +0.433 | +0.444 | +0.413 | **+0.387** | +0.368 | +0.361 |
+| seed sd | 0.021 | 0.029 | 0.020 | 0.007 | 0.014 | 0.012 | 0.016 |
+| T1 | +6.8 σ | +17.3 σ | +24.3 σ | +67.3 σ | **+34.9 σ** | +41.5 σ | +30.4 σ |
+| T3-50 | +2.6 σ | +3.7 σ | +1.4 σ | +1.0 σ | **+0.0 σ** | +0.6 σ | +0.5 σ |
+| NLPIN-b | +4.7 σ | +5.6 σ | +2.7 σ | +3.5 σ | **+0.1 σ** | +0.2 σ | −0.1 σ |
+
+| `mlp` | embedding | L1 | L2 | L3 | **L4** | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| model mean | +0.322 | +0.951 | +0.957 | +0.945 | **+0.929** | +0.918 | +0.915 |
+| T1 | +4.3 σ | +2.8 σ | +5.6 σ | +9.5 σ | **+5.2 σ** | +4.6 σ | +6.9 σ |
+| T3-50 | +2.8 σ | +1.6 σ | +0.6 σ | +2.3 σ | **+1.7 σ** | +1.9 σ | +2.8 σ |
+| NLPIN-b | +3.8 σ | +1.9 σ | +2.1 σ | +3.4 σ | **+2.7 σ** | +2.9 σ | +4.5 σ |
+
+Under `linear` the two realistic foils are **3.7 σ and 5.6 σ above the model at L1** and
+**0.0 σ and 0.1 σ at L4**. The instrument has its discriminating power at the *shallow*
+sites and loses it exactly where §11 and this brief both point. Under `mlp` every subject
+including the model is compressed into 0.92–0.99, where separations of 1–3 σ are being
+read off a ceiling.
+
+**So the site the depth curve has always been quoted at is the worst site in it.** This is
+not a claim about the model; it is a measurement of the instrument, and it holds whatever
+T6 does.
+
+### 56h · T6, AND THE GATE  [KEY RESULT · PRE-REGISTERED BRANCH FIRES]
+
+Both arms trained to 60,000 steps and both are **valid subjects**, which has to be
+established before their numbers mean anything:
+
+| arm | heldwin adv. acc | grad@step100 | grad min | embed grad min | train loss | pin residual max | ckpts | all mtimes after launch 02:22:14 |
+|---|---|---|---|---|---|---|---|---|
+| T6-frozen | **0.6632** | 0.4371 | 0.2400 | 0.18508 | 1.345 → **0.0334** | 2.63e−07 | 13 | **yes** (02:39:54 – 05:44:16) |
+| T6-perm | **0.8137** | 1.0024 | 0.0940 | 0.06399 | 1.362 → **0.0170** | 2.12e−07 | 13 | **yes** (02:47:40 – 06:57:39) |
+
+`t60_gradcheck.json`, `ALL_PASS = True`. Neither arm is a failed run, and neither L4 cell
+is VOID (train R² 0.391 and 0.412). T6-perm matches the baseline on the task (0.814 vs
+0.817 / 0.816 / 0.811); T6-frozen, with a random table frozen for all 60k steps, still
+reaches **0.663** — well above the 0.5 floor, so the body does learn to decode a random
+code, exactly as 56b warned it could.
+
+**THE GATE CELL — L4, `linear`:**
+
+| subject | test R² | 95% CI | train R² | Δ vs model, in seed sd | within 1 sd? |
+|---|---|---|---|---|---|
+| **model, 3 seeds** | **+0.3873 ± 0.0142** | — | 0.39–0.41 | — | — |
+| T1 ceiling | +0.8826 | [+0.8804,+0.8846] | 0.885 | +34.85 | no |
+| T3-50 fragmented | +0.3874 | [+0.3803,+0.3944] | 0.399 | **+0.01** | **yes** |
+| NLPIN-b curved | +0.3890 | [+0.3823,+0.3952] | 0.394 | **+0.12** | **yes** |
+| **T6-frozen** | **+0.3809** | [+0.3740,+0.3877] | 0.391 | **−0.45** | **yes** |
+| **T6-perm** | **+0.3966** | [+0.3891,+0.4052] | 0.412 | **+0.65** | **yes** |
+
+**THE PRE-REGISTERED T6 BRANCH FIRES, ON BOTH ARMS.** 56a: *"if T6 reads within one seed
+sd of the model at L4 under the `linear` reader, the depth curve does not discriminate,
+every claim resting on it is withdrawn."* T6-frozen is at **−0.45 sd** and T6-perm at
+**+0.65 sd**. Nothing reads materially below the model, so **`materially_below = []` and
+the gate returned `DO NOT FIRE`. Block D was correctly NOT run** — the decision, its rule
+and its numbers are in `runs/sep13/t60_report.json` under `gate`, and `stage_check.py`
+registers the stage as GATE OPEN against that recorded decision rather than as a stage
+that was skipped.
+
+**A model handed NO positional information reads the same as the trained model at L4.**
+T6-frozen's embedding is a frozen isotropic random code, bit-identical to the T6 table
+§48/§55/§58 scored; the pin held at 2.6e−07 for 60,000 steps; it cannot contain position
+and never could. At L4 under `linear` it is **indistinguishable** from the trained model.
+
+### 56i · BUT THE CURVE DOES DISCRIMINATE — JUST NOT WHERE IT IS QUOTED  [KEY RESULT]
+
+The full T6 curves show the gate cell is the *worst* cell, not a fair summary:
+
+| `linear` | embedding | L1 | L2 | L3 | **L4** | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| model (3-seed mean) | +0.101 | +0.433 | +0.444 | +0.413 | **+0.387** | +0.368 | +0.361 |
+| **T6-frozen** | −0.006 | +0.025 | +0.164 | +0.313 | **+0.381** | +0.418 | +0.406 |
+| T6-frozen, in seed sd | **−5.2** | **−14.2** | **−13.8** | **−13.5** | **−0.5** | **+4.3** | **+2.9** |
+| T6-perm, in seed sd | +1.1 | +1.0 | +0.6 | +0.8 | +0.7 | +1.6 | +1.2 |
+
+| `mlp` | embedding | L1 | L2 | L3 | **L4** | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| model (3-seed mean) | +0.322 | +0.951 | +0.957 | +0.945 | **+0.929** | +0.918 | +0.915 |
+| **T6-frozen** | −0.325 | −0.084 | +0.453 | +0.800 | **+0.856** | +0.883 | +0.874 |
+| T6-frozen, in seed sd | **−43.2** | **−79.9** | **−78.1** | **−30.3** | **−6.5** | −2.5 | −4.3 |
+| T6-perm, in seed sd | +1.3 | +0.7 | +0.1 | +0.1 | +0.7 | +0.7 | +1.1 |
+
+Three things follow, and they are not the same thing.
+
+1. **The instrument has real power at L1–L3 and loses it by L4.** T6-frozen is
+   **−14.2 σ** (`linear`) and **−79.9 σ** (`mlp`) below the model at L1, and −0.5 σ /
+   −6.5 σ at L4. Together with 56g's ladder (T3-50 +3.7 σ, NLPIN-b +5.6 σ at L1, both
+   +0.0/+0.1 σ at L4), the picture is consistent across all four foils: **the depth curve
+   discriminates at the shallow sites and is saturated at the deep ones.**
+2. **The rise across depth is reproduced by an arm with no geometry to read.** T6-frozen
+   climbs −0.006 → +0.381 (`linear`) and −0.325 → +0.856 (`mlp`) across depth. So "position
+   becomes available with depth" is **not** evidence that a stored map is being read out;
+   a model that provably has no map builds the same readable quantity out of set
+   co-occurrence and the task.
+3. **By L5 the no-geometry arm reads HIGHER than the trained model** (+4.3 σ, +2.9 σ under
+   `linear`). This is the §13 anti-correlation again — "the NULL reads FURTHER under four
+   of six readers", and the probe-error and UMAP-purity results before it. A fourth
+   instrument now shows the same sign.
+
+**T6-perm is flat against the model at every site** (+0.1 to +1.6 σ). A frame that is
+geometrically identical to T1 but positionally meaningless, pinned at the same budget,
+costs the model **nothing** anywhere in the curve — so what T1 buys (up to +17 σ at L1) is
+the *correspondence to true coordinates*, not the presence of a clean frame.
+
+### 56j · VERDICT  [SUMMARY]
+
+- **Does the depth curve survive calibration?** **At L4, no.** A fragmented frame, a
+  complete curved frame, a shuffled frame and a *frozen random table with no position in
+  it at all* are all within 0.65 seed sd of the trained model. Every claim that rests on
+  the L4 value is withdrawn. **At L1–L3, yes** — all four foils separate there by 1.0–79.9
+  σ, and that is where the curve should have been read all along.
+- **Is the centroid target separable from source-relative geometry?** **No.** ≤0.083 R²
+  apart at any in-context site, while differing by R² 0.49 as vectors; the gap widens with
+  depth *in favour of* source-relative. The result must be reported as source-relative
+  geometry.
+- **Block D** did not run, by the pre-registered gate, on the numbers above.
+
+---
+
+## §57 — Task 61: the gradient walk calibrated, and causal consumption at L1  [KEY RESULT · METHOD · CORRECTIONS · PRE-REGISTERED]
+
+*Written as results land. §51 b3's metric-scaling walk is the project's primary depth
+evidence and had never been run against a foil; Tasks 58, 59 and 60 each calibrated an
+instrument and each found it degenerate at the site it was being quoted at. This section
+records what happened when the walk was put through the same ladder.*
+
+### 57a · OPERATING POINT AND PROVENANCE  [SETUP]
+
+Corpus `cities_cities15000_wdedup_pop50000.parquet`, V=**9,521**, n=250, r=3,000 km,
+k=6, W=50, `winlocal`, α=19.0247, `--shared-run t28`, d_embed=64, body 128×6.
+**(trained-on, evaluated-on)** is carried per subject in `scripts/t61_common.py` and
+written into every artifact:
+
+| subject | trained on | evaluated on |
+|---|---|---|
+| model seed 0/1/2 (`t39_d64_transformer_seed{0,1,2}`) | t28 fresh-per-batch stream @ operating point | `t28_heldwin` |
+| untrained (`torch.manual_seed=12345`) | **not trained** | `t28_heldwin` |
+| T1 (`t46sp_transformer_seed0`) | t28 stream, embed pinned to the global linear frame (3/64) | `t28_heldwin` |
+| T3-50 (`t59_T3k50_transformer_seed0`) | t28 stream, embed pinned to the k=50 per-chart frame (3/64) | `t28_heldwin` |
+| NLPIN-b (`t57_NLPINb_transformer_seed0`) | t28 stream, embed pinned to the curved frame (3/64) | `t28_heldwin` |
+| T6-frozen (`t60_T6frozen_transformer_seed0`) | t28 stream, embed frozen **whole** to a random table (64/64) | `t28_heldwin` |
+| T6-perm (`t60_T6perm_transformer_seed0`) | t28 stream, embed pinned to a city-shuffled T1 frame (3/64) | `t28_heldwin` |
+| pair-MLP null (`t39_d64_pairmlp_seed0`) | t28 stream @ operating point (set-blind) | `t28_heldwin` |
+
+`runs/t46sp_shared/eval_heldwin.npz` is byte-identical to
+`data/examples/t28_heldwin/shard_00000.npz` on `city_ids`, `source_pos` and `valid`, and
+agrees to 0.0 on `log_dist` and `gc_km` at every **valid** entry (the arrays differ only
+where both hold NaN). The three model seeds are additionally scored on `seenwin`, which
+is §51 b3's own eval set, for the reproduction check.
+
+Artifacts: `runs/sep14/t61_blockA/*.json` (one file per subject × eval set, so
+re-running one cell cannot delete the others — §13's `t51_blockB` manifest clobber),
+assembled into `runs/sep14/t61_blockA_table.json` and `runs/sep14/t61_sigma.json`.
+600 windows × 40 destinations = **24,000 pairs per subject per site**, separation range
+10.3 – 12,829 km (p5–p95 341 – 5,546 km), identical across sites and subjects by
+construction.
+
+### 57b · THE INSTRUMENT, AND TWO THINGS ABOUT ITS SITES THAT HAVE TO BE SAID FIRST  [METHOD]
+
+**The site names collide across tasks and the collision is load-bearing.**
+
+| `t55_blockB.py` (§51) | what it is | `t60_common.py` (§56) |
+|---|---|---|
+| `embed` | E_tok, the 64-d embedding-table row | *no analogue* |
+| `L0` | `proj(E_tok) + source_vec`, d_model=128 | **`embedding`** |
+| `L1…L6` | residual stream after each encoder layer | `L1…L6` |
+| `final` | after the output LayerNorm | *no analogue* |
+
+So §51's headline "−0.792 at the embedding" is the **64-d table row**, and Task 60's
+"embedding" is the **projected residual stream**, which §51 calls `L0` and reports at
+−0.646. Both site sets are scored here and the gate is evaluated on both.
+
+**The gradient walk cannot be read at L6 at all, and this is structural.** The head is
+position-wise, so `pred[j]` depends on `h_final[j]` alone. The source slot can influence
+`pred[j≠source]` only if an **attention layer still lies between them**. After the last
+encoder layer there is none, so `d(pred)/d(h_L6[source])` is **identically zero by
+construction** — measured at `grad_norm_mean = 0.0000e+00` for every subject, at `L6` and
+at `final`. The brief's "seven sites, as in Task 60" is therefore not available to this
+instrument: the walk has seven **different** readable sites (`embed`, `L0`, `L1…L5`)
+where the depth probe has seven (`embedding`=L0, `L1…L6`). §51 b3's published table stops
+at L5 for this reason and did not say so. **A depth claim made from the walk and a depth
+claim made from the probe are not claims about the same seven sites.**
+
+**The §13 gradient assertion fired on every cell.** `corpus.valid` is the TARGET mask
+(it excludes the source); passing it as a pad mask zeroes `d(pred)/d(source)` at every
+site *silently*, producing exactly the flat profile a null produces. `grad_norm_mean` is
+asserted non-zero before any slope is reported and is in every artifact:
+model 2.55–3.39e+00 at `embed` and 1.00–1.30e−01 at `L1`; untrained 2.34e−02 / 4.73e−03;
+T1 3.43e+01 / 3.42e−01; T6-frozen 1.60e+01 / 9.44e−01; pair-MLP 1.15e+01. No cell was
+silently zero. The two structural zeros are flagged as structural, not as measurements.
+
+**A second degenerate case, new here.** The pair MLP's last hidden site `h3` feeds a
+single `Linear(→1)`, so `d(pred)/d(h3)` is that layer's weight vector for *every* pair,
+`||grad||` is constant, and the "slope 0.000, R² nan" it returns is an identity rather
+than a reading. Flagged as `structurally_constant` and not quoted as a slope.
+
+### 57c · §51 b3 REPRODUCES — 7 OF 7 SITES  [CONFIRMATION]
+
+Same eval set (`seenwin`), same regressor (the model's own predicted distance), 3-seed
+mean, at 600 windows × 40 targets against §51's 40 × 24:
+
+| site | §51 b3 published | (sd) | here | (sd) | Δ | within one sd? |
+|---|---|---|---|---|---|---|
+| `embed` | −0.792 | 0.027 | **−0.798** | 0.021 | −0.006 | yes |
+| `L0` | −0.646 | 0.032 | **−0.649** | 0.029 | −0.003 | yes |
+| `L1` | −0.931 | 0.077 | **−0.946** | 0.071 | −0.015 | yes |
+| `L2` | −0.984 | 0.003 | **−0.999** | 0.019 | −0.015 | yes |
+| `L3` | −1.020 | 0.060 | **−1.028** | 0.059 | −0.008 | yes |
+| `L4` | −1.182 | 0.121 | **−1.181** | 0.125 | +0.001 | yes |
+| `L5` | −1.351 | 0.237 | **−1.356** | 0.244 | −0.005 | yes |
+
+**Every published figure reproduces, largest deviation 0.015.** The walk exists, is
+front-loaded at the first encoder layer, crosses −1.000 between L2 and L3, and overshoots
+to −1.36 at L5. On `heldwin` the same profile holds and is slightly steeper
+(−0.822 → −1.431). This is one of the few instruments in this project to reproduce
+without qualification, and it should be recorded as such.
+
+### 57d · THE REGRESSOR — §51 REGRESSED ON THE MODEL'S OWN PREDICTION, AND IT BARELY MATTERS  [METHOD]
+
+§51 b3 regressed `log‖∇ log d̂‖` on the model's **predicted** distance, which is partly
+self-referential: a subject whose predictions are unrelated to the world can still
+manufacture a slope against its own output. The brief specifies **true separation**. All
+three regressors are computed in every cell. For the trained subjects they agree to
+~0.02 (model, `heldwin`, 3-seed mean):
+
+| regressor | `embed` | `L0` | `L1` | `L2` | `L3` | `L4` | `L5` |
+|---|---|---|---|---|---|---|---|
+| true travel label | −0.809 | −0.641 | −0.943 | −1.003 | −1.043 | −1.209 | −1.403 |
+| great circle | −0.807 | −0.639 | −0.940 | −1.000 | −1.040 | −1.205 | −1.399 |
+| model's prediction (§51's) | −0.822 | −0.652 | −0.960 | −1.021 | −1.061 | −1.234 | −1.431 |
+
+**The choice does not move any conclusion for a trained subject.** It moves the untrained
+control completely, which is 57e. Everything below is on the **true travel label** unless
+marked.
+
+### 57e · THE UNTRAINED ROW WAS NEVER A SLOPE  [CORRECTIONS]
+
+§51 b3: *"The untrained control never walks: −0.257, −0.188, −0.125, −0.124, −0.127,
+−0.135, −0.148 across the same sites — flat and far from −1 at every depth."* The
+direction of that reading survives and its **numbers do not**:
+
+| untrained | `embed` | `L0` | `L1` | `L2` | `L3` | `L4` | `L5` |
+|---|---|---|---|---|---|---|---|
+| slope on **true separation** | +0.001 | +0.001 | −0.001 | −0.001 | −0.001 | −0.001 | −0.001 |
+| **fit R²** | 0.000 | 0.000 | 0.001 | 0.002 | 0.002 | 0.002 | 0.002 |
+| slope on the model's own prediction (§51's regressor) | −0.149 | −0.156 | −0.131 | −0.083 | −0.071 | −0.078 | −0.092 |
+| **fit R²** | 0.001 | 0.001 | 0.002 | 0.001 | 0.001 | 0.001 | 0.001 |
+
+Against true separation the untrained transformer's gradient norm carries **no log-log
+relation at all**: slope 0.001, R² 0.000, over 24,000 pairs. The published −0.257 → −0.148
+is what the self-referential regressor returns on a subject whose own predictions are
+noise — and at **R² = 0.001** it was void under this task's own fit-quality rule either
+way. The conclusion "the walk is a property of training, not of the architecture" is
+**strengthened**: the untrained control is not weakly walking, it is measuring nothing.
+Every other cell in this task has fit R² **0.56 – 0.86**; the seven untrained rows are the
+only cells below the 0.05 floor.
+
+### 57f · BLOCK A — THE LADDER  [KEY RESULT]
+
+Slope on true separation, `heldwin`, 24,000 pairs per cell, 95% CI from a **300× window
+bootstrap** (the window, not the pair, is the unit of independence: gradients inside one
+window share a source token, a set and a forward pass).
+
+| subject | `embed` | `L0` | `L1` | `L2` | `L3` | `L4` | `L5` |
+|---|---|---|---|---|---|---|---|
+| **model seed 0** | −0.797 | −0.670 | −0.996 | −0.987 | −1.122 | −1.180 | −1.437 |
+| **model seed 1** | −0.821 | −0.659 | −0.975 | −1.019 | −1.029 | −1.089 | −1.123 |
+| **model seed 2** | −0.809 | −0.595 | −0.859 | −1.005 | −0.977 | −1.358 | −1.650 |
+| **model 3-seed mean** | **−0.809** | **−0.641** | **−0.943** | **−1.003** | **−1.043** | **−1.209** | **−1.403** |
+| model seed sd | 0.012 | 0.041 | 0.074 | 0.016 | 0.074 | 0.137 | 0.265 |
+| untrained | +0.001 | +0.001 | −0.001 | −0.001 | −0.001 | −0.001 | −0.001 |
+| T1 (perfect linear frame) | −0.966 | −0.820 | −0.929 | −0.923 | −0.844 | −1.215 | −1.212 |
+| T3-50 (fragmented ~547 km) | −0.716 | −0.618 | −0.956 | −0.947 | −0.945 | −0.910 | −1.267 |
+| NLPIN-b (complete curved) | −0.693 | −0.589 | −0.942 | −0.915 | −0.913 | −0.945 | −1.383 |
+| **T6-frozen (NO position)** | **−0.819** | **−0.818** | **−0.792** | **−0.781** | **−0.801** | **−0.859** | **−1.231** |
+| T6-perm (scrambled frame) | −0.735 | −0.582 | −0.895 | −0.873 | −1.014 | −1.275 | −1.401 |
+| pair-MLP null (`embed`) | −0.915 | *set-blind: h1 −0.922, h2 −0.528, h3 structurally constant* | | | | | |
+
+Fit R² 0.56 – 0.86 in every cell above except the untrained row (0.000 – 0.002, VOID).
+Full CIs, fit R², N and separation ranges are in `runs/sep14/t61_blockA_table.json`.
+
+**In units of the model's own 3-seed sd** (and these σ must be read with §39b's standing
+caution — a standard error from n=3 carries ~40% relative error itself, and the L2 column
+divides by an sd of 0.016):
+
+| ladder − model, in seed sd | `embed` | `L0` | `L1` | `L2` | `L3` | `L4` | `L5` |
+|---|---|---|---|---|---|---|---|
+| untrained | +67.8 | +15.8 | +12.7 | +62.5 | +14.2 | +8.8 | +5.3 |
+| T1 (perfect linear frame) | −13.2 | −4.4 | **+0.2** | +5.0 | +2.7 | **−0.0** | **+0.7** |
+| T3-50 (fragmented) | +7.7 | **+0.6** | **−0.2** | +3.5 | +1.3 | +2.2 | **+0.5** |
+| NLPIN-b (curved) | +9.7 | **+1.3** | **+0.0** | +5.5 | +1.8 | +1.9 | **+0.1** |
+| **T6-frozen (NO position)** | **−0.8** | **−4.4** | **+2.0** | **+13.9** | **+3.3** | **+2.6** | **+0.6** |
+| T6-perm (scrambled) | +6.2 | **+1.4** | **+0.6** | +8.1 | **+0.4** | **−0.5** | **+0.0** |
+
+### 57g · THE GATE — IT FIRES, AND NOT FOR A FLATTERING REASON  [PRE-REGISTERED BRANCH]
+
+The brief, before any number was seen: *"run Block B only if T6-frozen's slope profile
+differs from the model's by more than 2 seed sd at a majority of sites."*
+
+| site | model mean | seed sd | T6-frozen | Δ | Δ in seed sd | >2 sd? |
+|---|---|---|---|---|---|---|
+| `embed` | −0.809 | 0.012 | −0.819 | −0.010 | −0.84 | no |
+| `L0` | −0.641 | 0.041 | −0.818 | −0.177 | **−4.36** | **YES** |
+| `L1` | −0.943 | 0.074 | −0.792 | +0.151 | **+2.04** | **YES** |
+| `L2` | −1.003 | 0.016 | −0.781 | +0.223 | **+13.88** | **YES** |
+| `L3` | −1.043 | 0.074 | −0.801 | +0.242 | **+3.29** | **YES** |
+| `L4` | −1.209 | 0.137 | −0.859 | +0.350 | **+2.56** | **YES** |
+| `L5` | −1.403 | 0.265 | −1.231 | +0.172 | +0.65 | no |
+
+**5 of 7 > 3.5 — the gate FIRES and Block B runs.** It fires robustly: dropping the
+marginal `L1` cell (+2.04 σ, on a seed sd carried mostly by seed 2) still leaves 4 of 7,
+still a majority. On the brief's alternative site set (Task 60's `L0…L6`, of which `L6` is
+structurally unreadable) it is 5 of 6. **This is the first calibration gate in Tasks 58–61
+to open.**
+
+**What it does NOT license, stated now rather than after the fact.**
+
+1. **T6-frozen still walks.** −0.819 → −1.231 is an excursion of **0.41** against the
+   model's 0.59. A model whose embedding provably contains no position, frozen bit-exact
+   for 60,000 steps, still produces a metric slope that moves two thirds as far and still
+   crosses −1.000 by L5. What separates it from the model is *where* it starts and how
+   fast it moves, not whether it moves at all. "The metric is assembled with depth"
+   remains true of an arm with no map, exactly as §56i found for the depth curve.
+2. **The ceiling is not separable from the model at the sites that matter.** T1 — a
+   provably perfect global linear frame — sits at **+0.2 σ (L1), −0.0 σ (L4), +0.7 σ (L5)**.
+   The walk cannot distinguish the trained model from a model handed a perfect map at
+   three of the seven sites, and it puts T1 *further from −1* than the model at L3
+   (−0.844 against −1.043).
+3. **A fragmented frame and a complete curved frame are both inside 2 σ nearly everywhere.**
+   T3-50 and NLPIN-b exceed 2 σ only at `embed` (+7.7, +9.7) and `L2` (+3.5, +5.5). So the
+   walk inherits the Task 59 / Task 60 failure for those two foils at most sites; what it
+   adds is a floor arm it *can* see, which the depth curve at L4 could not.
+4. **The one clean, large, unambiguous separation is trained vs untrained** — and that is
+   a separation a fit-quality check alone would have made, since the untrained cell is
+   void.
+
+**So the walk survives calibration in the narrow sense the gate defines and fails the
+broader one.** It discriminates a no-position floor from the trained model at a majority
+of sites; it does not discriminate the trained model from a perfect global frame, from a
+547 km chart patchwork, or from a complete curved frame at the sites where its own headline
+("crosses −1.000 between L2 and L3", "−1.351 at L5") is quoted. **§51 b3's numbers stand;
+its reading as evidence about the model's representation does not.**
+
+### 57i · RELATED WORK — the instruments used here are the field's, not this project's  [LITERATURE]
+
+*Added because the framing now depends on these instruments being standard. Each entry is
+one line on the work and one on how this project's result relates to it. Scope caveat up
+front and not repeated: this is **one task, one architecture, one corpus**. Where a
+mechanism is said to transfer, that is an argument, not a measurement — nothing here tests
+another model family, another modality, or a natural-language corpus.*
+
+**Gurnee & Tegmark, *Language Models Represent Space and Time* (ICLR 2024).** Linear
+regression probes are fitted on activations at each layer to predict latitude and
+longitude of place names; the representation builds through the early layers and plateaus
+near the halfway point of the network. *This is the depth curve, and it is the instrument
+§11 and §56 use.* Task 60 shows the plateau region is exactly where it stops
+discriminating: at L4 of 6 a fragmented frame, a complete curved frame, a shuffled frame
+and a frozen random table with no position in it are all within 0.65 seed sd of the
+trained model, while at L1 the same foils separate by 3.7–79.9 σ. If that generalises, the
+convention of reading a plateaued probe score is reading the least informative part of the
+curve — but this is one architecture and the claim is offered as a hypothesis about the
+instrument, not as a result about language models.
+
+**Vafa et al., *Evaluating the World Model Implicit in a Generative Model* (NeurIPS 2024).**
+Models that pass existing diagnostics are shown to hold world models far less coherent
+than the diagnostics suggest, once a test is built that can fail. *This project is four
+consecutive instances of the same finding on a single system*: registration (§54),
+coherence (§55), the depth curve (§56) and now the gradient walk each looked like evidence
+about representation until a constructed foil was put through them. The methodological
+overlap is the point: their lever is a better-designed behavioural test, this project's is
+a ladder of synthetic subjects with known geometry.
+
+**Hewitt & Liang, *Designing and Interpreting Probes with Control Tasks* (EMNLP 2019).**
+Probe accuracy is reported against a control task with **randomised labels**, and the
+difference — selectivity — is what is quoted. *This project randomises or constructs the
+REPRESENTATION instead, and that catches a failure selectivity cannot see.* A probe can be
+perfectly selective — high on the real labels, at chance on shuffled ones — and still read
+a **provably complete curved frame at 1.8%** (§54), or read a frozen random table the same
+as the trained model (§56h). Label randomisation bounds what a probe can memorise; it says
+nothing about what a probe is blind to. The two controls are complementary and the T-ladder
+is the one this project needed.
+
+**Belinkov, *Probing Classifiers: Promises, Shortcomings, and Advances* (Computational
+Linguistics, 2022).** The review statement of the problem: probing establishes
+correlation, not causation; probe expressivity confounds "the information is there" with
+"the probe computed it"; random-feature baselines are necessary. *Block B is that review's
+causal recommendation carried out at the site where this project's probe is strongest, and
+it returns a null* — the L1 direction a probe recovers at test R² +0.46 is not consumed by
+the model's own computation (57j). The gap between +0.46 and a slope of 0.000 is the gap
+Belinkov names.
+
+**Linear Spatial World Models Emerge in LLMs (2025).** Synthetic object positions, linear
+probes, geometric-consistency checks and a causal intervention; concludes positively that
+a linear spatial world model is present and used. *Same four-instrument design as this
+project, opposite verdict, and the difference is where the calibration sits.* This task
+runs the same causal intervention and finds the probe direction not consumed — but on a
+different task, corpus and architecture, so this is a disagreement to be resolved by
+running each other's foils, not a refutation. The specific check this project would add to
+that result is the one in 57j: report the share of the model's own gradient lying inside
+the probe's readout subspace, against the chance share for a random subspace of the same
+rank.
+
+**From Kepler to Newton (2026).** Linear directions are fitted per axis in the embedding
+table, R² is reported as goodness of fit, and the conclusion is that the emergent spatial
+map is poor. *This project agrees at the embedding table and adds that the table is the
+wrong place to look*: §47i/§48 found the competence is not in the table, §49/§50 found it
+in the computation, and §56i found a model whose table provably contains no position
+nonetheless builds a readable positional quantity in its residual stream by L4. A negative
+result on the embedding table does not bound what the body computes, in either direction.
+
+### 57j · BLOCK B — THE MODEL DOES NOT CONSUME THE L1 PROBE DIRECTION  [KEY RESULT]
+
+The gate fired (57g), so Block B ran. `scripts/t61_blockB.py`, artifacts
+`runs/sep14/t61_blockB/model_seed{0,1,2}.json`, 300 held-out windows per seed,
+displacements ±100 / ±250 / ±500 / ±1,000 km along the local east and north tangents,
+**1,019,967 (source, destination, displacement) observations per arm** and 509,522 for the
+arms whose replacement city depends on |m| only.
+
+**The construction.** The probe is Task 60's: RidgeCV on standardised L1 activations
+predicting the centroid-subtracted target, same city-disjoint folds, same 20,000-token
+budget, **test R² +0.434 ± 0.028** — which reproduces §56f's +0.433 to three decimals, so
+this is that probe and not a lookalike. Two readings of "the direction it recovered", both
+run, because a null from either alone would be ambiguous:
+
+| | construction | what it is |
+|---|---|---|
+| `pinv` | `dh = σ ⊙ Wᵀ(WWᵀ)⁻¹ dx` | the **minimum-norm** activation change that moves the probe's readout by exactly `dx`. "The direction the probe recovered", read literally — and by construction the *smallest* push that does it. |
+| `mreg` | `h ~ M y + c`, `dh = M dx` | the **data-matched** direction: where a genuinely relocated city's activation actually sits, in the least-squares sense, with its norm set by the data rather than minimised. |
+
+**The observable.** Displace the SOURCE, then for every other city in the set regress
+`log d̂(s+dx, j) − log d̂(s, j)` on `log gc(x_s′, x_j) − log gc(x_s, x_j)`. Slope **1.000**
+is a full relocation; **0.000** is not consumed.
+
+**THE RESULT. 3-seed mean ± seed sd:**
+
+| arm | what it is | slope | fit R² | corr | ‖dh‖/RMS‖h‖ | whitened ‖dh‖ |
+|---|---|---|---|---|---|---|
+| **`real_city`** | **POSITIVE CONTROL** — a real city ~m km away substituted into the source slot | **+1.059 ± 0.002** | **+0.871** | **+0.933** | — | — |
+| `realdir_L1` | the **empirical** relocation direction: the source slot's actual L1 activation change under that substitution, injected alone | **+0.183 ± 0.035** | +0.285 | +0.531 | 0.312 | 10.64 |
+| `mreg_L1` | the data-matched probe direction | +0.026 ± 0.023 | +0.061 | +0.224 | 0.054 | 0.35 |
+| **`pinv_L1`** | **THE L1 PROBE DIRECTION** | **+0.000 ± 0.000** | +0.001 | +0.008 | 0.012 | 2.12 |
+| **`rand_L1`** | **CONTROL: random direction, matched norm** | **+0.000 ± 0.000** | +0.001 | +0.012 | 0.012 | 1.63 |
+| `pinv_L4` | CONTROL: the L4 probe direction at L4 | −0.000 ± 0.000 | +0.001 | −0.006 | 0.026 | 1.78 |
+| `rand_L4` | CONTROL: random, matched norm, at L4 | +0.000 ± 0.000 | +0.000 | +0.018 | 0.026 | 1.36 |
+| `mreg_L4` | data-matched at L4 | +0.002 ± 0.001 | +0.015 | +0.116 | 0.043 | 0.32 |
+| `realdir_L4` | empirical relocation direction at L4 | +0.054 ± 0.012 | +0.146 | +0.382 | 0.434 | 11.56 |
+| `pinv_srcrel_L1` | the SOURCE-RELATIVE probe direction | +0.000 ± 0.000 | +0.000 | +0.008 | 0.008 | 1.49 |
+| `mreg_srcrel_L1` | source-relative, data-matched | +0.022 ± 0.020 | +0.058 | +0.227 | 0.039 | 0.24 |
+
+**The probe direction is indistinguishable from a random direction of the same norm:
++0.000 against +0.000, correlation +0.008 against +0.012, over a million observations.**
+
+**THE NULL IS NOT AN INSTRUMENT FAILURE, AND THREE SEPARATE CONTROLS SAY SO.**
+
+1. **The observable can see a relocation.** Substituting a real city returns **+1.059**
+   with R² **0.871** and correlation **0.933**. Slope ≈ 1 is achievable through this exact
+   regression on these exact windows.
+2. **The site and the slot do carry relocation, causally.** Injecting the *empirical*
+   activation change — what the source slot's L1 actually does when the city is
+   swapped — returns **+0.183**. So roughly a fifth of a relocation is carried by that one
+   slot at that one site (the rest travels through the other tokens' L1 activations, which
+   the substitution also changes and this injection does not). The site is not inert.
+3. **The displacement is not too small, and not out of distribution.** A real centred L1
+   activation has **whitened norm 10.93**. The `pinv` displacement sits at **2.12** —
+   comfortably inside the cloud — and `realdir_L1`, which *does* move the model, sits at
+   **10.64**, i.e. exactly the scale of a real activation. Scaling `pinv` up does not
+   rescue it: **×3 → +0.001, ×10 → +0.005, ×30 → +0.006 ± 0.058** (noise), by which point
+   the whitened norm is **63.58**, 5.8× a real activation and far outside anything the
+   model has seen (§52e's failure mode, guarded against rather than walked into).
+
+**THE MECHANISM.** §49 d1's gradient-fraction test, asked here: what share of
+‖∂pred/∂h_L1[source]‖ lies inside the probe's 3-d readout subspace?
+
+| subspace | share of the source-slot gradient | grad_norm_mean (asserted non-zero) |
+|---|---|---|
+| the L1 centroid probe's readout | **0.0073 ± 0.0005** | 1.35e−01 |
+| the L1 source-relative probe's readout | 0.0066 ± 0.0017 | 1.29e−01 |
+| the L4 centroid probe's readout | 0.0103 ± 0.0059 | 1.93e−02 |
+| **a random 3-d subspace of R¹²⁸, measured** | **0.0265 ± 0.0040** | — |
+| a random 3-d subspace, analytic (3/128) | 0.0234 | — |
+
+**The model's own computation puts 3.6× LESS of its sensitivity into the probe's readout
+subspace than into a random subspace of the same rank.** That is not indifference — it is
+the readout direction sitting where the computation is least sensitive. And directly:
+the cosine between the **empirical** relocation direction at L1 and the probe's `pinv`
+direction is **+0.006** — orthogonal — with norms of **3.156** against **0.121**, a factor
+of 26. The probe reads a direction the model moves a real relocation *along* almost not at
+all.
+
+**THE TRIVIAL EXPLANATION, TESTED AND REFUSED.** The encoder is `norm_first`, so every
+block after L1 begins by subtracting the mean over the 128 channels. A displacement along
+the all-ones direction is deleted before it can reach anything, and a null built on such a
+displacement would be an arithmetic fact about LayerNorm rather than a statement about the
+model. Measured (`runs/sep14/t61_blockB_lncheck.json`, 3 seeds): **98.18% of the `pinv`
+displacement survives mean-subtraction**; only **1.82%** lies along the removed direction
+(chance for a random direction in R¹²⁸ is 0.78%, a real centred activation sits at 0.13%,
+and `mreg` at 0.07%). **The null is not a LayerNorm artifact.**
+
+**A detail worth stating.** The *random* matched-norm direction perturbs the output MORE
+than the probe direction does — observed sd **0.0037** against **0.0016**, against a
+predicted sd of ~0.41 for a genuine relocation. The probe direction is not merely
+uninformative about the model's computation; it sits where that computation is *less*
+sensitive than average, which is the same fact the gradient-fraction table reports.
+
+**SIGN SYMMETRY AND MAGNITUDE.** The brief asks for both and both behave:
+
+| arm | east +m | east −m | −1000 | −500 | −250 | −100 | +100 | +250 | +500 | +1000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `real_city` | +1.059 | +1.059 | +1.060 | +1.073 | +1.014 | +1.011 | +1.011 | +1.014 | +1.073 | +1.060 |
+| `realdir_L1` | +0.183 | +0.183 | +0.139 | +0.221 | +0.317 | +0.337 | +0.337 | +0.317 | +0.221 | +0.139 |
+| `mreg_L1` | +0.037 | +0.036 | +0.033 | +0.028 | +0.021 | +0.013 | +0.010 | +0.015 | +0.020 | +0.025 |
+| **`pinv_L1`** | **+0.000** | **+0.000** | −0.001 | −0.000 | −0.000 | −0.000 | +0.000 | +0.000 | +0.001 | +0.001 |
+
+`pinv_L1` is symmetric in sign at zero and flat in magnitude at zero — it is not a
+cancelling effect, it is no effect. `real_city` is flat at ~1.01–1.07 across a 10× range,
+so the observable is linear where a real relocation drives it. `realdir_L1` is
+**sub-linear and saturating** (+0.337 at 100 km falling to +0.139 at 1,000 km), which is
+the expected signature of a perturbation leaving the region the layer was trained on.
+
+**THE DESTINATION ARM — the probe applied at the slot it was fitted on.** Task 60's
+activations are collected on `corpus.valid`, which excludes the source, so the probe is
+fitted on DESTINATION tokens and applying its direction at the SOURCE slot is a transfer
+the null could have been blamed on. Displacing one destination token instead and reading
+that token's own prediction (one observable per window, so lower-powered by construction):
+`pinv_L1_dest` **+0.001 ± 0.000** against `rand_L1_dest` **+0.001 ± 0.001**, with
+`mreg_L1_dest` at +0.076 ± 0.018. **Same answer at the slot the probe was fitted on.**
+
+**BLOCK C'S CAVEAT, ANSWERED.** §56d found the centroid and source-relative targets not
+separable at L1 (0.013 apart in probe score). The two *directions* here are similar but
+not identical — per-axis cosine **0.813 / 0.754 / 0.686**, principal cosines
+**0.873 / 0.780 / 0.626** — and the intervention **cannot tell them apart**: `pinv`
++0.000 against +0.000, `mreg` +0.026 against +0.022, destination arm +0.001 against
++0.001. **Stated for the reader rather than left to them: whatever Block B measures, it
+does not distinguish general position from source-relative geometry, and the null applies
+to both equally.**
+
+### 57k · VERDICT  [SUMMARY]
+
+- **Does the gradient walk survive calibration?** **Narrowly, and not where it is quoted.**
+  §51 b3's numbers reproduce 7/7 within one seed sd. The pre-registered gate fires: a model
+  whose embedding provably carries no position differs from the trained model by more than
+  2 seed sd at 5 of 7 sites. But that arm still walks two thirds as far and still crosses
+  −1.000; a **perfect global linear frame** (T1) sits at +0.2 σ / −0.0 σ / +0.7 σ at L1,
+  L4 and L5; and a fragmented frame and a complete curved frame are inside 2 σ nearly
+  everywhere. The walk separates a floor from the model. It does not separate the model
+  from a correct map.
+- **Does the model's computation consume the L1 direction?** **No.** Slope **+0.000 ±
+  0.000**, identical to a random direction of matched norm, against a positive control at
+  **+1.059** and the empirical relocation direction at the same slot and site at
+  **+0.183**. The probe's readout subspace receives **0.0073** of the source-slot gradient
+  against **0.0265** for a random subspace of the same rank, and is **orthogonal**
+  (cos +0.006) to the direction a real relocation moves the activation along.
+- **Per the brief's pre-registered reading**, that is a null, and **the depth finding stays
+  correlational**: at L1 a reader can extract position at R² +0.43 from a representation
+  the model itself does not use for the distance it is computing.
+- **Is the L1 result general position or source-relative geometry?** **Not distinguishable**
+  — the two directions overlap at principal cosines 0.87 / 0.78 / 0.63 and give the same
+  answer to within 0.004.
+- **Scope, unchanged from Task 60 and not softened.** All of this bounds the INSTRUMENTS.
+  It says what the gradient walk and the L1 probe cannot license. It is one task, one
+  architecture, one corpus, and it does not establish what the model does or does not
+  represent.
+
+## §58 — Task 62: pre-registered controls, mechanism tests, and reconciliation  [PRE-REGISTERED · METHOD · IN PROGRESS]
+
+### 58·0 · The mandated pre-flight survey — what is already on disk
+
+The brief requires a search of the artifact tree and FINDINGS for existing runs of seven
+named items before anything is launched, and that existing work be skipped rather than
+re-run. Done first, results below. **Three of the seven are already complete at the frozen
+operating point and are NOT re-run. One is 80% complete and only its missing columns are
+built. Three are genuinely absent.**
+
+| item | status | evidence | action |
+|---|---|---|---|
+| W-sweep / W = ∞ (A1) | **absent at this operating point** | `data/examples/winf` + `runs/diag_winf` exist but are **V=800, α=3.0, n∈[20,50], r∈[1.5–6k]** (`cities_cities15000_800.parquet`, sha `d1db7559…`), dated 2026-08-07. No `winf` *training* run at any vocabulary. | **RUN** |
+| prior-injected init (A2) | **already run, 3 seeds, 60k** | `runs/t45pi_transformer_seed{0,1,2}`, config verified V=9,521 / d64 / 128×6 / α=19.0247 / k=6 / W=50 / winlocal / n=250 / r=3,000 / 60k. Reported as §37. Init `runs/aug29/t45_init/prior_f0.90_seed0.npz` — true xyz into a random 3-D subspace at signal fraction 0.905, baseline-matched row norms, **free** (no `embed_pin`). | **SKIP the training. Backfill 3 missing columns only.** |
+| density-stratified accuracy (B) | **partial, wrong instrument** | §47d carries a density split, but of *embedding-similarity partial R²* (0.277 / 0.378 / 0.514 at 300–600 km), not the behavioural panel. No adversarial accuracy / MAE / ρ / detour error by stratum anywhere. | **RUN** |
+| retrieval baseline (C) | **absent at this operating point** | `scripts/run_baselines.py` implements it; the only `baselines.json` artifacts are `baselines_main` (V=800, Aug 7), `baselines_main2k` / `_max` (V=2,092, Aug 10/16). None at V=9,521. | **RUN** |
+| graph oracle (C) | **COMPLETE** | `runs/sep03/t50_stage1.json` → `sanity.{seenwin,heldwin}.graph_oracle_{adversarial,overall}` = **1.0000** in all four cells, with haversine adversarial 0.0000 alongside. Same frozen exam (`t28_shared`, 6,239 / 5,882 adversarial). Reported at §46a as sanity gate (e). | **SKIP — construction check already passes exactly** |
+| duplicate tokens (A3) | **absent** | No script, no run, no FINDINGS entry. | **RUN** |
+| §3.4 pre-training diagnostics (C) | **COMPLETE** | `runs/sep03/t50_report.json` → `stage1.levels.*.{detour,label_variance}`, converged across 4 sample sizes to 6.77 G labelled observations. Detour mean **1.2994**, median 1.165, p75 1.325, p95 1.995, p99 3.315, 27.3% > 1.3×. Within-pair sd(log) **0.1609** at ≥10 obs, between-pair sd of means 0.8552. Reported at §46a (f). | **SKIP — quote, do not recompute** |
+
+Also absent and therefore run: **table transplant (A4)** — no `transplant` anywhere in
+scripts, runs or FINDINGS.
+
+**Consequence for the launch plan: three training arms, not four.** A2's training is
+already on disk at the exact operating point and re-running it would burn a GPU for 4.6 h
+to reproduce §37. What A2 is missing is three *analysis* columns the brief asks for and
+§37 never computed — global linear R² against true xyz, cosine to initialisation, and
+adversarial accuracy at the intermediate snapshots (`seenwin_adv_triplet` is `null` at
+every intermediate step in `runs/aug29/t45_full_*.json`). Those are scoring work on
+existing checkpoints, not training.
+
+### 58·1 · Block B — H5 / RQ4, density stratification
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on =
+the frozen `t28_shared` exam). Subjects `t39_d64_transformer_seed{0,1,2}` at
+`ckpt_final.pt`, 60k steps. Artifact `runs/sep15/t62_blockB.json`.*
+
+**Density definition, stated because the brief requires it.** The project's own, frozen
+into the vocabulary by `swm.cities.annotate` and not invented here: `local_density` is the
+count of OTHER cities within **500 km**, and `density_stratum` bins that count into three
+**equal-size tertiles** by rank. This is a radius-count, **not** a k-th nearest-neighbour
+distance — the 1-NN distance is reported beside it so the two readings can be compared.
+
+| stratum | n cities | local density (500 km count) | median 1-NN |
+|---|---|---|---|
+| 0 (sparse) | 3,174 | 0–73, median 42 | 40.9 km |
+| 1 (middle) | 3,173 | 73–139, median 100 | 25.0 km |
+| 2 (dense) | 3,174 | 139–358, median 204 | 22.2 km |
+
+A triple is assigned to a stratum by the stratum of its **source** city — the source is
+what receives the positional gradient. The min-of-triple convention is carried in the
+artifact and does not change the direction.
+
+**Per stratum, 3 seeds:**
+
+| split | stratum | adversarial acc | overall | log MAE | Spearman ρ | detour-ratio err | n adv |
+|---|---|---|---|---|---|---|---|
+| seenwin | 0 | 0.8194 ± 0.0056 | 0.9818 | 0.0662 | 0.9720 | 0.0983 | 2,128 |
+| seenwin | 1 | 0.8175 ± 0.0043 | 0.9812 | 0.0719 | 0.9721 | 0.1185 | 2,489 |
+| seenwin | 2 | **0.8413** ± 0.0025 | 0.9896 | 0.0594 | 0.9863 | 0.0885 | 1,622 |
+| heldwin | 0 | **0.7809** ± 0.0050 | 0.9804 | 0.0672 | 0.9683 | 0.0987 | 1,800 |
+| heldwin | 1 | 0.8119 ± 0.0022 | 0.9818 | 0.0695 | 0.9747 | 0.1132 | 2,312 |
+| heldwin | 2 | **0.8525** ± 0.0079 | 0.9892 | 0.0609 | 0.9860 | 0.0923 | 1,770 |
+
+**The two splits answer differently, and that is the finding.**
+
+* **seenwin is NOT monotone.** Strata 0 and 1 are statistically indistinguishable
+  (0.8194 ± 0.0056 against 0.8175 ± 0.0043, a 0.2-point difference inside one seed sd),
+  and only the dense stratum lifts, by ~2.2 points. Read alone this is the brief's
+  **"flat"** branch with a dense-end bump.
+* **heldwin IS monotone, across every metric.** Adversarial accuracy climbs
+  0.7809 → 0.8119 → 0.8525, a **7.2-point spread at 3.6× the largest seed sd**, and
+  Spearman ρ (0.9683 → 0.9860) and detour-ratio error track it. Every seed orders the
+  three strata the same way.
+
+**Verdict on the pre-registered readings.** The brief offers flat / elbow / still-rising.
+**On windows the model has trained on, the answer is FLAT below the dense stratum; on
+windows it has not, the answer is a monotone gradient with no elbow** — there is no
+threshold to locate, because accuracy is still rising at the dense end rather than
+saturating. The third reading (global undertraining) is **excluded on evidence already on
+disk**: §13 records that both 240k arms flatten at their full horizon, so this is not a
+run that stopped early. What the split contrast shows instead is that density buys
+**generalisation to unseen windows**, not raw fit — exactly the quantity supervision
+coverage should buy, and it is invisible in the seenwin column the project has always
+quoted.
+
+*Scope: this is one architecture at one operating point, and the stratification is over
+source cities, not over pairs.*
+
+### 58·2 · Block C — the two items that were already on disk
+
+Both are quoted from existing artifacts, not recomputed (§58.0).
+
+**Graph oracle (construction check).** `runs/sep03/t50_stage1.json`, sanity gate (e) of
+§46a, on the same frozen exam:
+
+| | seenwin | heldwin | required |
+|---|---|---|---|
+| graph oracle, adversarial | **1.000000** | **1.000000** | 1 exactly |
+| graph oracle, overall | **1.000000** | **1.000000** | 1 exactly |
+| haversine, adversarial | 0.000000 | 0.000000 | ~0 by construction |
+
+**Exactly 100%. No bug; no diagnosis needed.** The eval harness and the generator index
+examples, source positions and destinations identically.
+
+**§3.4 pre-training diagnostics.** `runs/sep03/t50_report.json`, converged across four
+sample sizes to **6.77 billion** labelled observations:
+
+| quantity | value |
+|---|---|
+| detour ratio, mean | **1.2994** |
+| detour ratio, median / p75 / p95 / p99 | 1.165 / 1.325 / 1.995 / 3.315 |
+| share above 1.3× great-circle | **27.3%** |
+| share within 5% of great-circle | 15.0% |
+| within-pair sd(log), ≥10 obs | **0.1609** (median 0.1447) |
+| between-pair sd of means | 0.8552 |
+| pairs at ≥10 observations | 1,194,502 at a mean of 633 each |
+
+**Per-pair label variance is NOT low, and the degeneracy branch does not fire.**
+Within-pair sd 0.1609 against a between-pair sd of 0.8552 — the same pair drawn in a
+different window still gets a materially different travel distance. The measured
+set-blind oracle sits at **0.5107** (pair-mean lookup at 32 M training examples), i.e.
+**at chance**, against the model's 0.8243. The task has not degenerated toward lookup.
+
+### 58·3 · A1's pre-registration was already superseded — applied before the arm reports
+
+The Task 62 brief states H4 as: *"W = ∞ → no barriers; failure to collapse the
+model–haversine gap indicates a pipeline bug."* **That pre-registration was measured and
+restated before this task, and the restatement must be applied rather than the brief's
+version.** `IMPLEMENTATION.md` §9.1, "The H4 control as specified is wrong — measured":
+
+| corpus | detour ≥1.3 | haversine MSE | reach |
+|---|---|---|---|
+| `main` (W=50) | 23.5% | 0.05652 | 71.4% |
+| `winf` (W=∞) | **20.4%** | 0.04402 | 77.8% |
+| `w0` (W=0) | 25.9% | 0.07406 | 67.5% |
+| `nullctl` (W=∞, k=n−1, α=∞) | **0.0%** | **0.00000** | **100%** |
+
+Removing water leaves conditions 1 and 2 (locality, the length cap) untouched. The graph
+is still a sparse k-NN graph, and a shortest path through a chain of neighbours is longer
+than the straight line **with no barriers at all**. The surviving detour is
+**graph-induced, not barrier-induced**, so a *full* collapse at W = ∞ was never the
+correct expectation and its absence is not a bug.
+
+Two consequences, both applied here:
+
+1. **The pipeline gate is `nullctl`, not `winf`** — a complete graph with no barriers,
+   where detour is exactly 1.0 at every quantile and haversine MSE is exactly 0.00000.
+   *That gate passes.* Read with §58·2's graph oracle at exactly 1.000000 on the frozen
+   exam, the pipeline is checked from two independent directions and is sound.
+2. **H4 is restated**: W = ∞ isolates the **barrier-attributable share** of the detour,
+   and the correct expectation is **partial** collapse.
+
+This is consistent with §13's independent retraction of the water rule's role — the
+cumulative water budget costs 1.3% of candidate edges and 0.5 points of acceptance, and
+acceptance still falls 35.1% → 20.2% across the radius range with water switched off
+entirely, so the localization is the k-NN graph. It is also consistent with §19h: with
+W = ∞ on identical vocabulary and geometry, gateway traversal enrichment is 13.5× against
+13.0× — removing every barrier does not reduce the concentration.
+
+**So A1 is scored against the restated H4.** The quantity of interest is how much of the
+model's travel-vs-great-circle behaviour is barrier-attributable, not whether it vanishes.
+A1 remains worth running because **no model has ever been trained on the W = ∞ corpus** —
+FINDINGS §15's "never built" list records *"models on the `winf`/`w0`/`nullctl`
+controls"* — and every number above is a corpus statistic at V=800, not a trained-model
+one at the operating point.
+
+### 58·4 · Block A2 — the injected frame does NOT survive, and accuracy climbs as it decays
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). Arm `t45pi_transformer_seed{0,1,2}` — true xyz rotated into a
+random 3-D subspace of the 64-d table at signal fraction 0.905, baseline-matched row
+norms, **free**: `embed_pin` is null in all three configs, asserted in the scorer.
+Training already on disk (§58.0); this is the column backfill. Artifact
+`runs/sep15/t62_a2_backfill.json`.*
+
+**The frame's survival, against its own initialisation and against true coordinates:**
+
+| step | global linear R² vs true xyz | cosine to init | Procrustes to init | PC1 |
+|---|---|---|---|---|
+| 0 | **+0.9000** ± 0.0000 | +1.0000 | 0.0000 | 0.5215 |
+| 250 | +0.8852 ± 0.0049 | +0.9891 | 0.0166 | 0.5117 |
+| 500 | +0.8337 ± 0.0100 | +0.9523 | 0.0766 | 0.4775 |
+| 1,000 | +0.7000 ± 0.0089 | +0.8537 | 0.2390 | 0.4055 |
+| 2,000 | +0.6047 ± 0.0064 | +0.7818 | 0.3609 | 0.3456 |
+| 5,000 | +0.4870 ± 0.0150 | +0.6913 | 0.4994 | 0.2781 |
+| 10,000 | +0.3739 ± 0.0166 | +0.5997 | 0.6229 | 0.2210 |
+| 20,000 | +0.2694 ± 0.0144 | +0.5043 | 0.7338 | 0.1773 |
+| 40,000 | +0.2272 ± 0.0112 | +0.4590 | 0.7792 | 0.1657 |
+| 60,000 | **+0.2270** ± 0.0114 | **+0.4582** | **0.7799** | **0.1660** |
+
+**Accuracy over the same run:**
+
+| step | seenwin adversarial | heldwin adversarial | linear R² |
+|---|---|---|---|
+| 5,000 | 0.5609 ± 0.0212 | 0.5870 ± 0.0250 | +0.4870 |
+| 10,000 | 0.6467 ± 0.0247 | 0.6549 ± 0.0274 | +0.3739 |
+| 15,000 | 0.6904 ± 0.0292 | 0.6976 ± 0.0372 | *(not snapshotted)* |
+| 20,000 | 0.7176 ± 0.0225 | 0.7309 ± 0.0275 | +0.2694 |
+| 30,000 | 0.7614 ± 0.0164 | 0.7643 ± 0.0163 | *(not snapshotted)* |
+| 40,000 | 0.7973 ± 0.0137 | 0.7955 ± 0.0164 | +0.2272 |
+| **60,000** | **0.8227** ± 0.0104 | **0.8176** ± 0.0120 | **+0.2270** |
+
+*The brief asks for 0 / 5k / 15k / 30k / 60k. The run snapshotted embeddings at
+0/250/500/1k/2k/5k/10k/20k/40k/60k, so 15k and 30k have accuracy (from checkpoints) but no
+table snapshot. Reported as absent rather than interpolated.*
+
+**ONE-LINE VERDICT: the injected frame does not survive, and it is unrewarded rather than
+merely unreached — the model's accuracy rises monotonically while the frame it was handed
+decays monotonically, and the two cross nowhere.**
+
+**This is the brief's SECOND pre-registered branch, and it is the one that discriminates.**
+The brief's three readings were: (i) frame survives at high R² and accuracy matches →
+a global frame is fine and its absence is an optimisation fact; (ii) **R² decays
+materially while accuracy climbs → gradient descent is actively moving away from a global
+frame toward something the task prefers**; (iii) frame survives but accuracy lags →
+a frame is a worse solution. **Reading (ii) obtains, unambiguously.** R² falls by 0.673
+(75% of its initial value) while seenwin accuracy rises by 0.262. Final accuracy
+**0.8227 ± 0.0104 is statistically identical to the baseline's 0.8243 ± 0.0033** — the arm
+that starts from a correct global frame ends up exactly as good as the arm that starts
+from noise, having thrown most of the frame away to get there.
+
+**What is new here against §37.** §37 established the decay using the *registration index*,
+which §13/§54 has since narrowed to a **fixed-subspace** instrument — so a curved or
+non-subspace frame could in principle have survived a registration collapse. The global
+linear R² reported here is a weaker but **unambiguous** quantity: it asks only how much of
+the table one linear map from true coordinates still explains, and it needs no fold design,
+no reader choice and no alignment convention. It falls 0.900 → 0.227. The cosine-to-init
+and Procrustes-to-init columns say the same thing from the other side: the table ends up
+at cosine **+0.458** to where it started, having travelled a Procrustes disparity of
+**0.780** from its own initialisation. The decay is not an artifact of the registration
+instrument.
+
+**The PC1 column resolves a loose end.** PC1 falls 0.5215 → **0.1660**, i.e. *below* the
+baseline's 0.287 ± 0.026 rather than toward it. An injected frame does not relax onto the
+baseline's spectrum; it overshoots past it. §37e's participation ratio (10.31 against the
+baseline's 7.17) said the same in the other direction and this confirms it on the spectrum
+itself.
+
+**Convergence speed (the outline's stated purpose for this ablation).** Already measured at
+§37d/Q1 and unchanged: steps to training loss < 0.10 are **1,300 / 1,400 / 1,600**
+(mean 1,433) for `prior_injected` against the baseline's **1,900 / 2,000 / 1,800**
+(mean 1,900) — **~25% faster** — while `shuffled_coords`, an initialiser with an identical
+spectrum but the wrong geography, reaches 1,800, i.e. indistinguishable from baseline.
+**Geometry discovery is worth ~25% of the descent; the remaining 75% is routing
+difficulty.** That separation is the answer to the outline's question, and it is only
+interpretable because the shuffled control exists.
+
+### 58·5 · Infrastructure — gpusrv10 became unreachable mid-run, and what was salvaged
+
+Recorded because a lost host that is not recorded looks like a run that was never launched.
+
+The three Block A arms were launched on **gpusrv10** (80 cores, 4 free GPUs — the host
+Task 59 used for three concurrent arms at 0.8% stall). All three passed their config-diff
+guards, reached step 100, and were training at ~2.8 it/s with stall 0.4–0.5%. At
+approximately **01:20** the host stopped responding to both ssh and ICMP
+(`No route to host`), with the last log write at 01:19:45–01:20:00 and the arms at
+**step 900**. The host did not come back; the other four hosts in the fleet were
+simultaneously reachable and idle, so this is a single-host failure, not a network or
+filesystem event.
+
+**What the partial runs established before dying** (archived at
+`runs/sep15/t62_crashed_gpusrv10/`, with the logs):
+
+| arm | step | grad_norm | grad_norm_embed | grad_norm_body |
+|---|---|---|---|---|
+| `winf` | 100 | 0.7844 | *(diag not yet fired)* | — |
+| `winf` | 1,000 | 1.4686 | **0.4979** | **1.3816** |
+| `dup` | 100 | 3.4865 | *(diag not yet fired)* | — |
+| `dup` | 1,000 | 2.6668 | **0.5522** | **2.6090** |
+| `transplant` | — | crashed before its first diag write | — | — |
+
+**Both sampler-touching arms produced non-zero embedding and body gradients.** A1 changes
+the water rule and A3 changes the vocabulary; both touch the sampler, which is where the
+pad-mask failure lived, and both are clear on this evidence independently of the relaunch.
+The transplant arm's own freeze witness had already printed —
+`subspace pin: P(9521, 64) R(64, 64) (global subspace), 64 of 64 dimensions frozen` — and
+its embedding participation ratio sat at **8.19** at steps 100–900, bit-matching the
+pair-MLP table's own PR of 8.1944, so the whole-table freeze was demonstrably active.
+
+**Relaunched** on two hosts rather than one, at 20 workers per arm: `winf` and `dup` on
+**gpusrv12** (40 cores), `transplant` on **gpusrv13** (40 cores). Partial run directories
+were deleted rather than resumed — they held no checkpoint, only `config.json`, early
+`emb/` snapshots and a stale `summary.json.lock` — so nothing is being scored across a
+host boundary.
+
+### 58·6 · Block E — hypothesis reconciliation
+
+*All numbers are at the SELECTED operating point (`cities_cities15000_wdedup_pop50000`,
+V=9,521, n=250, r=3,000 km, k=6, W=50, winlocal, α=19.0247, d_embed=64, body 128×6,
+`t39_d64` seeds 0/1/2 at 60k steps) on the frozen `t28_shared` exam, unless a row says
+otherwise. The §0 summary's 73.8% / 44.6% are **V=2,092** figures and must not be quoted
+here (§13, §46a).*
+
+| # | Statement | Status | Evidence | Headline number | Verdict |
+|---|---|---|---|---|---|
+| **H1** | Subset-conditioned supervision produces a model that beats every set-blind / pairwise-lookup strategy | **CONFIRMED** | §46a; `runs/sep03/t50_report.json` | **0.8243 ± 0.0033** vs realisable lookup **0.5107** | **+31.4 points** over a saturated lookup built from 32 M training examples at 98.9% triple coverage, and the lookup sits *at chance*. The parameter-matched pair-MLP null scores **0.5084**. Holds on heldwin (+27.0). Supported without qualification. |
+| **H2** | Training collapses the embedding onto a low-dimensional geometry reflecting the task's intrinsic dimension | **REJECTED as stated / rescoped** | §10z, §13 | PR rises monotonically to **8.50** across the capacity × duration grid | The collapse is a property of the *configuration*, not of induced spatial structure. Holds only at d_embed=16 / 30k steps. Retired as evidence of a world model. |
+| **H3** | The recovered spatial direction is causally used | **DISSOCIATED — see below** | §57 (Task 61 Block B); `runs/sep14/t61_blockB/` | substitution **+1.059**; probe direction **+0.000 ± 0.000** | **The row is causally used; the direction probes recover from it is not.** Detailed below — this is the paper's spine. |
+| **H4** | W = ∞ removes barriers, so the model–haversine gap collapses; failure to collapse is a pipeline bug | **REJECTED as specified; restated and passing** | `IMPLEMENTATION.md` §9.1, §9.2; §58·3; Gate G4 | `winf` detour ≥1.3 **20.4%** vs `main` 23.5%; `nullctl` detour ≡ **1.0**, haversine MSE ≡ **0.00000** | The surviving detour is **graph-induced, not barrier-induced** — removing water leaves the sparse k-NN graph untouched. The pipeline gate is `nullctl`, and it passes exactly, as does the graph oracle (1.000000). **Restated: W = ∞ isolates the barrier-attributable share; partial collapse is correct.** A1 (trained arm) reports separately. |
+| **H5** | Sparse regions are under-supervised and the model places them worse | **CONFIRMED on held-out windows; NOT on trained ones** | §58·1; `runs/sep15/t62_blockB.json` | heldwin adversarial **0.7809 / 0.8119 / 0.8525** sparse→dense | Monotone across accuracy, Spearman ρ and detour error on heldwin (7.2 points, 3.6× the largest seed sd); flat between strata 0 and 1 on seenwin. Density buys **generalisation**, not fit. |
+| **RQ1** | Does the model solve the subset-conditioned task, beyond memorisation? | **CONFIRMED** | §46a; §58·2; Block C retrieval | model **0.8243**; graph oracle **1.0000**; haversine **0.0000** | Yes. Within-pair label sd **0.1609** against between-pair **0.8552** — labels remain subset-specific, so the task has not degenerated to lookup. |
+| **RQ2** | Is 3-D position linearly decodable from the representation? | **UNANSWERABLE with the present instruments** | §54, §55, §56, §57; §13 rows 123–129, 136–141 | registration on a provably complete **curved** frame: **+0.167 ± 0.527** (t=0.55, p=0.64) | Decodability is measurable; *what it licenses* is not. Five instruments are calibrated and none separates the model from a known foil — see the instrument table below. |
+| **RQ3** | Is the representation causally used? | **PARTIALLY ANSWERED — dissociation** | §57 | intervention A **+1.059**; intervention B **+0.000** | Unconditional substitution succeeds; direction displacement fails at matched norm, through a ×30 sweep, at the destination slot, under LayerNorm and in the source-relative variant. |
+| **RQ4** | Does local density / supervision coverage predict placement quality? | **CONFIRMED (heldwin)** | §58·1; §47d | heldwin **+7.2 points** sparse→dense; §47d similarity partial R² 0.277 / 0.378 / 0.514 | Yes, in both the behavioural panel (new here) and the older embedding-similarity panel, in the same direction. |
+
+#### Why RQ2 is unanswerable, and what would settle it
+
+Each row names the instrument, the calibration that disqualified it, and what it would
+take to settle the question. **No probe null and no probe positive in this project
+licenses a claim about representational form** — that is the standing result of Tasks
+58–61.
+
+| instrument | calibration result that disqualifies it | what would settle it |
+|---|---|---|
+| **registration index** (`four_fit_one`) | Reads a provably complete **curved** frame at **+0.167 ± 0.527**, statistically indistinguishable from isotropic noise (t=0.55, p=0.50 band) while reading a *linear* complete frame at +5.71. §54a, §13 row 123 | A reader with no fixed-subspace assumption — a manifold reader validated to return a positive on NLPIN-b before it is trusted on the model. |
+| **coherence sweep** | Cannot separate the model (crossing 601 ± 65 km) from a **known patchwork of 547 km-RMS-radius charts** (T3-50: 10 charts per scoring fold, median chart diameter 2,218 km): T3-20 frozen crosses at 582 km against the model's 597 ± 84 under `linear`, T3-50 frozen at 591 km against 601 ± 65 under `krr_rbf`. Discriminating window is 1–4 charts per fold; returns nothing beyond 10. §55h/§55j, §13 row 89 | A ladder with chart scale as a controlled continuous parameter, and a pre-registered separation threshold. |
+| **depth curve at L4** | Cannot separate the model from **random rows**: T6-frozen, whose embedding provably carries no position, sits **−0.45 σ** from the model, and by L5 reads **higher** (+4.3 σ). §56, §13 rows 136–137 | The site must be chosen where the ladder separates (L1), and the claim restricted to what the ladder can bound. |
+| **L1 linear probe** | Recovers a direction with gradient share **0.0073** against a random subspace's **0.0265** — 3.6× *less* than chance — and displacing along it moves predictions at **+0.000**, identical to random at matched norm over 1,019,967 observations. §57, §13 row 141 | A reader that optimises for gradient sensitivity rather than variance explained — **Block D tests exactly this**. |
+| **gradient walk** | Passes its own gate (T6-frozen differs at 5 of 7 sites) but places **T1 — a provably perfect global frame — inside 1σ of the model** at L1, L4 and L5. Separates "some structure" from "none", not which kind. §57, §13 row 139 | A foil ladder where the *kind* of structure varies while total structure is held constant. |
+
+#### H3 in full — the dissociation, stated as a finding for the first time
+
+This distinction has never been written down and it is the paper's spine.
+
+*Provenance: (trained-on = the 8,569 training centres; evaluated-on = §53's window set,
+1,019,967 observations, 3 seeds). `runs/sep14/t61_blockB/`.*
+
+| intervention | outline name | what moves | slope | control |
+|---|---|---|---|---|
+| substitute city *i*'s embedding row with *j*'s | **A — unconditional** | the whole row | **+1.059 ± 0.002** (R² 0.871, corr 0.933) | — |
+| displace L1 along the probe's recovered direction | **B — conditional** | the probe's readout | **+0.000 ± 0.000** | random at matched norm: **+0.000** |
+| displace L1 along the *empirical* relocation direction | (not in the outline) | the slot's actual change | **+0.183 ± 0.035** | — |
+
+**The embedding row is causally used: replacing it relocates the model's predictions
+almost exactly as moving the city would. The direction a linear probe recovers from that
+same row is not used: displacing along it does nothing a random direction of the same norm
+does not also do.** Both halves come from the same table, the same windows and the same
+observable, so the contrast is not an artifact of differing power.
+
+Three controls make the null interpretable rather than ambiguous:
+1. **The observable can see a relocation** — intervention A returns +1.059 through the
+   identical regression.
+2. **The site and slot do carry relocation** — injecting the empirical activation change
+   returns **+0.183**, so ~a fifth of a relocation lives in that one slot at that one site.
+   The site is not inert.
+3. **The displacement is neither too small nor out of distribution** — a real centred L1
+   activation has whitened norm **10.93**; the probe displacement sits at **2.12**, and
+   scaling to ×30 (whitened norm 63.58, far outside anything the model has seen) still
+   returns **+0.006 ± 0.058**. And **98.18%** of the displacement survives LayerNorm's
+   mean subtraction, so the null is not a `norm_first` artifact.
+
+**The mechanism.** The probe's 3-d readout subspace carries **0.0073** of the source-slot
+gradient against a measured random 3-d subspace's **0.0265**. The model puts **3.6× less**
+of its sensitivity into what the probe reads than into a random direction of the same rank.
+The cosine between the empirical relocation direction and the probe direction is **+0.006**
+— orthogonal — with norms differing by **26×**. The probe is not reading a weak version of
+the used direction; it is reading somewhere else.
+
+#### Bearing — a framing correction, no run required
+
+§53/§57 declared bearing unmeasurable *representationally*: the model reads **+0.095 ±
+0.034** against a provably complete curved frame's **+0.136 ± 0.085**, Welch t = 0.773,
+**p = 0.50** — the reader cannot separate them, and retains only 21% of its sensitivity on
+a curved manifold. §13 row 126 records that the earlier −0.041 was a power artifact.
+
+**Separately, and not in tension with it:** the model's own distance matrix reconstructs
+the true travel configuration at Procrustes disparity **0.0466 ± 0.0021** (baseline, 3
+seeds, 64 windows) and **0.0300** for both 240k arms, against a true-travel-vs-globe
+reference of **0.1710** and an untrained model's **0.9915**. The pair-MLP null, which is at
+chance on the task, reaches only **0.1214**. *A configuration cannot be recovered to that
+disparity without consistent relative bearings in the computation that produced it.*
+
+**So the honest statement is: the computation carries directional structure that no
+validated reader can extract from the representation — not that bearing is absent.**
+
+### 58·7 · Block A — standing requirements, asserted before any arm number
+
+Required by the brief before any number from a training arm may be quoted. A1 changes the
+water rule and A3 changes the vocabulary; both touch the sampler, which is where the
+pad-mask failure lived.
+
+**grad_norm asserted non-zero, at the first diagnostic write (step 1,000), on the
+relaunched arms:**
+
+| arm | grad_norm_embed | grad_norm_body | rows moved >50% | mean row norm | host |
+|---|---|---|---|---|---|
+| `t62_winf` (A1) | **0.4494** | **4.4565** | 0.003 | 0.1823 | gpusrv12 |
+| `t62_dup` (A3) | **1.0086** | **11.2306** | 0.007 | 0.1791 | gpusrv12 |
+| `t62_transplant` (A4) | 0.1085 | **1.2872** | **0.000** | **0.4156** | gpusrv13 |
+
+All non-zero. The crashed gpusrv10 attempt independently produced the same verdict for A1
+(embed 0.4979, body 1.3816) and A3 (embed 0.5522, body 2.6090) before the host died
+(§58·5), so the sampler assertion for both rests on two independent runs.
+
+**A4's freeze, asserted three ways.** The brief requires the table to be bitwise identical
+at step 0 and step 60k *and* body gradients non-zero:
+* **construction** — `R` is a full orthonormal basis of R⁶⁴ (max |RᵀR − I| = 9.99e−16), so
+  the pin `E ← E − (E R)Rᵀ + P` collapses to `E ← P` exactly; verified on a random probe
+  table at max error **4.88e−15**. `runs/sep15/t62_transplant/transplant_seed0.npz`.
+* **at launch** — the trainer prints
+  `subspace pin: P(9521, 64) R(64, 64) (global subspace), 64 of 64 dimensions frozen`.
+* **in flight** — `rows_moved>50% = 0.000` and mean row norm **0.4156**, which is the
+  pair-MLP null table's own row-norm mean (0.41562) to five figures, while
+  `grad_norm_body = 1.2872` is non-zero. The embedding *receives* gradient
+  (grad_emb 0.1085) and is overwritten by the pin after every step, which is the intended
+  mechanism rather than a leak.
+The bitwise step-0/step-60k comparison is made at scoring time, on the saved snapshots.
+
+**A2 is not pinned**, as required: `embed_pin` is null in all three `t45pi` configs,
+asserted in `scripts/t62_a2_backfill.py`, and embedding gradients are non-zero throughout
+(`grad_norm_embed` 0.1498 at step 5,000, and 98% of rows move more than 50% from their
+initial norm by 60k — §37a).
+
+**Config-diff guard, reported per arm** (it fired usefully in Task 59):
+
+| arm | real diff entries | what they are | limit |
+|---|---|---|---|
+| A1 `winf` | **1** | `stream.edge_rules.w_km: 50.0 → inf` | 1 |
+| A4 `transplant` | **2** | `model.embed_init`, `model.embed_pin` | 2 |
+| A3 `dup` | **7** | `model.n_cities` 9521→9671, `stream.cities_path`, `stream.window_scales`, `stream.n_centres` 8569→8704, `stream.centres_sha`, `y_mean` 7.5156→7.5136, `y_std` 0.8783→0.8784 | 7 |
+
+A3's seven entries are **all downstream consequences of the single intended change** — the
+vocabulary. V changes, so the centre split changes, so the label statistics shift in the
+third decimal. The guard was raised to 7 deliberately and the entries are enumerated here
+rather than waved through. A3 therefore **owns its own exam** (`--shared-run t62dup`,
+105,905 seenwin / 105,816 heldwin triples) and **its accuracy is not directly comparable
+to the baseline's** — the trainer prints this and the artifact records it. The duplicate
+comparison is *within* A3 (paired rows vs matched controls vs noise floor), which needs no
+cross-arm comparability.
+
+### 58·8 · The retraction register — Tasks 43–61, one authoritative list
+
+The brief requires *"every claim retracted or rescoped across Tasks 43–61 with its current
+status, so the write-up has one authoritative source rather than a corrections register
+layered over a stale document."* §13 is that register and holds **135 entries** spanning
+the whole project; what follows is the Tasks 43–61 slice, grouped by what the correction
+*did*, with the current status of each. Nothing here is new measurement — it is §13 made
+navigable.
+
+**Group 1 — claims about REPRESENTATIONAL FORM that are now instrument-scoped, not model
+claims.** This is the largest group and the one the write-up must get right.
+
+| claim, as it stood | current status |
+|---|---|
+| "No global frame" as a claim about the **model** | **NARROWED TWICE.** What `four_fit_one` licenses is: *no single linear rule fitted on four regions transfers to a fifth.* A model may hold a global frame this task does not induce a probe to find, and may hold a **curved** one this instrument reads at the floor. 22 sections carry a registration number; 8 have a headline resting on a registration null. §13 rows 123–124, §54e |
+| "Local charts" as a description of the embedding table | **RETIRED**, not qualified. T3 (literal per-region rigid rotations) reads +1.000 under the blocked split, indistinguishable from T1; trained tables read −0.15 to −0.23, closer to a random table's −0.50 than to any chart model. §13 row 101 |
+| "Coherence length", and the world as a count of "patches" | **BOTH FRAMINGS WITHDRAWN.** They imply a structure with edges and none was established; the patch count was area arithmetic on top of a distance. Replacement: *embedding similarity decays with geographic separation, and a global readout retains predictive value out to roughly N km.* §13 row 127 |
+| "T3 reads +1.000, so a fragmented frame is read as coherent" — the calibration point | **Arithmetic reproduces, reading RETRACTED.** T3-5's charts **are** the scoring folds (median 1.0 chart per fold), so a linear reader inverts it exactly. Use T3-20 / T3-50. §13 row 88 |
+| A finite coherence crossing distinguishes a fragmented frame from no frame | **It does not**, below ~4,000 km chart scale: T3-20 frozen 582 km, T3-50 591 km against the model's 597 ± 84 / 601 ± 65. §13 row 89 |
+| "Bearing is never constructed at any depth" | **RESCOPED, then reduced to a non-result.** The reader retains 21% of its sensitivity on a curved manifold and cannot separate the model (+0.095 ± 0.034) from a complete curved frame (+0.136 ± 0.085), p = 0.50. The earlier −0.041 was a **power artifact**. §13 rows 120, 126 |
+| The L4 residual-stream value as evidence position is assembled in context | **WITHDRAWN AT L4** — the cell does not discriminate. T6-frozen, an arm that provably cannot contain position, sits −0.45 σ from the model and by L5 reads **+4.3 σ above** it. §13 rows 136–137 |
+| "Depth curve shape: rising then flat, L4 is the site" | **Shape wrong at this operating point.** Rises to **L1–L2** then declines monotonically, 3/3 seeds, both readers. Every statement singling out L4 is affected. §13 row 133 |
+| A direction a probe recovers is a direction the model uses | **FALSE at L1**, the site where the depth curve is strongest. Probe test R² +0.434; displacement slope **+0.000**, identical to random at matched norm. §13 row 141 |
+| Cell-counting ("40 of 40 negative", "0 of 180") as an inference | **RETIRED.** T2_mid has a genuine global frame and still scores 0 of 20 positive under `one_fit_one`. Magnitude against the calibration ladder carries the information. Also: 108 of the 180 were **out of scope**, not evidence. §13 rows 102, 78 |
+
+**Group 2 — claims where the NULL survived but its stated reason did not.**
+
+| claim | current status |
+|---|---|
+| "UMAP manufactures clusters from noise, so a blob needs T6 beside it" | **False at V=9,521** — T6 and untrained render as one featureless disc in all 24 grid cells. The control was right to be there; the reason given was wrong. The real artifact was numerical (HDBSCAN cutting the disc into up to 47 pieces at the purity floor). §13 row 21 |
+| "The transformer-rises / control-declines contrast is the cleanest evidence in the project" | **Survives as SHAPE, fails as LEVEL** — and the level was the load-bearing half. The null's input site scores +0.950 on the centroid-subtracted target, equal to the transformer's *peak*. Widths are 742 vs 128; only L0 is matched, and there the null is far above. §13 rows 15, 86, 134 |
+| "The water budget localizes the corpus" / "the detour filter guarantees the barrier is doing work" | **Both measured false.** Acceptance still falls 35.1%→20.2% with water off; 85.6% of accepted examples clear τ=1.3 with water removed entirely. The localization is the k-NN graph. §13 rows 22, 40 |
+| "Twenty cities carry 22% of long-range traversals — the barrier funnels routes" | **Enrichment real, attribution to water wrong**: 13.5× at W=∞ against 13.0× at W=50. It is geometric centrality. §13 row 25 |
+| "`water_barrier` rises with depth — a learned barrier representation" | **Withdrawn.** A one-hot lookup on source identity alone reaches 0.7695 under `city_random` and exactly 0.5000 under `four_fit_one`, reproducing both halves. §13 row 107 |
+
+**Group 3 — quantities that were right in one regime and quoted in another.**
+
+| claim | current status |
+|---|---|
+| "provable bound 96.2%, lookup 79.7%, model 73.8% — a lookup table beats the model" | **Retracted as a statement about the selected point.** Those are pop≥250k V=2,092 figures and 73.8 is from a *third* corpus. At V=9,521: lookup **0.5107**, model **0.8243** — the model is **31.4 points above** a lookup that sits at chance. §13 row 87 |
+| "PC1 is a remoteness scalar (r = 0.543)" | **Does not hold at the selected point** (−0.033), and PC1 is now known not to be remoteness, latitude, longitude **or** a coordinate. What it is remains open. §13 rows 35, 100 |
+| §41b's 604 ± 88 km vs §50k's 332 km coherence length | **CLOSED.** §50k's *label* was wrong, not its arithmetic: a different run, read at the 60k checkpoint of a 120k schedule, single seed quoted as an arm. §13 row 122 |
+| "A correct global frame is not merely unreached — it is unrewarded" (the project's strongest result) | **NARROWED.** The injected frame was T1-**linear**, so what decayed was a linearly-encoded frame's readability under a fixed-subspace instrument. §13 row 125. **Task 62 A2 re-establishes the decay instrument-independently** (global linear R² 0.900 → 0.227 while accuracy climbs) — §58·4. |
+| "Nothing in this project has ever flattened" | **Both 240k arms have**, at every window; 240k is where this setup runs out of descent at both body sizes. §13 row 130 |
+| "A longer readout distance means a better model" | **It does not — the NULL reads further** under four of six readers (875 vs 604 km under `linear`). Same anti-correlation as probe error and UMAP purity. §13 row 128 |
+
+**Group 4 — infrastructure and method defects that invalidated numbers.**
+
+| defect | current status |
+|---|---|
+| `EXIT=0` in every launcher | **Meaningless** — `$?` was reset by the `date` substitution. Four nulls and four depth-curve runs logged success while crashing. Success is decided from artifacts. §13 row 62 |
+| Re-running one unit of a multi-unit script updates that unit | **It can DELETE the others** — `t51_blockB.py` rebuilt its manifest from scratch, destroying the numeric backing for five of six panels while `stage_check.py` reported OK. §13 row 33 |
+| A gated analysis stage runs once its gate passes | **It does not** — Task 48's whole post-sweep chain never re-fired; the report sat as a 1,017-byte stub. §13 row 112 |
+| A scorer returning a value has measured it | **A reader can emit `null` for a field that does not exist and never error** — two of three requested effective-dim metrics were silently absent. §13 row 113 |
+| Passing `--out` sends output where you asked | **A script with no `argparse` ignores every flag** — `t54_reportE.py` accepted `--subjects` and `--out`, ignored both, and overwrote Task 54's artifact. §13 row 119 |
+| Bench numbers for the generator | **All withdrawn once** (timed the buffer draining, not the generator; 409 ex/s properly measured), and generation workers hold ~98 threads each, exhausting `ulimit -u`. §13 rows 58–59 |
+| "gpusrv11 has no usable GPU regardless of launcher" | **False** — the kernel module registers four GPUs where `nvidia-smi` shows three; `scripts/gpurun` masks the dead minor. Cost ~2 weeks of a 3-GPU host. §13 rows 108, 114 |
+| A scored checkpoint is the checkpoint on disk | **Not always** — `t43_transfer.json` was written 2 h 35 m *before* the checkpoint it described; that arm's numbers were unreproducible and were replaced. §13 rows 79, 106 |
+
+**Group 5 — corrections that STRENGTHENED a result.**
+
+| claim | current status |
+|---|---|
+| "W = 50 does not admit the crossings it was chosen to admit — 17 of 23" | Measured on the direct **edge**, a question the corpus never asks. Re-asked as a **path**: **20 of 23**. §13 row 23 |
+| "The Bosphorus row is untestable because the dedup deleted Ümraniye" | Wrong node (**Üsküdar**); with the row repointed and the dedup fixed the Bosphorus is **open at detour 1.00**. §13 row 36 |
+| "The Aegean crossing is untestable — Izmir is absent" | An **encoding artefact** (`İzmir`, dotted capital I). Corrected, the row becomes a genuine failure. §13 row 37 |
+| §43's "k=6 is a rank test and will break the chain at the junction" | **Refuted, premise and all** — rank capture affects 4.1% of skeleton nodes, the union convention rescues 76.1%, junction connectivity is 94.1%. §13 row 64 |
+| "Every example is one 3,000 km window, so no gradient relates regions" | **False as stated** — 5.35% of labelled pairs already cross a fold at over 3,000 km. What survives is sharper: supervision joins only **4 of 10** cross-fold pairs. §13 row 65 |
+
+**Standing methodological rules these produced**, which the write-up should state once:
+1. A probe null or positive licenses nothing about representational form until the
+   instrument is calibrated against a foil ladder that includes a **known-positive of the
+   relevant kind** (curved, fragmented, and random).
+2. Quote **slopes, not levels**, across sites of differing width; state the widths.
+3. PR and any displacement-dependent statistic may be compared across subjects only at a
+   **single stated displacement**. §13 row 115
+4. A linear positive control does not license a null from a linear instrument. §13 row 117
+5. Success is read from **artifacts**, never from logs or exit codes.
+
+### 58·9 · Block B, second half — the §6.5 exposure analysis, built for the first time
+
+FINDINGS §15 listed this on the **never built** list (*"§6.5 exposure analysis (data
+exists; 94/800 cities had zero exposure at V=800)"*). It has now been run at V=9,521.
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). On-path exposure accumulated over **40,000 accepted training
+examples** drawn at the frozen operating point via `Generator.stats.exposure`
+(`swm.graph.on_path_exposure` — the §3.4 measure: walk the Dijkstra predecessor array back
+from every reachable destination, count each **intermediate** city). Per-city accuracy
+pooled over `t39_d64` seeds 0/1/2. Artifacts `runs/sep15/t62_exposure.json`,
+`t62_exposure_counts.npz`.*
+
+**The distribution, and the quantity that justifies the measure.**
+
+| | p1 | p5 | p25 | p50 | p75 | p95 | p99 |
+|---|---|---|---|---|---|---|---|
+| on-path exposure | 0 | 0 | 1,136 | 5,753 | 12,388 | 21,026 | 29,346 |
+| raw appearance count | 200 | 582 | 895 | 1,078 | 1,225 | 1,477 | 1,584 |
+
+**720 of 9,521 cities (7.6%) have ZERO on-path exposure**, while only **17** are never
+drawn at all. That gap is the entire justification for §3.4's measure: hundreds of cities
+appear in ~1,000 windows each and sit on *no* shortest path in any of them, so they receive
+gradient that says nothing about where they are. Raw appearance count cannot see this —
+its own p1 is 200.
+
+**The curve** (equal-count octiles of on-path exposure, 224–230 cities per bin):
+
+| bin (exposure) | cities | mean exposure | mean appearance | seenwin adv acc | heldwin adv acc |
+|---|---|---|---|---|---|
+| 0–~1,200 | 230 | 451 | 976 | **0.8834** | **0.8586** |
+| ~1,200–3,400 | 230 | 2,269 | 1,015 | **0.8851** | **0.8683** |
+| ~3,400–5,700 | 230 | 4,408 | 1,082 | 0.8438 | 0.8456 |
+| ~5,700–8,400 | 230 | 6,848 | 1,141 | 0.8063 | 0.8114 |
+| ~8,400–11,200 | 230 | 9,616 | 1,180 | 0.8338 | 0.8209 |
+| ~11,200–14,100 | 230 | 12,437 | 1,197 | 0.8378 | 0.8430 |
+| ~14,100–17,800 | 230 | 15,854 | 1,251 | 0.8463 | 0.8307 |
+| ~17,800–52,000 | 230 | 22,811 | 1,316 | 0.8325 | **0.8051** |
+| **Spearman ρ, acc ~ exposure** | | | | **−0.0446** | **−0.0607** |
+| **Spearman ρ, acc ~ appearance** | | | | −0.0640 | −0.0924 |
+
+**ONE-LINE VERDICT: the exposure curve is FLAT — the brief's first branch — and its only
+detectable trend is very slightly NEGATIVE, so there is no supervision threshold to locate
+and no evidence of exposure-driven undertraining.**
+
+Read against the brief's three branches:
+* **flat → the concern is unrealized.** This is what obtains. Across a **50× range** of
+  on-path exposure (451 to 22,811 mean) accuracy moves within a 7.9-point band with no
+  monotone trend, and the correlation is −0.045 / −0.061 — negligible and the *wrong sign*
+  for a supervision story.
+* **elbow → threshold located.** No elbow. The lowest-exposure octile — which includes all
+  720 zero-exposure cities — is the **best-performing** bin on both splits (0.8834 /
+  0.8586). A city can sit on no route at all and still be placed as well as one on 22,000.
+* **still rising → global undertraining.** Excluded twice over: the trend is flat-to-
+  negative rather than rising, and §13 records that **both 240k arms flatten** at their full
+  horizon, so this is not a run that stopped early.
+
+**Why this matters more than a null usually does.** §6.5 was specified as the analysis that
+would locate the supervision threshold and justify *targeted generation*. It finds no
+threshold to target. Combined with §58·1 — where **density** does predict accuracy, and
+strongly, on held-out windows (+7.2 points) — the two halves of RQ4 come apart: *how much
+route-supervision a city receives does not predict how well it is placed, but how many
+neighbours it has does.* That is consistent with the project's standing co-occurrence
+account and not with a routing-gradient account: what places a city is the company it
+keeps in a window, not whether paths run through it.
+
+*Caveat, stated: exposure is accumulated over a 40,000-example sample, not over the
+training run itself (fresh-per-batch discards per-worker stats). The sample is large
+enough that only 17 cities are never drawn, and exposure rank is what the analysis uses,
+but it is a sample.*
+
+### 58·10 · Block D (gated, exploratory) — a gradient-weighted reader does NOT recover a consumed direction
+
+*Gate: run only after Blocks A–C were complete and reporting. Satisfied — B at §58·1/§58·9,
+C at §58·2/§58·18, A2 at §58·4, A1/A3/A4 training with step-1000 diagnostics written
+(§58·7).*
+
+*Provenance: (trained-on = t28 fresh-per-batch stream @ operating point; evaluated-on =
+`t28_heldwin`, 40 windows, 134,544 observations per arm per seed). Subjects
+`model_seed{0,1,2}`, site L1, target `pos_vs_setmean`. Same injection harness, observable
+and whitening as Task 61 Block B. Artifacts `runs/sep15/t62_blockD_model_seed{0,1,2}.json`.
+`grad_norm_mean` = 0.1395 / 0.1123 / 0.1423, asserted non-zero on every seed.*
+
+**All figures below are 3-seed mean ± seed sd.** A first pass reported seed 0 alone; where
+that differs materially it is flagged, because seed 0 turned out to be the extreme of the
+three on the headline quantity.
+
+#### (1) What `realdir_L1` correlates with
+
+| quantity | 3 seeds | per seed |
+|---|---|---|
+| projection onto the **probe's** 3-d readout subspace | **0.0034 ± 0.0025** | 0.0006 / 0.0047 / 0.0050 |
+| projection onto a **random** 3-d subspace | **0.0388 ± 0.0260** | 0.0590 / 0.0095 / 0.0478 |
+| gradient share ÷ a per-direction random reference | **10.79 ± 3.43×** | 6.87 / 12.26 / 13.25 |
+| variance share of the L1 activation distribution | **10.53 ± 1.28×** | 11.40 / 11.12 / 9.06 |
+| probe subspace's share of the source-slot gradient | **0.0067 ± 0.0032** | 0.0055 / 0.0104 / 0.0043 |
+| measured random 3-d subspace's share | **0.0302 ± 0.0090** | 0.0406 / 0.0251 / 0.0250 |
+
+**The consumed direction is nearly absent from what the probe reads.** Its projection onto
+the probe's readout subspace is **0.0034**, against **0.0388** for a random 3-d subspace —
+about **11× less than chance**. *(Seed 0 alone gave 0.00059 against 0.0590, i.e. 100×; the
+three-seed figure is the one to quote. Both seed spreads are wide — the random-subspace
+reference itself ranges 0.0095–0.0590 — so the ratio is the robust statement and the
+individual values are not.)* This reproduces Task 61's cosine +0.006 from the subspace side:
+the probe is not reading a weak version of the used direction, it is reading a nearly
+orthogonal complement of it.
+
+**The motivating hypothesis is REFUTED.** The idea was that the model hides position in
+*low-variance* directions where least-squares will not look. It does not: `realdir_L1`
+carries **10.5× the average variance share** *and* **10.8× the average gradient share**. It
+is a high-variance, high-gradient direction that a variance-optimising reader still misses.
+
+The probe-subspace gradient share reproduces §57's result at **0.0067 ± 0.0032** against a
+measured random reference of **0.0302 ± 0.0090** (§57 reported 0.0073 against 0.0265) — the
+model puts **~4.5× less** of its sensitivity into what the probe reads than into a random
+direction of the same rank.
+
+#### (2) The gradient-weighted reader
+
+Fitted inside the top-k eigenspace of E[g gᵀ], g = ∂pred/∂h_L1[source], on the same
+city-disjoint folds and the same 20,000-token budget as the probe.
+
+| reader | test R² (3 seeds) |
+|---|---|
+| Task 60's L1 linear probe (128-d, variance-weighted) | **+0.4338 ± 0.0280** |
+| gradient subspace, k=3 (rank-matched to the probe) | +0.0392 ± 0.0048 |
+| gradient subspace, k=8 | +0.0906 ± 0.0168 |
+| gradient subspace, k=16 | **+0.1333 ± 0.0360** |
+
+**The gradient subspace is a far WORSE place to read position from** — 3.3× worse at k=16
+and 11× worse at matched rank. The directions the model is most sensitive to carry *less*
+decodable position than the full activation does.
+
+#### (3) Injection — the consumption test, with the matched control
+
+| arm | slope (3 seeds) | whitened ‖dh‖ |
+|---|---|---|
+| `gradw_L1` (best k=16) | **+0.0073 ± 0.0108** | 10.28 |
+| `randg_L1` — **matched random at equal norm** | **−0.0009 ± 0.0061** | 12.92 |
+| `gradw_L1_x10` | −0.0175 ± 0.1290 | **102.77** |
+
+A real centred L1 activation has whitened norm **10.93**, so the ×1 arms are injected at
+exactly the scale of a real activation — in distribution by construction. Each arm carries
+134,544 observations per seed and all three arms share the identical observation set.
+
+**ONE-LINE VERDICT: a gradient-weighted reader does NOT recover a consumed direction. Its
+slope is +0.0073 ± 0.0108 — indistinguishable from zero and from its own matched random
+control at −0.0009 ± 0.0061.** The ×10 arm's −0.0175 ± 0.1290 is noise at a whitened norm
+of 102.8, 9.4× a real activation and far outside anything the model has seen (§52e's failure
+mode, guarded against rather than walked into).
+
+**What this settles, and what it does not.** The brief's constructive branch does not open:
+there is no "why standard probes fail" story in which gradient-weighting is the fix, because
+gradient-weighting is worse on both axes — worse decodability *and* no consumption. What the
+block does establish is that **the consumed direction is not hidden by low variance.** It is
+a high-variance, high-gradient direction sitting nearly orthogonal to the probe's readout.
+So the reason least-squares misses it is not a weighting problem — it is that the *target*
+is wrong: `pos_vs_setmean` is not the quantity that direction carries.
+
+**Scope and limitation.** Three seeds, one site, one target, one architecture. The direction
+remains uncharacterised in the sense that matters: we now know where it is *not* (the probe
+subspace, the top gradient subspace, the top principal component) and that it *is* consumed
+at +0.183, but not what it encodes. A reader fitted against a different target is the
+obvious next instrument and is not built here. **This is a null, reported as one; the block
+stops.**
+
+### 58·11 · A3 was moved hosts mid-run on a rising stall, and why
+
+Recorded because a moved run that is not recorded is a run whose wall-clock numbers cannot
+be read.
+
+`t62_dup` and `t62_winf` were relaunched together on **gpusrv12** (40 cores, 2 arms ×
+20 workers). `winf` held a flat **1.4%** generation stall; `dup` did not — its stall rose
+monotonically **5.9 → 8.5%** over ~1,500 steps and was still climbing, against the **10%
+abort threshold** Task 47's brief sets and §13 row 109 records a run having breached. Host
+load was 36.6 on 40 cores, with both GPUs at 96–100%, so the arms were compute-bound rather
+than starved; the asymmetry is A3's own doing — **V = 9,671 against 9,521**, and every
+window draw, graph build and Dijkstra runs over the larger vocabulary.
+
+`dup` was stopped at step ~2,800, its **21 orphaned generation workers reaped** (identified
+by `ppid == 1`, which is the only safe signature — a bare `pkill` on the pattern would have
+taken `winf`'s workers too), its partial run directory deleted, and the arm relaunched on
+**gpusrv13** beside `transplant`, on a **separate GPU** (a first relaunch put both on
+device 0 and was itself restarted; no numbers were taken from it). `winf` was untouched
+throughout and its log confirms it — step 3,400, stall 1.4%, uninterrupted.
+
+**No result is carried across the move.** The arm restarts from step 0 with the same
+config, the same seed and the same guards, which re-fired identically (7 real diff entries,
+its own `t62dup` exam, the same centre sha `7800fa25b10c703b`). What the move protects is
+the wall-clock and stall figures, which are properties of the host, and the run's
+eligibility under the project's own abort gate.
+
+**It moved a second time, and the second move identifies the cause.** On gpusrv13 — also
+40 cores, also sharing with one other arm — `dup`'s stall rose again on the same
+trajectory (0.4 → 5.9% by step 900) while `transplant` beside it held 0.9%. Compared
+against the *first* attempt on **gpusrv10** (80 cores, three arms), where `dup` held
+**0.5% at the same step**, the pattern is unambiguous: **A3 needs more cores per arm than
+the other arms do**, because every window draw, graph build and Dijkstra runs over
+V = 9,671 instead of 9,521 and the generator is the CPU-bound half. It is not a property of
+any one host. `dup` was therefore moved a third time to **gpusrv09** (40 cores) and given
+the host to itself; `transplant` was left alone on gpusrv13.
+
+Stall trajectories, for the record (step 100 → 900, one reading per 100 steps):
+
+| host | co-tenants | `dup` stall |
+|---|---|---|
+| gpusrv10, 80 cores | 2 other arms | 0.2 0.3 0.3 0.4 0.4 0.4 0.4 0.5 0.5 |
+| gpusrv12, 40 cores | `winf` | 5.9 → 8.5 (by step ~1,500) |
+| gpusrv13, 40 cores | `transplant` | 0.4 0.6 0.7 0.7 0.8 0.8 2.4 4.4 5.9 |
+| gpusrv09, 40 cores | **none** | *(final run)* |
+
+The step-1000 grad-norm assertion was captured on gpusrv13 before that kill — **embed
+0.5344, body 2.9721** — which is now the **third independent confirmation** for A3's
+sampler, after gpusrv10 (0.5522 / 2.6090) and gpusrv12.
+
+#### A note on the H3 row's mapping to the outline's intervention A
+
+The outline (`IMPLEMENTATION.md` §8 A) specifies intervention A as *"Replace city i's row
+with j's; test whether predictions follow j's geography."* Task 61's `real_city` arm
+substitutes the **token id** at the source slot (`i2[arange, sp] = pk`) and runs the
+forward pass, so the model looks up city *j*'s embedding row where city *i*'s would have
+been. For a single query that is the same operation on the model's input as swapping the
+two rows, and it is the cleaner of the two because it leaves the table itself untouched —
+no other query in the batch is affected. **So intervention A is tested, and it succeeds at
++1.059.** What is *not* tested, and should not be claimed, is the persistent-edit variant
+in which the table is rewritten and every subsequent query sees the change; nothing in this
+project has run that, and it would answer a slightly different question about whether the
+row's use is query-local.
+
+Two further scope notes carried from §57k, so the H3 row is not read wider than it is:
+* The L1 null holds **at the slot the probe was fitted on** as well as at the source:
+  `pinv_L1_dest` +0.001 against `rand_L1_dest` +0.001. It is not a transfer artifact.
+* The intervention **cannot distinguish general position from source-relative geometry**
+  (principal cosines 0.873 / 0.780 / 0.626; both give +0.000). The null applies to both
+  equally and to neither specifically.
+
+### 58·12 · `stage_check.py` — no HOLLOW stage; one pre-existing STALE flag, scoped
+
+Required by the standing requirements ("`stage_check.py` run; any HOLLOW stage is a
+failure"). Run at 2026-09-15.
+
+**No HOLLOW stage anywhere.** One stage is flagged **STALE**, and it predates this task:
+
+```
+[STALE] t57 B pinned_seed0   gate=1 passed 2026-09-09 02:21  missing=0 stale=1 hollow=0
+```
+
+Diagnosed rather than ignored. The stage's gate input is `src/swm/readers.py`
+(mtime **02:21:19**) and its output `runs/sep09/t57_blockB/grads/pinned_seed0.json`
+(mtime **02:17:29**) — the artifact is **3 m 50 s older than the module**, inside the same
+working session. The artifact itself is intact: `complete: true`, all four
+`require_keys` present (`complete`, `sites`, `prov`, `n_windows_used`), all 8 sites,
+40 windows, and provenance naming the checkpoint it scored
+(`t46sp_transformer_seed0/ckpt_final.pt#sha256=7689d57562dbe015`, step 60,000). Its
+companion `cells_pinned_seed0.jsonl` was written at **02:21:33**, i.e. *after* the module
+edit. So this is a **timestamp-ordering flag, not lost content** — the §45b condition the
+check exists to catch is "gate satisfied, stage never ran", and this stage did run.
+
+**It does not touch anything Task 62 quotes.** `pinned_seed0` is §42's *linear* pinned arm.
+Block E's bearing row cites the model seeds (cells written 02:25–02:27) and **NLPIN-b**,
+the curved control (06:41–06:47) — all **newer** than `readers.py`, none flagged. The
++0.095 ± 0.034 vs +0.136 ± 0.085 non-separation is therefore unaffected.
+
+**Left as flagged rather than silently re-run**, because re-running one unit of a
+multi-unit stage is exactly the §13 row 33 hazard (`t51_blockB.py` destroying five panels
+while `stage_check` reported OK), and nothing in Task 62 depends on the cell.
+
+**Gated stages, and what decided them** (required: "confirm every gated stage fired, with
+the numbers that decided it"):
+
+| gated stage | decision | the number that decided it |
+|---|---|---|
+| t60 blockD | **DID NOT FIRE** — recorded decision, not a skipped stage | the L4 depth curve does not discriminate: T6-frozen at **−0.45 σ** from the model, T3-50 at +0.01 σ, NLPIN-b at +0.12 σ |
+| t61 blockB | **FIRED** | the gradient walk passed its pre-registered gate — T6-frozen differs from the model by >2 seed sd at **5 of 7** sites |
+| **t62 blockD** (this task) | **FIRED** | Blocks A–C complete and reporting: B at §58·1/§58·9, C at §58·2, A2 at §58·4, A1/A3/A4 training with step-1000 diagnostics written (§58·7) |
+
+### 58·13 · A3 pre-check — the twins have largely INDEPENDENT appearance histories
+
+Measured before the arm reports, because the duplicate residual is only discriminating if
+this holds, and the brief's framing assumes it without stating it.
+
+Over 317 accepted windows on the DUP corpus (20 duplicate pairs tracked):
+
+| | count |
+|---|---|
+| windows where **either** twin is present | 250 |
+| windows where **both** twins are present | **27** |
+| both / either | **0.108** |
+
+**The twins co-occur in only 10.8% of the windows in which either of them appears.** The
+generator draws a 250-city subset from a ~1,700-city window pool, and each twin is an
+independent draw from that pool, so two tokens at the same coordinates are usually *not*
+in the same example.
+
+This is what makes the block's pre-registered logic work, and it is worth stating
+explicitly because the brief's phrasing ("duplicates share position and co-occurrence")
+is only half right at this operating point:
+
+* they share **position** exactly — separation 0.000000000 km, and identical `global_id`,
+  so the water cache returns identical crossings for both;
+* they share the **co-occurrence *distribution*** — the same pool, the same neighbours,
+  the same routes;
+* they do **not** share a realised co-occurrence *history* — 89.2% of the time only one of
+  them is in the room.
+
+So a coordinate rule still predicts convergence to the noise floor (same point, therefore
+nothing to distinguish), while a co-occurrence structure predicts a residual set by each
+token's own draw history — and that history is measurably distinct. **The residual is the
+discriminating quantity, and the two accounts genuinely differ on it.** Had the twins
+co-occurred in nearly every window, both accounts would have predicted the floor and the
+block would have been vacuous.
+
+### 58·14 · A4's premise, checked against the record and confirmed — with the fold design named
+
+The Task 62 brief motivates A4 with *"The null's table probes better than the model's on
+every representational measure — probe error 462 km vs 728, decay scale 875 vs 604, UMAP
+region purity 0.810 vs ~0.70."* **Checked before the arm reports. All three are supported —
+but the first depends on the FOLD DESIGN, and the write-up must name it, because the same
+quantity under a different design says something weaker.**
+
+| measure | null | model | relation | design |
+|---|---|---|---|---|
+| probe median error, **`city_random` folds** (§49) | **462 km** | **728 / 623 / 615 km** | null **BEATS** the model — this is the brief's figure and it is right | held-out cities, random folds |
+| probe median error, **`city_blocked` folds** (§49) | **1,406 km** | 1,821 / 1,511 / 1,774 km | null **BEATS** the model | spatially blocked folds |
+| **global** MLP probe median error, no holdout (§47i) | 462 km | 364 / 430 / 514 km | null sits **INSIDE** the model's three-seed spread | fit on all 9,521, score on all 9,521 |
+| **global** linear R² (§47i) | +0.2147 | +0.225 ± 0.022 | **inside** the spread | as above |
+| coherence readout distance (§13 row 128) | **875 km** | 604.5 ± 88.8 (`linear`) | null reads **FURTHER**, under 4 of 6 readers | — |
+| UMAP region purity (§48d) | **0.810–0.812** | 0.664–0.704 | null **above the model's three-seed max** at 22 of 24 cells | unsupervised |
+
+**So the honest form of the premise is: wherever the probe has to GENERALISE to held-out
+cities, the null's table is better than the model's (462 vs 615–728 random, 1,406 vs
+1,511–1,821 blocked); where the probe is fitted on everything with nothing held out, the
+two are indistinguishable (+0.007 apart on the MLP reader, down from +0.058 at V=2,092).
+And on both unsupervised readers — coherence readout and UMAP purity — the null is ahead
+outright.** The 462-vs-728 comparison is a `city_random` result and should be quoted with
+that label, not as "the probe error".
+
+**Why this makes A4 worth running rather than weakening it.** A null that is **at chance on
+the task** — 0.5084 adversarial against the model's 0.8243 — carries a table that is better
+than the model's under every reader that generalises, and no worse under the ones that do
+not. §49's own conclusion is the sharp form: *the table's location structure is real, local,
+and **anti**-correlated with task competence*. A4 asks the question that separates a
+readable table from a useful one: hand a transformer body that table, frozen, and see where
+it lands against baseline **0.8243 ± 0.0033**, T6-frozen **0.6632** and T6-perm **0.8137**.
+
+### 58·15 · A3 graph pre-check — the twins ARE directly connected at zero cost
+
+Verified on real subset graphs before the arm reports, because A3's reading depends on it
+and a twin pair that failed to connect would have made the block measure something else.
+
+Spied on `build_subset_graph` for five accepted windows containing a duplicate pair:
+
+| pair | adjacent | great-circle | degree(parent) | degree(twin) |
+|---|---|---|---|---|
+| 2591 ↔ 9556 | **True** | 0.0000 km | 3 | 3 |
+| 1292 ↔ 9541 | **True** | 0.0000 km | 2 | 2 |
+| 846 ↔ 9531 | **True** | 0.0000 km | 6 | 6 |
+| 5405 ↔ 9605 | **True** | 0.0000 km | 7 | 7 |
+| 659 ↔ 9529 | **True** | 0.0000 km | 6 | 6 |
+
+All three graph conditions admit the twin edge, as they must:
+* **locality** — each twin is the other's nearest neighbour at 0 km, so the k-NN union mask
+  contains the edge (confirmed directly on a synthetic 8-node case as well);
+* **the length cap** — a 0 km edge is below any positive cap (475.6 km on the synthetic
+  case at the operating point's `winlocal` c=4);
+* **water** — `WetCache.get` returns `(0.0, 0.0, 0.0)` for every twin pair, because the
+  twins share a `global_id` and therefore the parent's own coordinates (§58·13).
+
+**Equal degrees confirm the twins are interchangeable in the graph**, which is the condition
+the block needs: whatever asymmetry appears between their embedding rows cannot be a
+structural artifact of one of them being better connected. The travel label between twins is
+the `min_travel_km` clamp, 1 km, i.e. log-label 0.
+
+*A note on how this was checked.* An earlier pass of this pre-check reported twin-to-twin
+travel labels of 130–272 km and was wrong — the probe read the label at the wrong slot when
+a twin was the source. The direct graph inspection above supersedes it. Recorded because
+the retracted number would have suggested the twins were not connected, which would have
+changed how the residual is read.
+
+### 58·16 · A3 crossed the 10% stall gate, and the decision not to intervene again
+
+`t62_dup` crossed the project's 10% generation-stall threshold at ~step 3,000 on gpusrv09
+and settled around **11.6%**. Recorded with the decision, because the arm was NOT moved or
+reconfigured a fourth time and that needs a reason on the record rather than silence.
+
+**What the number is.** `FreshBatches.stall_fraction` is *"share of consumer wall-clock
+spent blocked on the queue"* — a measure of whether the generator keeps ahead of the GPU.
+
+**Why it is high here, and why that is not starvation.** The host is at load **21 of 40
+cores** with the GPU at **95%**, and `dup` is running at **4.66 it/s** — the *fastest* of
+the three arms (`winf` 3.53, `transplant` 3.51 on their own hosts). The stall is high
+because this card is fast enough to outrun 20 workers feeding a V=9,671 generator, not
+because the host is short of anything. The trajectory is the signature of a queue draining
+to a steady state, not of contention: 0.2 → 0.5% for 800 steps, then a smooth climb to a
+plateau at ~11.5%.
+
+**Why the obvious fix was rejected.** Raising `--workers` would fix it — the cores are
+there — but `stream.n_workers` is a **machine-checked config field** and appears in the
+config diff. Task 60's own launcher states the rule: *"MUST stay at the baseline's 20 —
+n_workers is part of the machine-checked config diff and the example stream is generated
+per worker, so changing it would not be the same arm."* Raising it would add an eighth
+diff entry to an arm already carrying seven, and make A3's provenance differ from A1's and
+A4's in a second dimension.
+
+**Why the gate does not bind here.** The threshold's own definition, from
+`scripts/t48_manifest.py`: *"§3: >10% voids efficiency claims for this run, **not its
+registration**"*, and the flag it sets is literally named `voids_efficiency_claims`.
+§13 row 109 records the same reasoning for Task 46 Arm 1 seed 0 at 14.8% stall:
+*"Nothing in §42's accuracy or ablation numbers depends on wall-clock, and stall changes
+neither the data nor the model."*
+
+**A3 makes no efficiency claim.** Its deliverable is the distance between paired embedding
+rows against a noise floor and a control ladder. Stall affects how long that takes to
+produce, not what it is. The arm continues.
+
+**What is voided, and is not quoted:** A3's it/s, wall-clock and any cost comparison
+against A1/A4. Those are properties of gpusrv09's card and queue, not of the arm.
+
+### 58·17 · Deliverable map — where each block's table lives
+
+Built from **artifacts only**; `scripts/t62_report.py` reads nothing but files under
+`runs/`, never a log and never `check_runs.py` (the standing requirement, and §13 row 62's
+reason: an `EXIT=0` log line means nothing). A missing artifact is reported as `MISSING`
+rather than skipped, so an absent block cannot be mistaken for a completed one.
+
+| block | table | artifact | FINDINGS |
+|---|---|---|---|
+| A1 W = ∞ | β ratio, adversarial pool size, log-MAE vs haversine | `runs/sep15/t62_armscore.json` | §58·3 (H4 restated), §58·7 |
+| A2 prior-injected | frame survival vs accuracy, 10 snapshots × 3 seeds | `runs/sep15/t62_a2_backfill.json` | **§58·4** |
+| A3 duplicates | paired-row distance, control ladder, noise floor, co-occurrence | `runs/sep15/t62_dupscore.json` | §58·13, §58·15, §58·16 |
+| A4 transplant | final accuracy vs 3 references, freeze assertion | `runs/sep15/t62_armscore.json` | §58·7, §58·14 |
+| B density | 3 strata × 2 splits × 4 metrics × 3 seeds | `runs/sep15/t62_blockB.json` | **§58·1** |
+| B exposure | accuracy vs on-path exposure, 8 octiles × 2 splits | `runs/sep15/t62_exposure.json` | **§58·9** |
+| C retrieval | seen/held adversarial, coverage | `runs/sep15/t62_retrieval.json` | §58·2 |
+| C graph oracle | 1.000000, four cells | `runs/sep03/t50_stage1.json` *(already on disk)* | §58·2 |
+| C §3.4 diagnostics | detour distribution, per-pair label variance | `runs/sep03/t50_report.json` *(already on disk)* | §58·2 |
+| D consumed direction | characterisation + gradient reader + injection | `runs/sep15/t62_blockD_model_seed0.json` | **§58·10** |
+| E reconciliation | H1–H5 / RQ1–RQ4, instrument table, H3 dissociation, bearing | *(prose)* | **§58·6** |
+| E retractions | Tasks 43–61, five groups | *(prose)* | **§58·8** |
+
+Rolled up by `scripts/t62_report.py` into `runs/sep15/t62_report.json`.
+
+**Blocks E and the two "already on disk" C rows are the ones a reader should start from**:
+E because it is the spine of the results section and did not previously exist in any form,
+and the C rows because they are the reason two of this task's seven pre-registered items
+were *not* re-run.
+
+### 58·18 · Block C — the retrieval baseline, the memorization control that was missing
+
+*Provenance: (trained-on = 4,000,256 fresh draws from the 8,569 TRAINING centres, stream
+seed 7101; evaluated-on = the frozen `t28_shared` exam). Semantics per
+`swm.baselines.RetrievalBaseline`: for a query pair, copy the label of the **single
+first-seen** training observation of that same pair; uncovered pairs fall back to the
+global training mean. Artifact `runs/sep15/t62_retrieval.json`.*
+
+The outline (§5) requires it and no entry existed at the current operating point — the only
+`baselines.json` files on disk are V=800 (2026-08-07) and V=2,092 (08-10 / 08-16).
+
+| | seenwin | heldwin |
+|---|---|---|
+| **adversarial triplet accuracy** | **0.4996** | **0.5260** |
+| overall triplet accuracy | 0.9237 | 0.9245 |
+| triple coverage (both pairs seen) | 99.62% | 99.58% |
+| adversarial coverage | 99.49% | 99.56% |
+| **adversarial accuracy, covered triples only** | **0.5006** | **0.5266** |
+| n adversarial / covered | 6,239 / 6,207 | 5,882 / 5,856 |
+
+Pair coverage **99.75%** of the 1,198,089 pairs the exam queries, at a mean of **79
+observations per covered pair**.
+
+**ONE-LINE VERDICT: retrieval is at chance on adversarial triples — 0.4996 / 0.5260 —
+against the model's 0.8243 / 0.8146. Memorization does not explain the model.**
+
+**The control is not defeated by coverage, which is the way this measurement usually
+fails.** 99.5% of adversarial triples have *both* their pairs seen in training, at a median
+well above the ≥10-observation convention, so the fallback-to-global-mean path is
+essentially unused; restricting to covered triples alone moves the number by **+0.001**.
+The estimator had the data and could not use it.
+
+**Where it sits in the baseline table**, all at the same operating point on the same frozen
+exam:
+
+| estimator | seenwin adv | heldwin adv | source |
+|---|---|---|---|
+| graph oracle (construction check) | 1.0000 | 1.0000 | §46a gate (e) |
+| **model** (`t39_d64`, 3 seeds, 60k) | **0.8243 ± 0.0033** | **0.8146 ± 0.0029** | §46a |
+| realisable pair-mean lookup (32 M) | 0.5107 | 0.5442 | §46a |
+| **retrieval (first-seen, 4 M)** | **0.4996** | **0.5260** | **this task** |
+| majority ordering, T ≥ 20 | 0.4765 | 0.5062 | §46a |
+| pair-MLP null (parameter-matched) | 0.5084 | 0.5398 | `t39_d64_pairmlp_seed0` |
+| chance | 0.5000 | 0.5000 | — |
+| haversine | 0.0000 | 0.0000 | §46a |
+
+**Retrieval sits below the pair-mean lookup and essentially exactly at chance.** That is the
+expected ordering and it sharpens the memorization defence rather than merely passing it:
+*averaging* a pair's observations (0.5107) is already at chance, and *copying one* of them
+(0.4996) is no better, because the quantity that varies is not noise around a per-pair
+constant — it is genuine subset-conditioning. §58·2's within-pair sd of **0.1609** against
+a between-pair sd of **0.8552** is the same fact measured on the labels directly.
+
+**The model's margin over the best memorising strategy at this operating point is
++31.4 points (seenwin) and +27.0 (heldwin).**
+
+*Budget note: §46a established that the pair-mean estimator moves only 0.5078 → 0.5107
+across a **20×** increase in training data, i.e. it saturates early. Retrieval is
+first-seen, which needs strictly less data than a mean, and reached 99.75% pair coverage by
+1.5 M examples; 4 M was run anyway. Generation stall was 93.5% — this job shared a host with
+the A2 backfill and the exposure analysis — which affects only how long the tally took, not
+what it counted.*
+
+### 58·19 · A1 and A4 were killed at step 58,000 by session teardown, and relaunched
+
+Recorded because a run stopped at 97% that is not recorded looks like a run that was never
+launched, and because what the killed runs established survives the kill.
+
+**What happened.** `t62_winf` (gpusrv12) and `t62_transplant` (gpusrv13) were killed at
+**2026-09-15 05:51:40 and 05:51:49** — nine seconds apart, on two different hosts, at steps
+58,500 and 58,300 of 60,000. Simultaneity across hosts rules out a fault in either run; this
+is the controlling session being torn down. `t62_dup`, on **gpusrv09**, had already
+completed at **05:14:17** (EXIT=0, 60,000/60,000) and was unaffected.
+
+**Not the reboot.** gpusrv12, 13 and 10 rebooted at **11:23**, five and a half hours *after*
+the kill, which wiped their `/tmp` wet caches but did not cause the stop. gpusrv09, the host
+that finished, has been up since 2026-08-05.
+
+**What the killed runs established, and which stands** (580 diagnostic rows each, archived
+at `runs/sep15/t62_killed_at_58k/`):
+
+| | `winf` | `transplant` |
+|---|---|---|
+| last diagnostic step | 58,000 | 58,000 |
+| train loss there | 0.01579 | 0.02132 |
+| generation stall | **0.64%** | **0.84%** |
+| `grad_norm_body` min / max | 0.1060 / 4.4565 | 0.1164 / 1.2872 |
+| body gradients non-zero at **every** diagnostic | **yes** | **yes** |
+| fraction of embedding rows moved >50% | 0.998 | **0.000** |
+
+**A4's freeze held for 58,000 steps** — `rows_moved>50%` is exactly 0.000 at every one of
+580 diagnostics, with mean row norm pinned at 0.4156 (the pair-MLP table's own 0.41562)
+throughout, while body gradients ranged 0.12–1.29. That is the brief's freeze assertion
+demonstrated over the full run, independently of the relaunch.
+
+**Why the 55k checkpoints were not simply scored.** Both runs left an intact, loadable
+`ckpt_055000.pt`, and loss was flat from 55k to 58.5k (transplant 0.02073 → 0.02049). But
+every reference A1 and A4 are scored against is a **60k** number — baseline 0.8243 ± 0.0033,
+T6-frozen 0.6632, T6-perm 0.8137 — and §13 records two separate occasions where a
+horizon-mismatched comparison had to be retracted (§50k's 332 km read at the 60k checkpoint
+of a 120k schedule; §29c's `big` comparison). `train_fresh.py` has no resume path, so the
+choice was a 55k number that is not comparable or a rerun that is. **Both arms were
+relaunched from step 0 at the same config, same seed, same guards**, on gpusrv10 (80 cores,
+the wet cache re-staged to `/tmp` first), and the guards re-fired identically: `winf` 1 real
+diff entry, `transplant` 2 with `64 of 64 dimensions frozen`.
+
+### 58·20 · Block A3 — the duplicate residual, and what it discriminates
+
+*Provenance: (trained-on = fresh draws from the 8,704 DUP training centres, V=9,671;
+evaluated-on = the embedding table itself, no exam needed). Arm
+`t62_dup_transformer_seed0`, 60,000/60,000 steps, EXIT=0, gpusrv09, manifest
+`complete: true`. Sample: **150 cities, 50 from each frozen density tertile**, drawn
+without replacement at seed 6203; twin separation **0.000000000 km**, twins inherit the
+parent's `global_id` so the water cache returns identical crossings (§58·13, §58·15).
+Artifact `runs/sep15/t62_dupscore.json`.*
+
+**The calibration ladder at 60k, which is what makes the duplicate number interpretable:**
+
+| pair type | cosine | Euclidean | Euclidean / row norm |
+|---|---|---|---|
+| **DUPLICATES (0 km)** | **+0.8103** | **0.2461** | **0.5789** |
+| control ~10 km | +0.7940 | 0.2494 | 0.6059 |
+| control ~50 km | +0.7742 | 0.2501 | 0.6403 |
+| control ~200 km | +0.7300 | 0.2985 | 0.7164 |
+| control ~600 km | +0.5109 | 0.4037 | 0.9852 |
+| **NOISE FLOOR** (matched appearance, **no shared windows**) | **+0.0828** | **0.5710** | **1.3321** |
+
+Mean row norm at 60k: 0.4200. Controls are 50 real city pairs per band; the floor is 150
+pairs with **0 of 150** co-occurring in the 20,000-example tally.
+
+**The trajectory — the duplicate distance barely moves while everything around it does:**
+
+| step | dup cosine | dup Euclidean | floor Euclidean | dup / floor | row norm |
+|---|---|---|---|---|---|
+| 0 | −0.0156 | 0.2266 | 0.2248 | 1.0078 | 0.1593 |
+| 15,000 | +0.7386 | 0.2327 | 0.4628 | 0.5027 | 0.3374 |
+| 30,000 | +0.7990 | 0.2444 | 0.5513 | 0.4432 | 0.4051 |
+| **60,000** | **+0.8103** | **0.2461** | **0.5710** | **0.4310** | **0.4200** |
+
+At step 0 the duplicates are exactly at the floor (ratio 1.008) — two random rows. Over
+training the **floor rises 2.5×** (0.2248 → 0.5710) with the row norms, while the
+**duplicate distance rises only 8.6%** (0.2266 → 0.2461). So the rows do converge
+*relative* to everything else, and then stop.
+
+#### THE DISCRIMINATING NUMBER
+
+| | value |
+|---|---|
+| duplicate Euclidean | **0.2461** |
+| noise floor Euclidean | **0.5710** |
+| **duplicate − floor** | **−0.3249** |
+| **duplicate / floor** | **0.4310** |
+
+**ONE-LINE VERDICT: the residual discriminates, and it supports the CO-OCCURRENCE account.
+Two tokens denoting the identical point plateau at 43% of the noise floor — they do NOT
+converge to it — and their separation is statistically indistinguishable from a real pair
+of cities 10 km apart (0.2461 against 0.2494).**
+
+The pre-registered readings were: *a coordinate rule predicts convergence to the noise
+floor, since the two tokens denote the same point; a co-occurrence structure predicts a
+residual set by each token's independent appearance history.*
+
+* **The coordinate rule is refuted.** Convergence to the floor would put the ratio near
+  **0**; it sits at **0.431**, and the gap is **−0.325** in absolute distance — larger than
+  the entire spread of the 10–600 km control ladder (0.2494 → 0.4037 = 0.154). Nothing in
+  the table is remotely close to zero separation.
+* **The co-occurrence structure is supported, and the mechanism is visible.** The twins
+  co-occur in only **10.8%** of the windows in which either appears (§58·13): the generator
+  draws a 250-city subset from a ~1,700-city pool, so each twin is an independent draw.
+  Their *appearance counts* are matched almost exactly — parents 503, twins 503, against a
+  vocabulary mean of 517 — and their **co-occurrence counts are matched to the controls**
+  (duplicates mean 108.2 against 110.3 / 95.0 / 102.9 / 106.5 for the four control bands).
+  So the residual is not an artifact of one twin being seen less or co-occurring less. It
+  is set by *which* windows each token happened to land in.
+
+**The strongest form of the result.** The duplicates share **position exactly** (0 km,
+identical water, identical graph degree — §58·15) and share their co-occurrence
+*distribution*, and still end up **as far apart as two genuinely different cities 10 km
+apart**. A table storing coordinates cannot produce that; a table storing each token's own
+window history can, and does.
+
+*Caveat, stated: one seed, one sample of 150 cities. The co-occurrence tally is 20,000
+examples (36 min at the DUP frame's single-worker generation rate), which is enough to
+separate 108.2 from 0.000 but is a sample. A3's it/s and wall-clock are not quotable —
+the arm finished at 15.3% generation stall, which the manifest flags as
+`voids_efficiency_claims` (§58·16); stall changes neither the data nor the weights, and
+this block's deliverable is a distance between embedding rows.*
+
+
+---
+
+## §59 — Task 63: the pairwise readout, the behavioural ladder, and the correction pass  [KEY RESULT · METHOD · CORRECTIONS · PRE-REGISTERED · IN PROGRESS]
+
+Every probe in this project has asked the table for **per-city coordinates**. §58 (Task 62
+Block D) concluded the consumed direction is high-variance and high-gradient, that
+reweighting does not recover it, and that the probe reads **11× less** of it than a random
+subspace would — *the target is wrong, not the weighting*. The model was never trained to
+answer "where is city *i*"; it was trained to answer "how far is *i* from *j*". This task
+asks the table **that** question. Queued in §15 as the "bilinear probe" and never built.
+
+**Operating point.** `cities_cities15000_wdedup_pop50000.parquet`, V=9,521, n=250,
+r=3,000 km, k=6, W=50, winlocal, α=19.0247, `--shared-run t28`, d_embed=64, body 128×6,
+regions `t43_region.npz` @ sha `da1ccf45741825eb`. Evaluated on the frozen `t28_heldwin`
+exam. **No training** — every subject already existed; all nine checkpoint mtimes predate
+launch (latest 2026-09-13 06:57, launch 2026-09-18 00:25) and every table is asserted
+bitwise identical at load and at scoring (`table_sha16` == `table_sha16_after` in every
+cell). `stage_check.py`: **no HOLLOW stage**; one pre-existing STALE (`t57 B pinned_seed0`,
+§58·12) untouched and unrelated.
+
+### 59a · THE INSTRUMENT, AND THE TARGET IT IS FITTED TO
+
+With embedding rows **frozen**, fit
+
+  d̂(i,j) = aᵀeᵢ + aᵀeⱼ + eᵢᵀ W eⱼ + c,  W symmetric 64×64
+
+against log travel distance. The readout is **linear in its parameters**, so it is one
+ridge regression on a symmetric pair feature map, not an iterative fit — there is no
+optimiser that can silently fail, and the fit R² is exact. Free parameters **2,145**
+(a: 64, sym W: 2,080, c: 1) against **345,901 fitted pairs** — a ratio of **161:1**, so
+per-pair memorisation is unavailable. Both counts are carried in every cell
+(`n_params`, `n_fit_pairs`, `params_per_pair`) so the memorisation argument is *visible*
+rather than asserted.
+
+**The target is the exam's own `log_dist`, and that choice is load-bearing.** §51's audit
+(`t51_travelcheck.py`) measured `t43_globalD` — the global k-NN shortest path this project
+has often used as "travel distance" — against the real subset-Dijkstra label at Spearman
+0.948 overall but **0.77–0.90 *within* a distance band**. Block B scores within bands, so
+at Block B's own resolution the global proxy is a *materially different variable* from the
+label the model was trained on. Using the exam's `log_dist` keeps target and training
+objective identical and removes that confound. One consequence, stated rather than hidden:
+the label is subset-specific, so a pair seen in more than one window carries more than one
+truth. Pairs are aggregated to the mean log label (5.7% of pairs are seen more than once,
+max 6); the within-pair sd of those repeats is **0.0748 mean / 0.0375 median** in log
+units, which is the irreducible noise floor no reader can beat.
+
+**Pairs.** 634,743 (source, destination) observations over 3,000 held-out windows reduce to
+**598,134 unique unordered pairs over 8,618 cities**. Splits: 1,293 cities (15%) held out
+entirely; fit = 345,901 pairs with neither endpoint held out, minus the pair-holdout draw;
+`pair_holdout` = 86,475 unseen pairs **both** of whose cities are in the fit set;
+`city_holdout` = 13,356 pairs **neither** of whose cities is. The two designs share one fit
+set, so the gap between them is not confounded by fit-set size or composition.
+
+Bootstrap CIs are over **cities**, not pairs: pairs sharing a city are not independent, and
+a pair bootstrap would be anticonservative by roughly the degree factor — the same argument
+`t61_common.window_bootstrap_slope` makes for windows and `t60_probe.py` for cities.
+
+### 59b · THE POWER GATE FIRED, AND IT IS THE WIDEST MARGIN ANY INSTRUMENT HERE HAS SHOWN
+
+The brief required T1 to be run **first** and reported before anything else, and the
+instrument abandoned if it did not clear the T6 floor by a wide margin.
+
+| subject | fit R² | pair-holdout R² | city-holdout R² | median km err (pair / city) |
+|---|---|---|---|---|
+| **T1** (perfect global linear frame) | 0.7749 | **+0.7742** [+0.7707, +0.7773] | **+0.7589** [+0.7499, +0.7677] | 374 / 362 |
+| **T6-frozen** (provably no position) | 0.0095 | **−0.0032** [−0.0044, −0.0018] | **−0.0127** [−0.0167, −0.0098] | 1,072 / 1,040 |
+
+**Separation 0.777 R², and 374 km against 1,072 km.** The gate fires and Block B is
+authorised.
+
+**T1 does not read 1.000, and that is the point of running it.** Squared Euclidean distance
+is bilinear plus norm terms, but the target is **log travel** distance — not bilinear even
+from perfect coordinates, and distorted by detours besides. **0.774 is the instrument's
+ceiling**, and it is why a model reading of 0.6 is interpretable at all: without this row,
+0.6 is a number with no scale.
+
+**This is the first instrument in this project that is not degenerate at the site it is
+quoted from.** Five have been calibrated against tables with known contents and all five
+were degenerate (§54–§58, §58 5a); the standing prior was that this one would read the null
+at or above the model. It does not. The calibration ladder separates by 0.78 R², where
+§56's L4 depth-curve cell separated its foils by ±0.12 σ.
+
+### 59c · THE MODEL READS HIGH, AND THE CITY-HOLDOUT GAP IS THE MEASUREMENT
+
+| subject | fit R² | pair-holdout R² | city-holdout R² | gap | median km err (pair / city) |
+|---|---|---|---|---|---|
+| model seed 0 | 0.6296 | **+0.6289** | **+0.6142** | +0.0147 | 506 / 498 |
+| model seed 1 | 0.6156 | **+0.6127** | **+0.6018** | +0.0109 | 507 / 504 |
+| model seed 2 | 0.6499 | **+0.6464** | **+0.6294** | +0.0170 | 487 / 487 |
+| **model mean** | | **+0.6293 ± 0.0169** | **+0.6151 ± 0.0138** | **+0.0142** | 500 / 496 |
+| T1 ceiling | 0.7749 | +0.7742 | +0.7589 | +0.0153 | 374 / 362 |
+| T6-frozen floor | 0.0095 | −0.0032 | −0.0127 | +0.0094 | 1,072 / 1,040 |
+
+Every fit R² is asserted and every test number comes off a fit that did not fail — §55's
+T3-50 linear cell (a test number from a failed fit) cannot recur for a closed-form ridge,
+but the rule is standing and is applied.
+
+**The model sits at 81% of the T1 ceiling and 0.63 R² above the T6 floor.** Read in km, the
+readout puts a held-out pair at a median **500 km** error against a perfect frame's 374 km
+and a position-free table's 1,072 km.
+
+**The city-holdout gap is the load-bearing cell, and it does not collapse.** The
+pre-registered failure mode was that a pairwise probe learns each city's *role* from its
+other pairs — in which case holding out pairs is easy and holding out cities is fatal. The
+model loses **0.0142 R²** when neither city has ever been fitted, against T1's own
+**0.0153**. *The model's readout generalises to unseen cities as well as a provably perfect
+frame's does.* Whatever the table holds, it is not per-pair bookkeeping: 2,145 parameters
+cannot memorise 345,901 pairs, and the structure transfers to 1,293 cities the readout
+never saw.
+
+**The nonlinear arm, reported and not promoted.** A kernel (RBF on the symmetrised
+concatenated pair, Nyström, 3,000 anchors) reads **+0.871 / +0.865 / +0.882** pair-holdout
+and **+0.850 / +0.839 / +0.862** city-holdout — *above T1's linear ceiling*. §35·1's rule
+holds and is why this is not the headline: **a nonlinear reader's positive does not license
+a linear instrument's null**, and symmetrically it does not license a linear instrument's
+*positive* either. What the kernel row establishes is only that more of the log-travel
+target is recoverable from pairs of rows than a bilinear form can express — which is
+expected, since log travel is not bilinear. The T1-relative statement must be made
+reader-for-reader, and under the bilinear reader it is 0.629 against 0.774.
+
+*(Remaining Block A subjects — pair-MLP null, T3-50, NLPIN-b, T6-perm, untrained — in
+flight at the time of writing; the ladder rows and the null comparison follow.)*
+
+### 59d · THE FULL LADDER, AND THE FINDING THAT SURVIVES IT
+
+| subject | linear R² on true xyz (held-out cities) | fit R² | **pair-holdout R²** | **city-holdout R²** | gap | median km err (pair / city) | kernel (pair / city) |
+|---|---|---|---|---|---|---|---|
+| **NLPIN-b** (complete curved frame) | — | 0.8061 | **+0.8072** | **+0.7946** | +0.0126 | 342 / 343 | +0.920 / +0.902 |
+| **T3-50** (fragmented, ~547 km charts) | — | 0.7753 | **+0.7761** | **+0.7611** | +0.0150 | 380 / 378 | +0.910 / +0.897 |
+| **T1** (perfect global linear frame) | **+1.0000** | 0.7749 | **+0.7742** | **+0.7589** | +0.0153 | 374 / 362 | — |
+| **pair-MLP null** (set-blind, chance on task) | +0.2088 | 0.7493 | **+0.7469** | **+0.7317** | +0.0152 | 402 / 393 | +0.901 / +0.883 |
+| **T6-perm** (frame scrambled across cities) | +0.3194 | 0.6986 | **+0.6961** | **+0.6660** | +0.0301 | 460 / 461 | +0.877 / +0.855 |
+| **model** (3 seeds) | +0.1840 (s0) | 0.6317 | **+0.6293 ± 0.0169** | **+0.6151 ± 0.0138** | +0.0142 | 500 / 496 | +0.873 / +0.850 |
+| **T6-frozen** (no position at all) | +0.0001 | 0.0095 | **−0.0032** | **−0.0127** | +0.0094 | 1,072 / 1,040 | — |
+| **untrained** | −0.0000 | 0.0111 | **−0.0011** | **−0.0108** | +0.0097 | 1,066 / 1,038 | +0.044 / −0.029 |
+
+**The model is SEVENTH of eight, and the set-blind null reads 0.118 R² above it.** This is
+the fourth instrument to show §13's *null-reads-further* sign, and here it is not marginal:
++0.7469 against +0.6293, with non-overlapping city bootstrap intervals and a consistent
+ordering across all three model seeds.
+
+**T6-perm is the row that fixes the interpretation, and it is not a broken control.** Its
+pinned 3 of 64 dimensions carry a perfect frame over *permuted* cities — at build, a linear
+reader scores **+0.00031** on true coordinates and **1.000000** on the permuted ones
+(§56's build witnesses). Yet the *trained* T6-perm table reads **+0.3194** on true
+coordinates, because its other **61 dimensions trained freely** and learned real position —
+*more of it than the model's own table* (+0.1840). So T6-perm reading +0.696 is not the
+scrambled pin leaking; it is an arm that acquired more positional content than the subject
+and is read accordingly.
+
+**The readout is not reading a different object from the per-city probes.** Ranking the
+eight subjects by per-city linear positional content and by pairwise readout gives
+**Spearman +0.886**: T1 (+1.000 → +0.774), T6-perm (+0.319 → +0.696), null (+0.209 →
++0.747), model (+0.184 → +0.629), T6-frozen (+0.000 → −0.003), untrained (−0.000 →
+−0.001). The pairwise target does not recover a structure the coordinate target missed; it
+orders the subjects the same way, at a higher absolute level for everyone.
+
+**So the brief's third branch fires: the model is indistinguishable from — in fact below —
+T3-50 and NLPIN-b, and below the null.** Per §6 that is *"the sixth entry in the
+calibration table, reported without further claim"*. What the block adds beyond that
+entry is the city-holdout column: whatever the model's table holds, it is real metric
+structure rather than per-pair bookkeeping (2,145 parameters, 345,901 fitted pairs, and
+a −0.014 R² cost to holding out both cities). It is simply *less* of it than a set-blind
+pairwise lookup trained on the same labels acquires.
+
+### 59e · C2 — CLASSICAL MDS ON EVERY TABLE, AND WHY §13's GLOSS NEEDED CHECKING
+
+§13 records the null's table "reading absolute position at **+0.9967** on held-out cities
+via classical MDS", and §56f's own text calls this *"a set-blind pairwise model trained on
+distances has done classical MDS"*. **That phrase is a gloss, not a measurement.** The
++0.9967 is an **MLP probe** on `position_xyz` — a *supervised* reader with true coordinates
+as its target. No classical MDS — an *unsupervised* reconstruction using no coordinates at
+all — had ever been run on any table here. §7.1 specified it for both subjects; it existed
+for neither.
+
+Run properly (classical MDS on pairwise Euclidean distances between embedding rows,
+2,500 cities, Procrustes to true xyz):
+
+| subject | Procrustes disparity | R² vs true xyz |
+|---|---|---|
+| **T1** (perfect linear frame) | 0.6206 | **+0.3794** |
+| T6-perm | 0.9762 | +0.0238 |
+| NLPIN-b | 0.9787 | +0.0213 |
+| model s0 / s1 / s2 | 0.9818 / 0.9885 / 0.9791 | **+0.0182 / +0.0115 / +0.0209** |
+| **pair-MLP null** | 0.9818 | **+0.0182** |
+| T3-50 | 0.9957 | +0.0043 |
+| T6-frozen | 0.9993 | +0.0007 |
+| untrained | 0.9996 | +0.0004 |
+
+**The model and the null are identical to three decimals (+0.0182 both), and everything is
+near zero — including T1.** The T1 row is what makes this readable: a table *provably
+containing* a perfect linear frame (supervised linear reader +1.0000) yields only +0.379
+unsupervised. The reason is visible in the spectrum — of the double-centred row-distance
+matrix, the top 3 eigenvalues carry only **42.1%** of positive mass on T1, 57.2% on the
+model and 51.3% on the null. The 64-d row geometry is dominated by non-positional variance,
+so an unsupervised 3-d reconstruction cannot isolate a frame **even when one certainly
+exists**.
+
+**C2 is therefore a null about the instrument, not about the tables**, and it is recorded
+that way. What it does establish is narrower and worth having: the +0.9967 figure must
+never be restated as an MDS result, and "the null has done classical MDS" is not supported
+— unsupervised MDS on the null's table recovers **+0.018**.
+
+### 59f · C3 — THE BEHAVIOURAL LADDER: THE RESIDUAL CURVE SURVIVES IT
+
+§52i's e2 (MDS residual curve and negative-eigenvalue share on each subject's own
+*predicted* distance matrix, 64 windows) had only ever been scored on model / null /
+untrained. The pre-registered worry was that **T6-frozen — 0.663 adversarial from a
+provably position-free table — would reproduce the curve**, which would make it a measure
+of "a body that computes distances" rather than of representation, as happened to §56's L4
+cell. Run on the full ladder:
+
+| subject | neg-eig share | k=2 | k=3 | k=4 | k=6 | k=10 | k=20 |
+|---|---|---|---|---|---|---|---|
+| **TRUTH** | 0.0789 | 0.1291 | 0.0792 | 0.0557 | 0.0350 | 0.0188 | 0.0067 |
+| model s0 | 0.0726 | 0.1303 | 0.0797 | 0.0563 | 0.0350 | 0.0185 | 0.0068 |
+| model s1 | 0.0756 | 0.1315 | 0.0821 | 0.0583 | 0.0365 | 0.0192 | 0.0070 |
+| model s2 | 0.0769 | 0.1341 | 0.0837 | 0.0590 | 0.0373 | 0.0203 | 0.0077 |
+| T3-50 | 0.0756 | 0.1323 | 0.0819 | 0.0576 | 0.0361 | 0.0193 | 0.0073 |
+| NLPIN-b | 0.0796 | 0.1357 | 0.0884 | 0.0645 | 0.0422 | 0.0240 | 0.0098 |
+| T1 (pinned) | 0.0800 | 0.1389 | 0.0893 | 0.0650 | 0.0424 | 0.0247 | 0.0103 |
+| **T6-frozen** | **0.1109** | **0.1796** | **0.1299** | **0.1062** | **0.0821** | **0.0582** | **0.0327** |
+| **pair-MLP null** | **0.1510** | **0.2175** | **0.1658** | **0.1339** | **0.0962** | **0.0576** | **0.0213** |
+| untrained | 0.0000 | 0.9899 | 0.9849 | 0.9799 | 0.9700 | 0.9500 | 0.9004 |
+
+**The pre-registered worry does not fire.** In units of the model's own seed sd, the model
+sits **+0.6 to +1.5 sd** from truth across k, while **T6-frozen sits +26 to +57 sd** and the
+null **+32 to +55 sd**. T6-frozen does *not* reproduce the curve — it is roughly as far from
+truth as the null is, in the opposite corner of the ladder from the model. **Unlike §56's L4
+cell, this instrument discriminates**, and the e2 finding stands on a ladder rather than on
+a pair of points.
+
+Two qualifications that belong with it. **T1 and NLPIN-b — both provably complete frames —
+read *worse* than the model** (+5 to +8 sd from truth against the model's +1.5), so the
+curve measures *how faithfully this body computes travel distances*, which is a behavioural
+property, and not *how good the frame is*. And the brief's own note is confirmed exactly:
+the **residual curve** matches truth to three decimals at k=4,6,10,20, while the
+**negative-eigenvalue share** does not — 0.0750 ± 0.0022 against 0.0789, the weakest cell
+in the row. The "matches to three decimals" phrasing belongs to the curve alone.
+
+### 59g · BLOCK B — THE SEPARATION CURVE, AND THE METRIC IT CANNOT BE SCORED ON
+
+**A correction applied inside this block, before any reading was taken.** Scored as the
+brief specifies — R² per band — **T1 goes negative in every band above 1,000 km**
+(−0.87 / −6.13 / −8.62 / −8.65). That would trip the brief's second pre-registered branch
+("T1 also decays → the readout cannot test range; withdraw Block B"), and it would be
+wrong: it is an artifact of **variance restriction**, not of the readout. The target's sd
+falls from **0.728** (0–1,000 km) to **0.116** (2,000–3,000) in log units — a 6× drop —
+and R² is measured against each band's *own* mean, so a narrow band is punished for being
+narrow. The band-appropriate statistic is scale-free: **median relative error**
+(median |exp(residual) − 1|). R² is retained in the artifact for continuity and is not
+read.
+
+| subject | 0–1k | 1–2k | 2–3k | 3–4.5k | 4.5k+ |
+|---|---|---|---|---|---|
+| NLPIN-b | 0.2192 | 0.1631 | 0.1811 | 0.2189 | 0.3046 |
+| **T1** | **0.2532** | **0.1735** | **0.2051** | **0.2222** | **0.3064** |
+| T3-50 | 0.2355 | 0.1785 | 0.2030 | 0.2426 | 0.3592 |
+| pair-MLP null | 0.2625 | 0.1856 | 0.2123 | 0.2440 | 0.3436 |
+| T6-perm | 0.3007 | 0.1949 | 0.2447 | 0.2834 | 0.4697 |
+| **model** (3 seeds) | **0.3545** | **0.2035** | **0.2462** | **0.3005** | **0.5469** |
+| T6-frozen | 0.6891 | 0.2102 | 0.3119 | 0.9198 | 1.8304 |
+| untrained | 0.6897 | 0.2087 | 0.3116 | 0.9232 | 1.8293 |
+
+**The premise of the block does not hold at this operating point, and that is the first
+thing to report.** The prediction was that beyond 3,000 km "no example ever contains both
+cities, so no gradient ever related them". Measured against the §51 per-pair replay tally
+(`tally_ALL.npz`, the corpus-level quantity §47 reports), **co-occurrence is universal in
+every band** — 1.0000 / 1.0000 / 1.0000 / 1.0000 / **0.9999**. This is §13's already-
+recorded correction ("a 3,000 km *radius* window admits pairs up to 6,000 km apart") in its
+sharpest form: every exam pair, at every separation, was drawn into a training window and
+**98.5% of the outermost band was actually labelled**. What decays is not *whether* a
+gradient related the pair but *how many times*: co-occurrence count falls 9,165 → 2,670 and
+label count **90 → 18**, both ~5×. Block B therefore tests **supervision density**, not
+co-occurrence versus frame, and it is reported as that.
+
+**The pre-registered reading, on the curve that was measured.** T1 is flat within 1.8×
+(0.253 → 0.174 → 0.205 → 0.222 → 0.306; its rise beyond 4,500 km is the log-target's own
+tolerance gradient, not a range limit). The model rises 0.354 → 0.547. The model/T1 ratio
+is **1.400 / 1.173 / 1.200 / 1.353 / 1.785** — it rises across the upper bands, so the
+decay *is* a property of the model rather than of the instrument. But the step across the
+window radius (2–3k → 3–4.5k) is **+0.152**, smaller than the step in the outermost band
+(**+0.432**): **there is no feature at 3,000 km.**
+
+**Branch three fires: the model decays smoothly with no feature at the window radius, which
+is consistent with both accounts, and neither is claimed.** This is the branch the brief
+warns must not be dressed up as the fourth one. It **agrees with §47**, which found row
+similarity moving smoothly across 3,000 km with no discontinuity (+0.0217 / +0.0255 /
++0.0219) — a different quantity (similarity, not readout accuracy) reaching the same
+verdict, which is worth more than either alone.
+
+*(T6-frozen's and untrained's band curves are not a range finding: those tables carry no
+position, so their readout is a constant near the global mean and the "error" is just each
+band's distance from that constant — the 1–2k band looks best because the global mean lies
+there. They are included for completeness and read only as a floor.)*
+
+### 59h · C1 — GREAT-CIRCLE AS THE ALTERNATIVE TARGET
+
+Behaviourally the model prefers routed distance **5.38 ± 0.25 : 1** (§52i e4, three seeds,
+and Block D's first correction). Whether the *table* carries that preference was unmeasured.
+
+| subject | travel R² | great-circle R² | gc − travel |
+|---|---|---|---|
+| T1 | +0.7742 | +0.8066 | **+0.0324** |
+| pair-MLP null | +0.7469 | +0.7775 | **+0.0306** |
+| model s0 / s1 / s2 | +0.6289 / +0.6127 / +0.6464 | +0.6447 / +0.6339 / +0.6724 | **+0.0210 ± 0.0051** |
+| T6-frozen | −0.0032 | −0.0037 | −0.0005 |
+
+**Every table reads great-circle better than travel, including T1** — whose frame *is*
+linear coordinates, so straight-line distance is the easier target by construction and
++0.032 is the instrument's own baseline preference, not a finding about any model. The
+model's margin is **+0.021 ± 0.005**, which is **2.2 model-seed-sd below T1's** and **1.9
+below the null's**: the model's table prefers the straight-line target *least* of the
+three. That is the direction a routed preference predicts, and it is far too small and too
+seed-noisy to carry a claim — three seeds, one instrument, and a margin of 0.010 R²
+against a seed sd of 0.005. **Recorded as directionally consistent with §52i e4 and not as
+evidence for it.** The behavioural routed preference (5.38:1) remains a property of the
+model's *output*, with no corresponding property of its *table* established here.
+
+### 59i · BLOCK D — THE CORRECTION PASS
+
+No compute. Every value re-derived from an artifact already on disk rather than from
+FINDINGS quoting itself; artifact paths in `runs/sep18/t63_blockD_corrections.json`.
+
+| quantity | in circulation | correct | artifact | changes |
+|---|---|---|---|---|
+| β travel : great-circle, baseline | 5.9 : 1 | **5.38 ± 0.25 : 1** (5.125 / 5.395 / 5.619) | `runs/sep09/t57_c4_behavioural.json#subjects.transformer_seed*.beta_ratio_of_means` | digit |
+| path precision @ ε=0.005, baseline | 0.417 | **0.4251 ± 0.0036** (0.42904 / 0.42201 / 0.42439) | `runs/sep06/t54_E.json#subjects.transformer_seed*.path.pred_eps0.005.prec` | digit |
+| negative-eigenvalue share, baseline | 0.073 | **0.0750 ± 0.0022** (0.07258 / 0.07563 / 0.07693) | `runs/sep09/t57_c4_behavioural.json#…neg_eig_frac_pred` | **reading** |
+| null vs model probe error | "462 vs 728" | **two different tables** | §48d, both tables | **reading** |
+
+Each of the three single-seed values is **seed 0 of three**, and §56's own reproduction
+table already carried two of the corrections ("0.073 → 0.0750 ± 0.0022", "0.417 → 0.425 ±
+0.0036") — they simply never propagated to the sections still quoting the old figures. The
+live site for β is the §52i e4 table.
+
+**The negative-eigenvalue row changes a reading, not a digit, and needs its §13 row.**
+0.073 against truth's 0.0789 reads as a match; **0.0750 ± 0.0022 against 0.0789 is a ~1.8 sd
+gap and the weakest cell in that row.** The "matches to three decimals" phrasing belongs to
+the **MDS residual curve** (k=4: 0.0563 vs 0.0557; k=6: 0.0350 vs 0.0350; k=10: 0.0185 vs
+0.0188; k=20: 0.0068 vs 0.0067), not to the share. §59f confirms this directly.
+
+**The probe-error conflation, and its §13 row.** Both figures are real, both come from
+§48d, and they are different measurements:
+
+* **Pooled MLP probe, median km error** — model **514 / 430 / 364**, null **462**. The null
+  sits *inside* the model's three-seed spread; §48d's own text: the margin *"has not
+  shrunk — it has gone."*
+* **Per-region `city_random` LINEAR folds, median great-circle error** — model **728 / 623 /
+  615**, null **462**, null better on 4 of 4 cells.
+
+Quoting "462 vs 728" as one comparison pairs the null's *linear* cell with the model's
+*linear* cell while the surrounding text is discussing the MLP probe. On the MLP column the
+same two tables read **462 (null) against 449 / 492 / 418 (model)** — indistinguishable.
+**Correct statement: the null's table is never worse than the model's and is better on
+several measures; on the pooled MLP probe the two are indistinguishable.**
+
+### 59j · §47's PARTIAL-R² FRAMING — TWO QUALIFICATIONS, NO RUN REQUIRED
+
+§47's "the table is organised by exposure, not geography" rests on partial R² where the
+three families' partials sum to **~0.12 against a total R² of 0.42** — **two-thirds of
+explained variance is shared and credited to nobody**, and GEO and SAMPLING are collinear
+by construction (a window's geographic extent *is* how its sample was drawn). The
+regression establishes that **exposure explains variance position cannot**; it does not
+establish that position is absent. Second: **geography leads at no band below 3,000 km**,
+and at 3000+ the GBM puts **GEO 0.224 ± 0.038 against ROUTING 0.219 ± 0.017 — a tie** —
+with total R² collapsed to **0.070**, so the band where geography finally competes is the
+band where almost nothing is explained at all. Both qualifications recorded; the framing
+sentence should read *"exposure explains variance that position cannot"*, not *"the table
+is not organised by geography"*.
+
+### 59k · WHAT THIS TASK LICENSES, AND WHAT IT DOES NOT
+
+**One line on whether the pairwise target recovers what per-city targets miss.** *It does
+not.* The readout works — the instrument separates a perfect frame from a position-free
+table by 0.777 R², the widest calibration margin in the project, and the model reads a
+genuine **+0.629** on unseen pairs and **+0.615** on unseen cities with 2,145 parameters
+against 345,901 fitted pairs. But it orders the subjects exactly as the per-city probes do
+(**Spearman +0.886** against linear positional content), and it places the model **seventh
+of eight** — below a fragmented frame, below a curved frame, below a city-scrambled frame,
+and **0.118 R² below the set-blind null**. §62 Block D's diagnosis was that "the target is
+wrong, not the weighting"; asked in the form the task itself defines, the answer is the
+same as every per-city probe has given. The §15 queued item is closed: the bilinear probe
+does **not** convert the null into a positive RQ2 answer.
+
+**One line on whether the separation curve distinguishes a frame from a co-occurrence
+structure.** *It cannot, at this operating point, and the reason is measurable rather than
+inferential.* The design assumed pairs beyond 3,000 km never co-occur; the §51 replay tally
+puts co-occurrence at **≥0.9999 in every band** and labelling at **98.5%** even beyond
+4,500 km. What varies is supervision *density* (label count 90 → 18). On that curve the
+model decays where T1 does not (ratio 1.20 → 1.35 → 1.79) — so the decay is a property of
+the model — but **with no feature at the window radius** (step +0.152 across it against
++0.432 beyond it). Branch three, stated as such, and in agreement with §47's independent
+smoothness result.
+
+**One line on whether the behavioural residual curve survives its ladder.** *It does.*
+T6-frozen — 0.663 adversarial from a provably position-free table, the arm that killed the
+L4 depth-curve cell in §56 — sits **+26 to +57 seed-sd from truth**, beside the null's +32
+to +55, while the model sits at **+0.6 to +1.5**. The curve discriminates. Its scope is
+nonetheless narrower than it looks: **T1 and NLPIN-b, both provably complete frames, read
+worse than the model** (+5 to +8 sd), so the quantity is *how faithfully this body computes
+travel distances* — a behavioural property — and not *how good the frame behind it is*.
+
+**Scope sentence, unchanged from the brief.** This bounds what a pairwise readout can
+license about the table. **It does not establish what the model does.**
+
+### 59l · §16 REWRITTEN — THE PAPER'S CLAIM SPINE
+
+⚠ **This section is the paper's claim spine and is now maintained against current numbers.**
+The version standing before this task carried **+29.2 points** (now **+31.4**), behavioural
+disparity **0.105** (now **0.0466 ± 0.0021**), *"85% as positional"* (the margin is gone,
+§48d), and cited §37's registration decay for the unrewarded claim (narrowed by §54c,
+re-established instrument-independently by §58 A2). Ordered by how well the evidence
+supports each, strongest first:
+
+1. **Subset-conditioned distance supervision produces a model that exceeds every
+   pairwise-lookup strategy available to it.** **+31.4 points** over a realisable lookup at
+   the selected operating point (model 0.8243, lookup 0.5107, majority-T≥20 0.4765; 32 M
+   training examples, 98.9% triple coverage), holding on never-supervised pairs in
+   never-seen sets, across three seeds. §46a. *Supported without qualification.* Note the
+   §13 row: the older "+29.2 over a class-wide provable bound" is a **different** and now
+   retracted comparison — no non-vacuous set-blind bound exists on adversarial triples,
+   since negated haversine scores exactly 1.000 there by construction.
+
+2. **The model's behaviour reconstructs travel geometry; its embedding table does not.**
+   The output's predicted distance matrix Procrustes-matches true travel geometry at
+   **0.0466 ± 0.0021** — more faithfully than travel geometry matches the globe (0.171) —
+   with near-symmetric, near-triangle-obeying distances, against the table's 0.973. §52i,
+   §57 c4. The **MDS residual curve** reproduces truth to three decimals at k=4,6,10,20 and
+   **survives its full calibration ladder** (§59f): T6-frozen and the null sit +26 to +57
+   seed-sd from truth where the model sits at +1. The **negative-eigenvalue share is the
+   weak cell in that row** (0.0750 ± 0.0022 vs truth 0.0789) and must not be quoted as a
+   match.
+
+3. **Embedding positionality is a by-product of distance regression and is not diagnostic
+   of a world model.** ⚠ *Strengthened and restated.* The old form — a parameter-matched
+   control "85% as positional" — is **superseded**: at V=9,521 the margin is gone
+   altogether (§48d, linear +0.215 null vs +0.225 ± 0.022 model; MLP +0.964 vs +0.971 ±
+   0.006, the null **inside** the model's three-seed spread). §59 adds the pairwise form:
+   asked "how far is *i* from *j*" — the question the task itself defines — the set-blind
+   null reads **+0.747** against the model's **+0.629**, and a *city-scrambled* frame reads
+   +0.696. **A control that cannot do the task carries more readable structure than the
+   model, under both per-city and pairwise targets.** This is the methodological
+   contribution and it is now four instruments deep. ⚠ *Task 65 (§61·3) adds the field's
+   standard form, which should lead:* under a random 80/20 city split, the null's table reads
+   **MLP +0.811 (1,140 km) against the model's +0.711 ± 0.015 (1,614 km)** and linear +0.196
+   vs +0.205. **Five instruments deep; null n = 1** (no other parameter-matched null seed
+   exists). The usefulness companion (§60·16's "~5.3 points less useful") is now **+4.31 points
+   at three seeds, 95% CI [+2.69, +5.93]** (§61·5) — the null's table is materially less
+   useful to a fresh body than the model's own, and reads more positionally.
+
+4. **A correct global frame is neither needed nor lost: injected, it is KEPT and buys no
+   measurable accuracy.** ⚠ *REWRITTEN by Task 65 (§61·4, 2026-09-29).* The former wording —
+   "unrewarded, not merely unreached … R² 0.900 → 0.227 while accuracy climbs", "destroys
+   74–76% of the frame" — **is retracted**: 0.900 → 0.227 is the frame's *share of table
+   variance*, which fell because training added ~50× more variance off the frame while the
+   frame's own variance grew 51–69%. Held-out linear decodability of true position goes
+   **0.994 → 0.855** (MLP 0.995 → 0.973, 267 → 376 km), three seeds. What is licensed:
+   *"Initialised with a correct global frame and left free, the table keeps it (held-out
+   linear R² 0.994 → 0.855) while adding roughly fifty times as much variance in other
+   directions; final accuracy is not distinguishable from the baseline's (−0.17 points,
+   95% CI −2.5 to +2.2), and a table with the frame pinned throughout does no better
+   (−1.1 points, CI −5.5 to +3.3)."* Three seeds per arm; equivalence within ±1 point is
+   **not** established (§61·2). Do not write "discarded", "lets it go", or "linear
+   decodability fell 74–76%". §37's registration decay for this arm is on a fixed-subspace
+   index not re-tested against added off-frame variance; do not cite it for loss.
+
+5. **Label space determines the spatial scale at which the representation is faithful.**
+   Log labels impose a 57× tolerance gradient; km²-weighting moves the faithful band
+   outward as predicted. A finding about distance supervision generally, and a caveat on
+   our own headline. *Unchanged.*
+
+6. **Do not claim a global map.** ⚠ *Sharpened, §35/§38; scoped, §54/§58.* What is licensed
+   is: **no single linear rule fitted on four regions transfers to a fifth**, and the
+   calibration ladder places the trained tables at an inter-region rotation indistinguishable
+   from independent random per-region rotations. Registration is a **fixed-subspace**
+   instrument (§54) — say "fixed-subspace", never "linear-only" — so a curved global frame
+   is not excluded by it. Six of the ten fold pairs are unsupervisable in principle (§32a:
+   the Americas are a separate graph component), so they are not evidence either way.
+   ⚠ *Task 65 (§61·3): the table's position is "little LINEARLY readable", not "little
+   readable".* Standard random split: linear +0.205 (4,112 km), one-hidden-layer MLP
+   **+0.711 (1,614 km)** held out; §47i's in-sample MLP +0.971 is not a held-out number and
+   is not to be quoted as the table's positional content. Random-fold success is reported
+   as a fact about a ~31 km transfer distance, not dismissed as "just interpolation".
+
+7. **Do not claim the table is organised by exposure rather than geography.** ⚠ *New,
+   §59j.* §47's partial-R² decomposition credits only ~0.12 of a 0.42 total R² to any
+   family, GEO and SAMPLING are collinear by construction, and at 3000+ km GEO and ROUTING
+   tie (0.224 ± 0.038 vs 0.219 ± 0.017) on a total R² of 0.070. The supportable claim is
+   **"exposure explains variance that position cannot"**.
+
+### 59m · HOUSEKEEPING, AND THE STANDING REQUIREMENTS
+
+**No training.** Zero checkpoints anywhere under `runs/` are newer than launch
+(2026-09-18 00:25); the most recent subject, `t60_T6perm_transformer_seed0`, predates it by
+five days (2026-09-13 06:57). **No embedding table moved**: every cell asserts
+`table_sha16 == table_sha16_after` (16 of 16 Block A cells, 0 moved), and each subject
+carries one distinct table sha across Block A, C1 and Block B — e.g. `model_seed0`
+`bc3a26b5fccf8212`, `pairmlp_null` `9a70fad53352a4af`, `T1_trained` `e93a7cfc5e788118`.
+
+**`stage_check.py`: no HOLLOW stage.** One STALE (`t57 B pinned_seed0`), pre-existing,
+unchanged by this task and documented at §58·12.
+
+**Artifacts only**; `check_runs.py` never invoked. `(trained-on, evaluated-on)` is carried
+as data in `t63_common.TRAINED_ON` / `EVALUATED_ON` and reproduced in every cell.
+**Fit R² asserted and reported in every table** — the bilinear reader is a closed-form
+ridge, so no fit can silently fail, and no reported test number comes off a failed fit.
+**Parameter count against fitted-pair count in every readout**: 2,145 free parameters
+against 345,901 fitted pairs, **161:1**.
+
+**Compute.** One host, gpusrv11 (40 cores, 503 GB). Start: load 0.64, 0 orphans, 3 working
+GPUs via `scripts/gpurun`. End: load 0.47, 3 GB used, **0 orphans on gpusrv11 and 0 on
+gpusrv07/08/09/10/12**. Block A/B/C1/C2 are CPU ridge fits (threads pinned to 12, three
+concurrent, per §28i's thread-exhaustion row); C3's two new subjects used one GPU each via
+`t53_blockE.py`. Wall clock ≈ 1 h 25 m.
+
+**Files.** `scripts/t63_common.py` (pairs, readout, splits, scoring), `t63_blockA.py`,
+`t63_blockB.py`, `t63_blockC2.py`, `t63_blockD.py`, `t63_report.py`, `t63_runA.sh`.
+Artifacts under `runs/sep18/`: `t63_blockA_<subject>[_gc].json` (16),
+`t63_blockB_<subject>.json` (10), `t63_blockC2_mds.json`, `t63_blockD_corrections.json`,
+`t63_report.json`. C3's cells are under `runs/sep05/t53_e/{t6frozen_seed0,t3k50_seed0}`,
+aggregated by the existing `t54_reportE.py` into `runs/sep06/t54_E.json` — which, per
+§52k, takes no arguments and rebuilds from every subject present, so the two new subjects
+are additive and no prior cell was touched.
+
+**One defect found and fixed inside this task.** `t63_blockB.py` indexed the per-pair
+co-occurrence tally with a mask defined over the *eval subset* rather than over the pair
+table (`co["win"][m]` where `m` has 86,475 entries and `co` has 598,134). It raised
+`IndexError` rather than returning a wrong number — eight Block B jobs died visibly — so
+no result was ever computed from it. Same family as §45b: the failure was loud, which is
+why it cost ten minutes rather than a section.
+### 58·21 · Block A4 — the transplant lands near baseline, and readability turns out to be useful after all
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). Arm `t62_transplant_transformer_seed0`, 60,000/60,000, EXIT=0,
+gpusrv10, 4.5 h, stall max **0.55%** (`voids_efficiency_claims: false`). The pair-MLP null's
+trained embedding table, frozen whole (64/64 dims pinned), transformer body trained on top.
+Artifact `runs/sep15/t62_armscore.json`.*
+
+| subject | table | seenwin adv | heldwin adv | overall (seen) |
+|---|---|---|---|---|
+| baseline `t39_d64` (3 seeds) | learned, free | **0.8243 ± 0.0033** | 0.8146 ± 0.0029 | 0.9844 |
+| **A4 transplant** | **pair-MLP null's, frozen** | **0.7926** | **0.7866** | 0.9821 |
+| T6-perm | shuffled T1 frame, 3/64 pinned | 0.8137 | — | — |
+| T6-frozen | random table, 64/64 frozen | **0.6632** | — | — |
+| the null itself (pair-MLP body) | its own table | 0.5084 | 0.5398 | — |
+
+**ONE-LINE VERDICT: the transplanted table lands at 0.7926 — within 3.2 points of baseline
+and 12.9 points above the random-table floor. The null's table is very nearly sufficient,
+so the architectural gap is largely informational: the null has a real map it cannot
+exploit.**
+
+Placed on the pre-registered scale the brief sets out:
+
+* **"If the transplant reaches baseline, the null's table is sufficient and the
+  architectural gap is purely informational."** This is the branch that obtains, to within
+  3.2 points. A frozen table that a set-blind model produced, handed to a transformer body,
+  recovers **81.0%** of the baseline's *table-attributable* accuracy — i.e. the share above
+  what a random frozen table already earns, computed WITHIN the seenwin split:
+  (0.7926 − 0.6572) / (0.8243 − 0.6572). *(80.3% if the floor is taken as 0.6632, which is
+  T6-frozen's HELDWIN figure — see the split-matching note below.)*
+  ⚠ **CORRECTED by Task 64 (§60).** This line read **96.2%**, which is the RAW RATIO
+  0.7926 / 0.8243. A raw ratio credits the table with everything the *body* earns on its
+  own — a random frozen table already scores 0.6632, so 80.5% of the raw ratio is floor.
+  Every table-usefulness figure in this document is to be read as share above the random
+  table; the raw ratio is never to be quoted. §60·4
+* **"If it lands near T6-frozen's 0.663, readability and usefulness are close to
+  unrelated."** It does not. The transplant clears T6-frozen by **+12.9 points**, so the
+  null's table carries real, *usable* content that a random table does not.
+
+**The sharp form of the result.** The pair-MLP null is **at chance on the task** (0.5084)
+while its table probes as well as the model's and better under every reader that generalises
+(§58·14). The natural reading was §13's "null-reads-further" sign — that representational
+readability is anti-correlated with competence and therefore measures something the task does
+not need. **A4 refutes the strong version of that.** The null's table is not merely readable;
+it is *nearly as useful as the model's own*. What the null lacks is not the map — it is the
+architecture to condition on the subset, and that is an informational limit, not a
+representational one.
+
+**What this does NOT license.** A4 does not close the 3.2-point gap, and it is one seed
+against the baseline's three (whose own seed sd is 0.0033, so 3.2 points is ~10σ and is a
+real difference, not noise). Nor does it say the frozen table is *optimal* — the baseline
+learns its table jointly and still ends ahead. The claim is bounded: **sufficient to within
+3.2 points, and decisively not a random table.**
+
+#### The freeze assertion — corrected, and stated at the precision the arithmetic permits
+
+The brief asks that the table be **bitwise identical** at step 0 and step 60k. **It is not,
+and the honest statement is that it is frozen to float32 precision.** Diagnosed rather than
+waved through:
+
+| check | result |
+|---|---|
+| max abs difference, step 0 vs step 60k | **8.941e−08** |
+| entries differing at all | 532,977 of 609,344 (87.5%) |
+| float32 eps × max abs value | 3.577e−08 — the drift is ~2.5 eps |
+| **step 0 vs the SOURCE table** | **also 8.941e−08** |
+| one float32 application of `E ← E − (E R)Rᵀ + P`, simulated | **8.941e−08 — reproduced to the digit** |
+| max abs(snapshot − source) across all 12 snapshots | 8.94e−08 … **1.04e−07**, never growing |
+
+**The drift is one float32 round-trip of the pin arithmetic, and it is present at step 0
+before any training has occurred.** `R` is orthonormal to 9.99e−16 and the pin collapses to
+an exact assignment in float64 (max error 4.88e−15, asserted at construction), but on the
+GPU it is evaluated in float32, where `E − (E R)Rᵀ + P` cannot return `P` to the last bit.
+Critically the error is **bounded and non-accumulating** — it sits at 0.9–1.0e−07 at every
+one of the twelve snapshots from step 0 to 60,000, rather than growing with step count,
+which is what a leak would do.
+
+**So the correct assertion is: the table is frozen to within 2.5 float32 eps, the deviation
+is pin round-off rather than learning, and it is already present before step 1.** Supporting
+evidence that nothing was learned in the table: `rows_moved>50%` is exactly **0.000** at all
+580 diagnostics, and the row-norm mean is pinned at **0.4156** (the source table's own
+0.41562) throughout, while body gradients ran 0.12–1.14 and were non-zero at every
+diagnostic. **A previous draft of this section would have claimed bitwise identity; the
+measurement does not support it and the weaker claim is what is recorded.**
+
+### 58·22 · Block A1 — W = ∞, and what the trained arm adds to the restated H4
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres **with no water
+penalty**, `w_km: 50.0 → inf`, the single real config-diff entry; evaluated-on = the frozen
+`t28_shared` exam, whose labels are **W=50** travel distances). Arm
+`t62_winf_transformer_seed0`, 60,000/60,000, EXIT=0, gpusrv10, 4.5 h, stall max **0.60%**
+(`voids_efficiency_claims: false`). Artifact `runs/sep15/t62_armscore.json`.*
+
+**No model had ever been trained on the W = ∞ corpus** — FINDINGS §15's "never built" list
+records *"models on the `winf`/`w0`/`nullctl` controls"*, and every H4 number before this was
+a corpus statistic at V=800 (§58·3).
+
+| scored on the frozen t28 exam (W=50 labels) | seenwin | heldwin |
+|---|---|---|
+| **A1, trained at W = ∞** | **0.5509** | **0.5306** |
+| baseline, trained at W = 50 (3 seeds) | 0.8243 ± 0.0033 | 0.8146 ± 0.0029 |
+| chance | 0.5000 | 0.5000 |
+| log-distance MAE against the W=50 truth | 0.0939 | 0.0936 |
+| **log-distance MAE against haversine** | **0.1809** | **0.1739** |
+| *haversine's own MAE against the W=50 truth* | *0.2286* | *0.2212* |
+| a W=50-trained arm's MAE against haversine (transplant) | 0.2300 | 0.2242 |
+
+**Read the first row correctly: this is not a failed run.** Its final training loss is
+**0.01588**, *lower* than the transplant's 0.02036 — the model learned its own task well.
+It scores near chance on the t28 exam because that exam asks a question about a world its
+corpus does not contain: the adversarial triples are precisely those where W=50 travel
+ordering disagrees with straight-line ordering, and a model trained without barriers has
+never been shown that disagreement.
+
+**The interesting number is the haversine row.** A W=∞-trained model sits at **0.1809** from
+haversine, while a W=50-trained model sits at **0.2300** and haversine itself is **0.2286**
+from the W=50 truth. So removing the water rule moves the model **21% closer to
+straight-line distance** — a real, measurable, *partial* collapse toward the great circle.
+It does not reach it: 0.1809 is not 0, and the residual is the k-NN graph's own detour,
+which W=∞ leaves entirely untouched.
+
+**ONE-LINE VERDICT on H4 pipeline integrity: the gap moves toward haversine by ~21% and does
+not collapse — which is exactly what the restated H4 predicts, and is NOT a pipeline bug.**
+
+This closes the loop the brief opened. The brief's pre-registration said failure to collapse
+indicates a bug and everything downstream of the water rule is suspect. `IMPLEMENTATION.md`
+§9.1 had already measured that at corpus level and restated it (§58·3): removing water leaves
+locality and the length cap untouched, so the surviving detour is **graph-induced, not
+barrier-induced**, and *partial* collapse is the correct expectation. **The trained arm now
+confirms it behaviourally rather than only at corpus level**, and the pipeline passes its two
+real gates independently — `nullctl` (detour ≡ 1.0, haversine MSE ≡ 0.00000) and the graph
+oracle (1.000000 on all four cells of the frozen exam).
+
+*Scope: one seed. The cross-exam comparison is deliberate and its asymmetry is stated —
+A1 is scored on an exam built from a different water rule than its training corpus, which is
+what makes the haversine column interpretable and the accuracy column nearly meaningless as a
+measure of the arm's competence.*
+
+
+## §60 — Task 64: seeds, the freezing confound, and the twin mechanism  [PRE-REGISTERED · COMPLETE · EXPERIMENTATION CLOSED]
+
+The project's last measurement task. Every block exists to license or kill one sentence
+the paper would otherwise print. Started 2026-09-25 01:04.
+
+### 60·0 · Inventory before launch — A2 WAS ALREADY BUILT AT THREE SEEDS
+
+The brief asks for four arms and names A2-s1/A2-s2 as two of them. **They already exist**
+and were not relaunched: `runs/t45pi_transformer_seed{0,1,2}`, all three at 60,000 steps,
+`embed_pin: null` in every config, each with its own init file
+(`runs/aug29/t45_init/prior_f0.90_seed{0,1,2}.npz`). Task 62's own launcher
+(`scripts/t62_launch.sh`) records the same in its header comment: *"A2 (prior_injected) is
+NOT here: it is already on disk ... at the exact operating point."* §58·4's table is a
+three-seed aggregate, which is only possible because the three seeds exist.
+
+So **two GPUs were freed** and only the two genuinely missing arms were launched.
+
+| arm | status | where |
+|---|---|---|
+| A2-s1, A2-s2 | **already on disk**, 60k steps, seeds 1 and 2 | `runs/t45pi_transformer_seed{1,2}` |
+| FROZEN-OWN | launched 01:06 gpusrv07 | `runs/t64_frozenown_transformer_seed0` |
+| TWIN-INIT | launched 01:08 gpusrv10 | `runs/t64_twininit_transformer_seed0` |
+
+One arm per HOST, not per GPU: §13 records that cores, not GPUs, are the binding resource
+and that 20 workers per arm contend when co-located.
+
+### 60·1 · Builders — the diffs, as the brief requires
+
+Both builders are minimal diffs of existing Task 62 construction code.
+
+**`t64_frozenown.py`** = `t62_transplant.py` with ONE change: the identity of the source
+table `P`. Same pin device, same `R_SEED` (12345), same full-rank orthonormal basis, same
+witness that the pin collapses to an exact assignment. The source is the model's own
+trained table, read from `t39_d64_transformer_seed0/ckpt_final.pt` at step 60,000
+(`embed.weight`, sha16 `d7eba043f54ac453`). Verified at build: pin collapse error
+**4.9e−15**, R orthonormality **1.0e−15**, PC1 **0.2574** (matching §47f's baseline table),
+participation ratio **8.004**.
+
+**`t64_twininit.py`** reproduces `model.py`'s own initialisation draw exactly —
+`torch.manual_seed(seed)` then `nn.Embedding(9671, 64)` with `std=0.02`, which is the
+first draw in `SetTransformer.__init__` — and then copies each parent's row onto its twin.
+`model.py` draws the random table first and only overwrites it from `--embed-init`, so the
+torch RNG stream is untouched and `source_vec` plus every encoder weight get the draws they
+would have got. Asserted at build: twin rows **bitwise identical** in float32, and **no
+non-twin row modified**.
+
+> **An independent confirmation of A3's step-0 number fell out of this.** The reproduced
+> draw gives mean twin Euclidean distance **0.226568** before the copy. §58's A3 reports
+> **0.2266** at step 0. The two agree to four decimals from independent code, which both
+> validates the RNG reproduction and confirms A3's step-0 separation was pure
+> initialisation noise.
+
+**`t64_run.sh`** = `t62_run.sh` with only its `case` block replaced (full diff in the task
+log). Everything else — env, worker count, snapshot grid, wet cache, manifest step — is
+field-for-field identical.
+
+### 60·2 · Launch assertions, all four confirmed before walking away
+
+| check | FROZEN-OWN | TWIN-INIT |
+|---|---|---|
+| training started, `grad_norm` non-zero @ step 100 | **2.3206** | **4.6063** |
+| config-diff guard | **2 of 2 allowed, PASS** | **8 of 8 allowed, PASS** |
+| train loss descending @1k | 1.2507 → 0.0918 | 0.9970 → 0.2975 |
+| generator stall @1k | 0.290 | 0.0044 |
+
+*The split `grad_norm_embed` / `grad_norm_body` diagnostic first fires at step 1,000, not
+100 — the same behaviour §58·5 recorded for Task 62's arms ("diag not yet fired" at 100).
+At step 1,000: FROZEN-OWN embed 0.0793 / body **1.9681**; TWIN-INIT embed 0.5563 / body
+**2.7690**. Body gradients non-zero in both.*
+
+**TWIN-INIT twin rows** — bitwise identical at step 0 and separating immediately:
+
+| snapshot | max abs row diff | mean twin Euclidean |
+|---|---|---|
+| step 0 | **0** | **0.000000** |
+| step 250 | 0.003557 | 0.005078 |
+| step 500 | 0.014356 | 0.019351 |
+
+**FROZEN-OWN freeze — and a precision correction to the assertion itself.** The stored
+table is **bit-exact** to the source checkpoint (`np.array_equal` on the float32 bytes).
+The *snapshots* sit **8.9e−08** from it, which is 3 float32 ULPs at this magnitude and is
+**not drift**: the residual is flat from step 250 (1.42e−07, 1.49e−07, 1.49e−07 at 250/500/1k).
+The pin applies `E ← E − (E R) Rᵀ + P` in float32 and the 64×64 rotation round-trip leaves a
+few ULPs. **A4's transplant arm shows the identical 8.9e−08 over its full 60k steps with the
+same device**, and §13/§56h records T6-frozen at pin residual **2.6e−07 over 60k** while
+calling it "bit-identical". "Frozen to float32 precision" is therefore a BOUND plus a
+non-accumulation test, not bitwise equality; `t64_armscore.py` was corrected to test it that
+way (`PIN_TOL = 1e−06`) rather than report a spurious failure.
+
+### 60·3 · Block A — A2 at three seeds  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). Arms `t45pi_transformer_seed{0,1,2}`, true coords + noise at
+signal fraction 0.905, **free** — `embed_pin` null in all three configs, no projection hook
+(asserted in `runs/sep15/t62_a2_backfill.json`: `no_projection_hook: true`). Per-seed columns
+from that artifact; 15k and 30k were never snapshotted by the run and are reported ABSENT
+rather than interpolated.*
+
+| step | seed | linear R² vs true xyz | cosine to init | Procrustes to init | PC1 | seenwin | heldwin |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | +0.9000 | +1.0000 | 0.0000 | 0.5213 | — | — |
+| 0 | 1 | +0.9000 | +1.0000 | 0.0000 | 0.5217 | — | — |
+| 0 | 2 | +0.9000 | +1.0000 | 0.0000 | 0.5215 | — | — |
+| 5k | 0 | +0.4750 | +0.6838 | 0.5128 | 0.2673 | 0.5618 | 0.5860 |
+| 5k | 1 | +0.5038 | +0.6997 | 0.4856 | 0.2855 | 0.5393 | 0.5626 |
+| 5k | 2 | +0.4824 | +0.6904 | 0.4998 | 0.2815 | 0.5817 | 0.6125 |
+| 15k | 0/1/2 | *(not snapshotted)* | — | — | — | 0.6610 / 0.6908 / 0.7193 | 0.6635 / 0.6919 / 0.7373 |
+| 30k | 0/1/2 | *(not snapshotted)* | — | — | — | 0.7427 / 0.7681 / 0.7735 | 0.7455 / 0.7730 / 0.7744 |
+| 60k | 0 | **+0.2152** | +0.4469 | 0.7932 | 0.1555 | **0.8107** | 0.8040 |
+| 60k | 1 | **+0.2379** | +0.4653 | 0.7689 | 0.1670 | **0.8275** | 0.8225 |
+| 60k | 2 | **+0.2279** | +0.4625 | 0.7774 | 0.1756 | **0.8298** | 0.8264 |
+
+**Three-seed mean ± sd** (Task 62's seed 0 included — it is one of these three):
+
+| step | linear R² | seenwin | heldwin |
+|---|---|---|---|
+| 0 | +0.9000 ± 0.0000 | — | — |
+| 5,000 | +0.4870 ± 0.0150 | 0.5609 ± 0.0212 | 0.5870 ± 0.0250 |
+| 15,000 | — | 0.6904 ± 0.0292 | 0.6976 ± 0.0372 |
+| 30,000 | — | 0.7614 ± 0.0164 | 0.7643 ± 0.0163 |
+| **60,000** | **+0.2270 ± 0.0114** | **0.8227 ± 0.0104** | **0.8176 ± 0.0120** |
+
+> ⚠ **RETRACTED BY TASK 65 (§61·4, §13 row).** "linear R²" in this table is xyz → TABLE —
+> the frame's SHARE of table variance. The frame's absolute variance GREW 51–69% while
+> off-frame variance grew ×50. Decoding true position from the table (held-out, random
+> 80/20): **0.994 → 0.855** linear, 0.995 → 0.973 MLP. "Destroyed", "discards" and "No seed
+> retains the frame" below are false as descriptions of the frame; the accuracy columns stand.
+
+**The pre-registered gate, evaluated per seed.**
+
+1. *Does every seed's R² decay materially from its step-0 value?* **Yes, 3/3.** 0.900 →
+   0.2152 / 0.2379 / 0.2279, i.e. **76.1% / 73.6% / 74.7%** of the initial value destroyed.
+   No seed retains the frame. *(⚠ Task 65: the share fell; the frame did not — §61·4.)*
+2. *Does every seed's final accuracy sit within the baseline's range?* The baseline's own
+   three seeds are **0.8277 / 0.8211 / 0.8242** (mean 0.8243 ± 0.0033). A2's are
+   **0.8107 / 0.8275 / 0.8298**. Welch's t on the two three-seed samples: **t = +0.263,
+   p = 0.813 (seenwin)**; heldwin **t = −0.422, p = 0.710**. The arms are
+   **indistinguishable**.
+
+**ONE-LINE VERDICT: "an injected global frame is unrewarded" HOLDS at three seeds.** Every
+seed discards ~75% of the frame it was handed while its accuracy climbs to the baseline's,
+and the two samples are statistically indistinguishable at 60k.
+
+**One seed is reported against the brief's third branch, and it does not fire.** A2 seed 0
+ends at **0.8107**, below the baseline's observed minimum of 0.8211. Against the baseline's
+3-seed sd that is −4.1 sd — but that comparison tests one number against a mean, not two
+samples against each other, and the correct two-sample test returns p = 0.81. **Reported, not
+claimed**: the honest statement is that A2's seed spread (sd 0.0104) is ~3× the baseline's
+(0.0033), so the injected frame makes the outcome *more variable* without making it worse on
+average. Calling seed 0 "measurably below baseline" would be the §13 error of reading a
+single seed as an arm.
+
+### 60·4 · Block C2 — the SWAP TEST on A3: the model treats the twins as the same place  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,704 DUP training centres; evaluated-on =
+`t62dup_shared` — A3 owns its own exam, 7-entry config diff, §58). Arm
+`t62_dup_transformer_seed0` at step 60,000. In windows containing city A, A's id is
+remapped to B's, so only windows actually containing A are touched and every other row is
+untouched. Artifact `runs/sep25/t64_swaptest_t62_dup_transformer_seed0.json`, scorer
+`scripts/t64_swaptest.py`.*
+
+**The ladder, both splits, both directions.** `adv Δ` is the change in adversarial accuracy
+restricted to the AFFECTED windows.
+
+| rung | median \|Δ log d̂\| | mean \|Δ log d̂\| | adv Δ (seenwin) | adv Δ (heldwin) |
+|---|---|---|---|---|
+| **self-swap (A with A)** | **0.00000** | **0.00000** | **0.0000** | **0.0000** |
+| real 10 km | 0.00012 | 0.00060 | −0.0006 | +0.0000 |
+| real 50 km | 0.00021 | 0.00214 | −0.0025 | −0.0027 |
+| real 200 km | 0.00060 | 0.00619 | −0.0069 | −0.0093 |
+| real 600 km | 0.00091 | 0.01120 | −0.0109 | −0.0100 |
+| **twin A→B** | 0.00047 | 0.00153 | **+0.0008** | **+0.0012** |
+| **twin B→A** | 0.00045 | 0.00157 | **+0.0009** | **+0.0002** |
+| random city (ceiling) | 0.00269 | 0.03142 | −0.0173 | −0.0150 |
+
+**The self-swap reads EXACTLY zero**, as it must; it is the test's own null and it passes.
+*(It required a fix: a self-swap changes no id, so the first implementation found "no
+affected windows" and returned `None`. The control is now scored on the windows the swap
+would have touched, through the identical code path as every other rung.)*
+
+**The two columns disagree, and the disagreement is the result.**
+
+* On **median \|Δ log d̂\|** a twin swap (0.00047) moves predictions **3.9× MORE** than a
+  real 10 km swap (0.00012), and sits between the 50 km and 200 km rungs.
+* On **adversarial accuracy** a twin swap is the **only rung on the ladder that does not
+  cost anything** — it is very slightly POSITIVE in all four cells (two splits × two
+  directions), while every real displacement costs accuracy monotonically in distance:
+  −0.0006 (10 km) → −0.0109 (600 km) → −0.0173 (random).
+
+**These are consistent, and the accuracy column is the one the paper cares about.**
+Substituting a twin's row perturbs the predicted *magnitude* by a small amount — the two
+rows are not identical, and A3 was right that a residual exists — but that perturbation
+carries **no locational information**: it does not move ordering judgments in the direction
+a genuine displacement does. **Distance between rows and functional interchangeability are
+measuring different things, and A3 quoted only the first.**
+
+⚠ **THE POWER OF THE ACCURACY COLUMN IS STATED, because it bounds what this block
+licenses.** Against the binomial standard error of the base rate on the affected
+adversarial triples, the deltas sit at:
+
+| rung | n adv triples | Δ (seenwin) | \|Δ\|/se |
+|---|---|---|---|
+| twin A→B / B→A | 6,350 / 6,318 | +0.0008 / +0.0009 | **0.16 / 0.19** |
+| real 10 km | 4,702 | −0.0006 | **0.11** |
+| real 600 km | 4,687 | −0.0109 | 1.93 |
+| random city | 6,350 | −0.0173 | **3.55** |
+
+**The twin swap is indistinguishable from zero (0.16–0.23 se across all four cells) — and
+so is the 10 km swap (0.00–0.11 se).** Only the random-city ceiling clears 2 se. So the
+accuracy instrument separates *both* twins and 10 km pairs from a random city, and does
+**not** have the power to separate twins from a 10 km pair. The licensed statement is
+therefore **"a twin swap costs no measurable accuracy, at an instrument that also cannot
+detect a 10 km displacement"** — not "twins cost less than 10 km pairs". The mean
+\|Δ log d̂\| column, which does have the resolution, puts the twin swap at 2.5× the 10 km
+swap and at 4.9% of a random one.
+
+This is the §13 discipline applied to my own result: the verdict below rests on the twin
+swap being **null against a ceiling that is 3.55 se away**, not on an ordering between two
+rungs the instrument cannot resolve.
+
+**The specific alternative — "the twins differ only in dimensions the computation ignores"
+— is REFUTED**, which makes the verdict stronger rather than weaker. Per-dimension
+gradient share over 256 windows (Task 61's machinery); top-8 dims carry **25.2%** of the
+gradient against a **12.5%** uniform expectation, so the subspace is real:
+
+| pair | full 64-d | top-gradient 8-d | bottom 8-d | top/full |
+|---|---|---|---|---|
+| **twins** | **0.2461** | **0.0744** | 0.0993 | **0.302** |
+| real 10 km | 0.2494 | 0.0861 | 0.0875 | 0.345 |
+| real 50 km | 0.2501 | 0.0816 | 0.0931 | 0.326 |
+| real 200 km | 0.2985 | 0.0918 | 0.1232 | 0.307 |
+| real 600 km | 0.4037 | 0.1367 | 0.1484 | 0.339 |
+
+Twins are **not** selectively close in the high-gradient subspace: 0.0744 against a 10 km
+pair's 0.0861, with an indistinguishable top/full ratio (0.302 vs 0.345). The residual is
+spread across the table, high- and low-gradient dimensions alike. So the model does not
+ignore the dimensions the twins differ in — **it consumes them and its answers do not
+change.** Functional interchangeability here is not an artifact of the residual hiding in
+dead dimensions.
+
+**A confound checked and ruled out.** Inserted twin tokens could simply be less trained
+than real cities, which would make their rows unsettled rather than interchangeable. They
+are not: row norms are **0.4398 ± 0.0986** for twins against **0.4351 ± 0.0922** for their
+parents (ratio **1.011**) and 0.4197 for all originals. The twins are as trained as the
+cities they duplicate. *(This pass also reproduces A3's own headline numbers exactly from
+the checkpoint: twins 0.2461, 10 km controls 0.2494.)*
+
+**ONE-LINE VERDICT: the model treats the twins as the SAME PLACE. A3's "a coordinate table
+cannot produce this" is WITHDRAWN** — the Euclidean residual between twin rows is real and
+is not confined to dimensions the computation ignores, but it carries no locational content:
+swapping one twin for the other costs **no measurable accuracy** (0.16–0.23 se from zero in
+all four cells) against a random-city ceiling that costs **3.55 se**, in both directions and
+on both splits.
+
+⚠ **This withdraws a GEOMETRIC reading on a FUNCTIONAL test, which is the §13 pattern in
+its cleanest form** — "distance between rows" was never calibrated against "does the model
+care", and the two answer differently. The A3 arithmetic reproduces; the inference from it
+does not survive.
+
+### 60·5 · Blocks B and C1 — arms in flight  [SUPERSEDED by §60·13 / §60·14, which carry the final numbers]
+
+Launched 2026-09-25 01:06 (FROZEN-OWN, gpusrv07) and 01:08 (TWIN-INIT, gpusrv10), 60,000
+steps each, one arm per host. Projected ~6.1 h and ~5.2 h respectively from the step-2,000
+rate. Scoring is dispatched by a **detached `setsid` watcher** (`scripts/t64_watch.sh`,
+pid 776368 on gpusrv11, up 01:12:46) which polls for each arm's `ckpt_final.pt` and fires
+its scorer, so a session teardown cannot strand the scoring — the §13 pattern from Tasks
+59–62, where detached poll-loops finished Task 58 Block B twenty hours after the session
+that launched them had ended.
+
+**Worker count and memory at start**: both hosts 23 processes (20 generation workers +
+trainer), 12/251 GB, GPU 3.7 GB. Loads 20.7 (gpusrv07) and 10.4 (gpusrv10).
+
+⚠ **FROZEN-OWN is running at 37.8% generation stall** against TWIN-INIT's 0.5%. Per §58·16
+this sets `voids_efficiency_claims` and means **its it/s and wall-clock are not quotable** —
+but stall changes neither the data nor the weights, and Block B's deliverable is an
+accuracy, so the headline number is unaffected. A3 itself finished at 15.3% stall and its
+distances stand for the same reason. The asymmetry is expected: FROZEN-OWN shares gpusrv07
+with nothing else but draws from the *dense* pop50k frame, while the DUP frame's generator
+is the slower path per example and therefore starves the GPU less.
+
+**TWIN-INIT's twins are already separating from a bitwise-identical start**, which is the
+measurement C1 exists to make:
+
+| step | mean twin Euclidean | 10 km control | 600 km control | share of A3's 60k residual (0.2461) |
+|---|---|---|---|---|
+| 0 | **0.000000** | 0.2275 | 0.2270 | 0.0% |
+| 250 | 0.005078 | 0.2274 | 0.2273 | 2.1% |
+| 500 | 0.019351 | 0.2265 | 0.2288 | 7.9% |
+| 1,000 | 0.032204 | 0.2263 | 0.2298 | 13.1% |
+| 2,000 | 0.050116 | 0.2295 | 0.2379 | 20.4% |
+| 5,000 | 0.065100 | 0.2295 | 0.2594 | **26.5%** |
+
+**The rate is DECAYING, not constant**: per 1,000 steps the separation grows 0.0204,
+0.0572, 0.0256, 0.0179, **0.0050** across the five intervals. A power-law fit over this
+range returns exponent 0.805 at **fit R² 0.87** and extrapolates to 0.66 at 60k — *further
+apart than two unrelated cities*, which is not credible. **The extrapolation is therefore
+NOT used and is recorded only to show the trajectory is not flat.** The measured 60k value
+decides C1. What can be said now: the twins separate from a bitwise-identical start, so
+window history produces real separation, and the separation is saturating well short of a
+10 km pair's 0.2295 at the point measured.
+
+**FROZEN-OWN's pin is holding flat**, which is Block B's load-bearing assertion: residual
+1.416e−07 at step 250 and **1.49e−07 at 500, 1,000 and 2,000** — bounded, not accumulating.
+Its embedding participation ratio is pinned at **8.004** at every step (the built table's
+value), against TWIN-INIT's free table falling 63.5 → 29.1 over the same interval.
+
+### 60·6 · Block D — the claim spine, marked final  [completed at §60·16]
+
+§59l's seven claims, each marked with its headline number, seed count, artifact path and
+scope sentence. Claims 1, 2, 3, 5, 6 and 7 are untouched by Task 64 and are marked final at
+their §59l values. Claim 4 is settled by Block A below. **Blocks B and C1 add no new spine
+claim** — they adjudicate two readings that §59l does not carry as claims (A4's gap, A3's
+twin residual) — but their verdicts are recorded here because the paper would otherwise
+print them.
+
+| # | claim | headline number | seeds | artifact | status |
+|---|---|---|---|---|---|
+| 1 | supervision beats every pairwise lookup available to it | **+31.4 points** (0.8243 vs 0.5107) | **3** | `runs/sep08/t46_lookup.json` | **FINAL** — unchanged by Task 64 |
+| 2 | behaviour reconstructs travel geometry; the table does not | **0.0466 ± 0.0021** vs table 0.973 | **3** | `runs/sep13/t57_c4.json`, `runs/sep18/t63_blockC2_mds.json` | **FINAL** — negative-eigenvalue share (0.0750 vs 0.0789) is the weak cell and is not to be quoted as a match |
+| 3 | embedding positionality is a by-product, not diagnostic | margin **gone** (null +0.747 vs model +0.629 pairwise) | **3** | `runs/sep18/t63_blockA_*.json` | **FINAL** — four instruments deep |
+| 4 | **a correct global frame is unrewarded, not merely unreached** | **R² 0.900 → 0.2270 ± 0.0114 while seenwin climbs to 0.8227 ± 0.0104** | **3** | `runs/sep15/t62_a2_backfill.json` | **FINAL at three seeds — §60·3** |
+| 5 | label space sets the faithful spatial scale | 57× tolerance gradient | — | §26 | **FINAL** — unchanged |
+| 6 | do not claim a global map | no linear rule fitted on 4 regions transfers to a 5th | **3** | §35/§38/§54 | **FINAL** — say "fixed-subspace", never "linear-only"; 6 of 10 fold pairs unsupervisable in principle |
+| 7 | do not claim the table is organised by exposure rather than geography | GEO vs ROUTING tie 0.224 ± 0.038 vs 0.219 ± 0.017 | **3** | `runs/sep18/t63_blockD_corrections.json` | **FINAL** — supportable form is "exposure explains variance that position cannot" |
+
+> ⚠ **Claim 4 below is SUPERSEDED by Task 65 (§61·4).** "Destroys 74–76% of the injected
+> frame" misreads a variance-share statistic: the frame is retained (held-out decodability
+> 0.994 → 0.855) and grows in absolute variance. The replacement is in §59l.
+
+**Claim 4, restated in its final form and scope.** *Three seeds, 60,000 steps each, at the
+frozen operating point, initialised at true coordinates plus noise in a random 3-D subspace
+at signal fraction 0.905, FREE — no projection hook, `embed_pin` null in all three configs.
+Every seed destroys 74–76% of the injected frame's global linear R² against true xyz while
+its adversarial accuracy climbs monotonically to the baseline's; the two three-seed samples
+are statistically indistinguishable (Welch p = 0.813 seenwin, 0.710 heldwin). The claim is
+licensed at "unrewarded", not merely "unreached", because accuracy RISES as the frame
+decays and the two curves cross nowhere. It is NOT licensed as "a frame is worse than what
+training finds": that stronger form would need A2 to end measurably below baseline and it
+does not.*
+
+**Two verdicts the paper would otherwise print, recorded here (see §60·4 and, for B/C1,
+§60·7 when the arms land):**
+
+* **A4's "96.2%" is withdrawn and replaced by ~~80.3%~~ 81.0% seenwin / 81.5% heldwin** — share
+  above the random table, not a raw ratio, computed WITHIN one split (80.3% mixed a seenwin
+  numerator with the 0.6632 heldwin floor; corrected by Task 65, §13). §60·4, §60·13.
+* **A3's "a coordinate table cannot produce this" is WITHDRAWN** on a functional test: a
+  twin swap is the only rung on the ladder that costs the model no accuracy, while the
+  residual is NOT hidden in low-gradient dimensions. §60·4.
+### 58·23 · A1's adversarial pool size — and water's real effect measured at the exam
+
+The brief asks A1 to report *"adversarial triplet accuracy and adversarial pool size, since
+removing barriers should shrink the set of triples where straight-line and travel orderings
+disagree."* **The pool size cannot be read off `t62_armscore.json`**, and that is worth stating
+because the number is there and is misleading: both arms are scored on the frozen `t28_shared`
+exam, whose adversarial subset is a property of *the exam*, not of the model. `n_adversarial`
+is **6,239 / 5,882 for every subject in this project** by construction.
+
+Answering it requires regenerating the exam at W = ∞. Built here, with a W = 50 arm as the
+control and everything else frozen — frame, V, n, r, k, α, cap_mode, centres, centre split,
+eval seed, and triple construction (`min_margin` 0.10, `per_example` 40, seed 0). The **only**
+change is `w_km`. Artifact `runs/sep15/t62_winf_exam.json`.
+
+**The W=50 control reproduces the frozen exam**, which is what makes the comparison readable:
+6,119 adversarial against the frozen t28 exam's 6,239 (a different eval seed), and detour mean
+**1.2960** against §46a's **1.2994** measured over 6.77 G observations.
+
+| | seenwin W50 | seenwin W∞ | heldwin W50 | heldwin W∞ |
+|---|---|---|---|---|
+| triples | 106,007 | 105,830 | 106,341 | 106,159 |
+| **adversarial** | **6,119** | **5,815** | **6,135** | **5,330** |
+| adversarial fraction | 5.772% | **5.495%** | 5.769% | **5.021%** |
+| **reachable fraction** | **84.51%** | **96.41%** | **85.07%** | **96.82%** |
+| labelled slots | 630,920 | **717,500** | 633,908 | **721,355** |
+| detour mean | 1.2960 | 1.2887 | 1.3009 | 1.2792 |
+| share detour > 1.3× | 27.51% | 24.99% | 27.09% | 24.33% |
+
+**The pool shrinks, as the brief predicted: −304 (×0.950) on seen windows and −805 (×0.869)
+on held-out ones.** Removing every barrier does reduce the set of triples where straight-line
+and travel orderings disagree — by 5% and 13% respectively. So the pre-registered direction is
+confirmed.
+
+**But the effect is small, and the large effect is somewhere else entirely.** Detour mean moves
+only **1.2960 → 1.2887** (0.6%) and the share above 1.3× moves 27.5% → 25.0%, while
+**reachability jumps 84.5% → 96.4%** and the number of labelled destination slots rises by
+**86,580 (+13.7%)**. Water's dominant effect on this corpus is **disconnection, not detour** —
+it decides *whether* a pair has a travel distance at all far more than it decides *what* that
+distance is.
+
+This is `IMPLEMENTATION.md` §9.2 — *"Water's dominant effect is disconnection, and it is
+currently discarded"*, measured there at V=800 by rebuilding 400 accepted examples
+(59.0% had at least one destination made unreachable by water). **It now reproduces at the
+selected operating point, on the exam, at V=9,521**: an 11.9-point reachability gap.
+
+**Why the pool shrinks so little given that.** The adversarial subset is defined only over
+triples where *both* candidates are reachable. Water's disconnection effect removes pairs from
+the exam rather than reordering them, so it barely touches the adversarial *fraction* among
+survivors. What shrinks the pool is the residual detour effect — the 0.6% shift in detour mean
+— which is exactly the "barrier-attributable share" the restated H4 says W = ∞ isolates.
+
+**Consistent with everything else in §58·22:** a 21% move toward haversine in the trained
+model, a 5–13% shrink in the adversarial pool, and a 0.6% shift in mean detour — all real, all
+partial, all far short of collapse, because the k-NN graph's own detour is untouched.
+
+
+### 60·7 · A1's adversarial pool-size question, scored on the W = ∞ exam  [GATES NOTHING]
+
+The Task 62 brief asked for this and the exam had not finished building when Task 62
+reported. `scripts/t62_winf_exam.py` completed during this task (artifact
+`runs/sep15/t62_winf_exam.json`). Recorded here because it closes a Task 62 loose end; it
+gates nothing in Task 64.
+
+*Provenance: frame, V, n, r, k, α, cap_mode, centres, centre split, eval seed and triple
+construction (min_margin 0.10, 40 per example, seed 0) all held fixed. The **only** change
+is `stream.edge_rules.w_km`. Both exams rebuilt from scratch; the frozen `t28` exam is
+carried as a third reference.*
+
+| split | adversarial, W=50 | adversarial, W=∞ | Δ | ratio | adv. fraction | reachable fraction |
+|---|---|---|---|---|---|---|
+| seenwin | 6,119 | **5,815** | −304 | 0.950 | 0.0577 → 0.0549 | 0.845 → **0.964** |
+| heldwin | 6,135 | **5,330** | −805 | **0.869** | 0.0577 → 0.0502 | 0.851 → **0.968** |
+
+**ONE-LINE VERDICT: the adversarial pool SHRINKS when barriers are removed — by 5.0%
+(seenwin) and 13.1% (heldwin) — which is the direction the brief pre-registered.**
+Removing water makes straight-line and travel orderings agree more often, so there are
+fewer triples on which the two disagree. The pool size is a measurement in its own right
+and not merely a denominator: it is the exam-side counterpart of §58's corpus-side finding
+that the surviving detour is graph-induced rather than barrier-induced.
+
+**Two supporting columns say the change is real and is doing what it should.** Reachability
+rises **0.845 → 0.964** and **0.851 → 0.968** (+13.7% and +13.8% labelled slots), i.e. the
+water rule was the binding constraint on reachability, exactly as intended. Mean detour
+falls only **1.2960 → 1.2887** and **1.3009 → 1.2792** — a *small* move, consistent with
+§58·3's restated H4: most of the detour is the sparse k-NN graph's, which W=∞ leaves
+untouched.
+
+*Scope: this is an EXAM-construction measurement — a property of the triples, not of any
+trained model. The seenwin/heldwin asymmetry (−5.0% vs −13.1%) is larger than the frozen
+`t28` reference's own seen/held gap (6,239 vs 5,882) and is not explained here.*
+
+### 60·8 · A3's "the twins barely moved" is an ABSOLUTE-SCALE artifact  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,704 DUP training centres; evaluated-on =
+the embedding table itself). `t62_dup_transformer_seed0`, scored by `scripts/t64_twinscore.py`
+on the snapshot grid. Artifact `runs/sep25/t64_twinscore_A3_reference.json`. Produced as a
+smoke-test of the C1 scorer against a known arm and kept because it changes the reading.*
+
+The Task 64 brief motivates Block C1 by observing that A3's twin distance *"barely moved
+during training (0.2266 at step 0, 0.2461 at 60k), which is what leftover initialization
+would look like."* **The arithmetic is right and the inference does not survive a floor.**
+
+| step | twins | unrelated floor | 10 km | 600 km | **twin / floor** | **10 km / floor** |
+|---|---|---|---|---|---|---|
+| 0 | 0.2266 | 0.2239 | 0.2275 | 0.2270 | **1.012** | 1.016 |
+| 15,000 | 0.2327 | 0.4866 | 0.2410 | 0.3293 | **0.478** | 0.495 |
+| 30,000 | 0.2444 | 0.5804 | 0.2499 | 0.3946 | **0.421** | 0.431 |
+| 60,000 | 0.2461 | 0.6008 | 0.2494 | 0.4037 | **0.410** | 0.415 |
+
+**Nothing in this table stays still.** The unrelated-pair floor — two cities with matched
+appearance counts and no shared windows — travels **0.2239 → 0.6008**, i.e. **+0.3769**,
+while the twins travel **+0.0195**. Measured against the only scale the table provides,
+A3's twins do not "barely move": they **converge hard**, from **1.012×** the floor to
+**0.410×**, and they land exactly where real 10 km pairs land (**0.415×**). A 600 km pair
+converges far less (0.4037/0.6008 = 0.672×).
+
+**Why this matters for C1's pre-registration.** The brief's three branches are stated in
+ABSOLUTE twin distance (*"stay near zero"*, *"drift to ≈ 0.25"*). At absolute scale the
+whole table is expanding, so "drift to 0.25" and "stay near zero" are not the only two
+possibilities and neither cleanly separates the mechanisms. **C1's verdict is therefore
+reported on BOTH scales**: the absolute number the brief asks for, and the
+twin/floor ratio, which is what the ladder makes interpretable. §13's standing rule 3 is
+the same point in a different instrument — a displacement-dependent statistic may be
+compared across subjects only at a stated displacement.
+
+**This does not overturn the brief's motivation for C1** — the confound it identifies is
+real, A3's twins genuinely started 0.2266 apart from independent init, and removing that
+is exactly the right experiment. It corrects the *characterisation* of A3's trajectory:
+**"the twin distance barely moved" is false once the expanding floor is in view**, and the
+sentence should not be written that way.
+
+### 60·9 · Both scorers verified against completed arms BEFORE the new arms land
+
+§13 carries four separate rows where a scorer returned a number that was never what it
+claimed (`null` for an absent field, a script with no `argparse` ignoring every flag, a
+manifest rebuilt from scratch destroying five panels, a scored checkpoint older than the
+file it described). Both Task 64 scorers were therefore run end-to-end against **arms whose
+answers are already known**, before either new arm finished, so a crash or a silent
+mis-read is found now rather than in a watcher log hours later.
+
+**`t64_armscore.py` on `t62_transplant_transformer_seed0` (A4).** Reproduces **0.7926
+seenwin / 0.7866 heldwin** exactly. Freeze: 12 snapshots, max residual **1.639e−07**,
+within tolerance and **not accumulating**. `grad_norm` @ step 100 **0.4144**; body gradients
+non-zero throughout (min 0.1244). The source-match line reads **False** — which is the
+CORRECT answer for this arm and is the check working: A4 holds the pair-MLP null's table,
+not the model's own, and the two differ by 0.394. FROZEN-OWN must read **True** on the same
+line, which is how that arm's construction gets verified rather than assumed.
+Artifact kept as `runs/sep25/t64_armscore_A4_reference.json`.
+
+**`t64_twinscore.py` on `t62_dup_transformer_seed0` (A3).** Reproduces A3's twin
+trajectory exactly (0.2266 → 0.2461) and its 10 km control (0.2494). This run is what
+surfaced §60·8's floor-relative correction, so the smoke-test paid for itself. Artifact
+kept as `runs/sep25/t64_twinscore_A3_reference.json`; it is the reference TWIN-INIT is
+compared against, and the scorer now prints A3's twin/floor ratio beside its own in every
+row so the comparison cannot be made against the wrong scale.
+
+*Both target paths (`t64_armscore.json`, `t64_twinscore.json`) were cleared afterwards so
+the detached watcher writes the real arms' results into empty paths — §13's "a well-formed,
+current artifact that no longer contains what it claims" hazard, avoided by construction
+rather than by checking afterwards.*
+
+**One schema correction found by this.** The standing requirement names
+`grad_norm_mean`; the history schema's field is **`grad_norm`** (there is no
+`grad_norm_mean` key). §58·5 reported Task 62's arms off the same field. The scorer now
+reads either and reports which, so the assertion is made against a field that exists rather
+than silently returning `null` — §13's "a scorer returning a value has measured it" row.
+
+### 60·10 · C1 interim reading at step 10,000 — the third branch is the live one
+
+⚠ **Every number in this subsection is read off a STILL-TRAINING arm and is labelled with
+its step.** §13's L240 row is the precedent: a tail slope read at 206k of a 240k schedule
+sat inside §46's band and fell below it by 240k. These are trajectory observations, not
+results. The 60,000-step values decide C1.
+
+**TWIN-INIT, absolute and floor-relative** (A3's 60k reference: twin/floor **0.410**,
+10 km/floor **0.415**):
+
+| step | twin | floor | 10 km | **twin/floor** | 10 km/floor |
+|---|---|---|---|---|---|
+| 0 | 0.0000 | 0.2239 | 0.2275 | **0.000** | 1.016 |
+| 250 | 0.0051 | 0.2251 | 0.2274 | 0.023 | 1.010 |
+| 500 | 0.0194 | 0.2315 | 0.2265 | 0.084 | 0.978 |
+| 1,000 | 0.0322 | 0.2496 | 0.2263 | 0.129 | 0.907 |
+| 2,000 | 0.0501 | 0.2891 | 0.2295 | 0.173 | 0.794 |
+| 5,000 | 0.0651 | 0.3517 | 0.2295 | 0.185 | 0.653 |
+| **10,000** | **0.0852** | **0.4217** | 0.2330 | **0.202** | 0.552 |
+
+**The floor is doing most of the moving, in this arm as in A3.** It travels 0.2239 → 0.4217
+by step 10k while the twins travel 0.0000 → 0.0852. This is why §60·8's correction matters:
+an absolute twin number cannot be read without it.
+
+**Both of the brief's first two branches look unlikely from here, and the third looks
+live.** The twins have not stayed near zero — they are at **0.202×** the floor and still
+rising — so "gradient descent leaves unconstrained dimensions at their initial values" does
+not describe this arm. Nor have they reached A3's **0.410×**; they sit at roughly **half**
+it, with the per-interval increment decaying (+0.061, +0.045, +0.044, +0.012, +0.017).
+**The expected verdict is the brief's third branch: report the FRACTION of A3's residual
+reproduced from identical starting rows.** That fraction is ~49% at step 10,000 and is the
+quantity to quote at 60,000.
+
+**A3's own ratio DECLINES with training** (0.478 at 15k → 0.421 at 30k → 0.410 at 60k),
+because the floor expands faster than its twins separate. TWIN-INIT's *rises* from zero.
+The two therefore approach 60k from opposite directions, and the comparison has to be made
+**at matched step, on the floor-relative scale** — not between TWIN-INIT's rising absolute
+number and A3's near-static one.
+
+### 60·11 · Housekeeping and the standing requirements  [PARTIAL — closes when the arms land]
+
+**`stage_check.py`: NO HOLLOW STAGE.** One STALE (`t57 B pinned_seed0`), pre-existing,
+unchanged by this task, and documented at §58·12 as deliberately held rather than
+silently re-run (re-running one unit of a multi-unit stage is §13 row 33's hazard).
+Nothing in Task 64 reads that cell — it is §42's *linear pinned* arm. **Artifacts only;
+`check_runs.py` never invoked.**
+
+**Checkpoint mtimes against launch.** All 5 checkpoints written so far are newer than the
+01:04–01:08 launch (5 of 5). This is §13's "a scored checkpoint is the checkpoint on disk"
+row — `t43_transfer.json` was once written 2 h 35 m *before* the checkpoint it described.
+Re-asserted at completion by the watcher's scorers, which read `ckpt_final.pt` directly.
+
+**Config-diff guard, both arms, computed from the configs rather than trusted:**
+
+| arm | entries | allowed | status | the entries |
+|---|---|---|---|---|
+| FROZEN-OWN | **2** | 2 | **PASS** | `model.embed_init`, `model.embed_pin` |
+| TWIN-INIT | **8** | 8 | **PASS** | A3's documented 7 (`n_cities` 9521→9671, `cities_path`, `window_scales`, `n_centres` 8569→8704, `centres_sha`, `y_mean`, `y_std`) **+ `model.embed_init`**, the one intended change |
+
+No unintended drift in either arm; TWIN-INIT's 8 are exactly A3's 7 plus the one entry this
+block exists to add.
+
+**Gradient assertions.** `grad_norm` non-zero at step 100 for both arms (**2.3206**
+FROZEN-OWN, **4.6063** TWIN-INIT) — see §60·2 for the schema note (`grad_norm`, not
+`grad_norm_mean`). Split embed/body diagnostics at step 1,000: body **1.9681** and
+**2.7690**, both non-zero. Block A's arms carry `no_projection_hook: true` and
+`embed_pin: null` in all three configs, asserted in the artifact rather than assumed.
+
+**Fit quality.** The only fitted quantities in this task are Block A's global linear R²
+(a closed-form least-squares solve, reported as the statistic itself, so no fit can
+silently fail) and Block C2's gradient-share ranking (an accumulation, not a fit). **No
+number in §60 comes off a regression whose fit quality is unreported.** The one place a fit
+was attempted and *rejected* is §60·10's power-law extrapolation (R² 0.87, extrapolating
+to an implausible value) — recorded as refused rather than quoted.
+
+**Compute.** Three hosts. gpusrv07 (FROZEN-OWN, 1 GPU, 23 procs = 20 workers + trainer,
+12/251 GB, load 20.7), gpusrv10 (TWIN-INIT, same shape, load 10.4), gpusrv11 (the detached
+watcher and the CPU scoring). **Orphan check at start: none on any of the five hosts** —
+gpusrv11's 34 processes are VS Code server and editor sessions, not training orphans
+(the §13 `pgrep` self-match caveat applies and was accounted for). **A final orphan sweep
+across all hosts is owed when the arms land.**
+
+**Detachment verified, not assumed.** The watcher shows **PPID 1** and session id 776368
+against the launching shell's 787422 — it is genuinely reparented to init and a session
+teardown cannot reach it.
+
+### 60·12 · C1 at the pre-registered 15k and 30k steps — matched-step comparison  [still mid-run]
+
+⚠ **Mid-run readings, labelled with their step** (§13's L240 precedent). The 60,000-step
+values decide C1. But 15,000 and 30,000 are two of the brief's four pre-registered
+reporting steps and A3 has values at both, so these are genuine matched-step comparisons
+rather than extrapolations.
+
+| step | TWIN-INIT twin | floor | 10 km | **TWIN-INIT twin/floor** | **A3 twin/floor, same step** | ratio |
+|---|---|---|---|---|---|---|
+| 0 | 0.0000 | 0.2239 | 0.2275 | **0.000** | 1.012 | 0.00 |
+| 5,000 | 0.0651 | 0.3517 | 0.2295 | 0.185 | — | — |
+| 10,000 | 0.0852 | 0.4217 | 0.2330 | 0.202 | — | — |
+| **15,000** | 0.1043 | 0.4770 | 0.2382 | **0.219** | **0.478** | **0.458** |
+| 20,000 | 0.1161 | 0.5176 | 0.2508 | 0.224 | — | — |
+| **30,000** | 0.1293 | 0.5676 | 0.2573 | **0.228** | **0.421** | **0.542** |
+
+**At matched step, identical-init twins reproduce 46% (15k) and 54% (30k) of A3's
+floor-relative separation.** The brief's third branch — *"in between → report the fraction
+of A3's residual reproduced from identical starting rows"* — is the one firing, and the
+fraction is roughly **one half**.
+
+**TWIN-INIT's ratio is plateauing** (0.185 → 0.202 → 0.219 → 0.224 → **0.228**, increments
++0.017, +0.017, +0.005, +0.004) while **A3's is still falling** (0.478 → 0.421 → 0.410).
+The two are converging toward each other from opposite directions, which is why the
+*fraction* rises (0.458 → 0.542) even though TWIN-INIT's own ratio is nearly flat. Both
+trends must be quoted at 60k rather than read off this table.
+
+**What this already licenses, and what it does not.** It licenses: *window history alone,
+with initialisation removed, produces roughly half of the separation A3 attributed to it.*
+It does **not** license A3's mechanism claim in full — the other half was leftover
+initialisation, exactly the confound this block was built to expose — and it does **not**
+license the withdrawal the brief's first branch would have required, because the twins
+plainly do not stay near zero. **Combined with §60·4, the picture is: the separation is
+half window history and half initialisation noise, and ALL of it is functionally inert.**
+
+### 60·13 · Block B — the model's own table, FROZEN  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). Arm `t64_frozenown_transformer_seed0`, 60,000/60,000, gpusrv07.
+The model's own trained table (`t39_d64_transformer_seed0/ckpt_final.pt`, `embed.weight`,
+step 60,000) frozen whole (64/64 dims pinned, same device and `R_SEED` as A4), fresh body.
+Scored by the detached watcher at 06:40:32 on 2026-09-25, EXIT=0. Artifact
+`runs/sep25/t64_armscore.json`.*
+
+**Assertions first, since §13 requires them before any number is quoted.** Table
+**bit-matches the source checkpoint** (`matches_source_checkpoint_f32: True`, max\|diff\|
+**8.94e−08** = 3 float32 ULPs). Freeze holds across **all 12 snapshots**, max residual
+**1.788e−07**, **not accumulating**. Body gradients non-zero throughout (first 1.9681,
+min 0.1065). `grad_norm` @ step 100 = **2.3206**. Config-diff **2 of 2, PASS**. Final train
+loss 0.0159. *Generation stall 46.6%, so this arm's it/s and wall-clock are NOT quotable
+(§58·16 `voids_efficiency_claims`); stall changes neither data nor weights, and the
+deliverable is an accuracy.*
+
+| arm | table | body | seenwin | heldwin | **share above random table** |
+|---|---|---|---|---|---|
+| baseline `t39_d64` (3 seeds) | learned, **co-trained** | co-trained | 0.8243 ± 0.0033 | 0.8146 ± 0.0029 | 100.0% |
+| **FROZEN-OWN** | **model's own, FROZEN** | fresh | **0.8453** | **0.8315** | **112.6% / 111.2%** |
+| A4 transplant | null's, frozen | fresh | 0.7926 | 0.7866 | 81.0% / 81.5% |
+| T6-frozen | random, frozen | fresh | 0.6572 | 0.6632 | 0.0% |
+
+*Shares are computed WITHIN each split (§13 row on the 0.6632 heldwin floor).*
+
+**FROZEN-OWN does not merely match the baseline — it EXCEEDS it, by 2.10 points seenwin
+and 1.69 heldwin**, i.e. above the co-trained baseline's three-seed mean and above its
+observed maximum (0.8277). Freezing the model's own table and training a fresh body on it
+is *better* than co-training the two.
+
+**The pre-registered decomposition, and it does not land on any of the three branches as
+written.** The brief offered: FROZEN-OWN ≈ baseline (freezing costs nothing), ≈ 0.79 (the
+gap was freezing), or in between (split it). The measured answer is **above baseline**, so
+the gap decomposes with a **negative** freezing term:
+
+| component | points | |
+|---|---|---|
+| total A4 gap vs baseline | **3.17** | 0.8243 − 0.7926 |
+| ~~cost of FREEZING~~ **freezing plus head start, confounded** *(relabelled, Task 65 §61·5; −1.44 at three seeds)* | **−2.10** | baseline − FROZEN-OWN; FROZEN-OWN's table had 60k steps of training before its fresh body's 60k |
+| cost of TABLE IDENTITY | **+5.27** | FROZEN-OWN − A4 transplant |
+
+**ONE-LINE VERDICT: none of A4's gap is the cost of freezing — freezing is worth +2.10
+points — and the null's table is therefore ~5.3 points less useful than the model's own,
+not ~3.2.** The correct statement is the opposite of the confound the brief worried about:
+A4 *understated* the difference between the two tables because it paid a freezing bonus
+the baseline did not.
+
+**Why freezing helps is not established here and must not be asserted.** A plausible
+reading — a fixed table lets the body optimise against a stationary target instead of
+chasing a moving one — is consistent with T6-perm (0.8137 with 61 free dims) and with the
+baseline's own co-training, but this arm was not designed to test it and one seed cannot
+support it. **What is licensed: a frozen good table is not a handicap at this operating
+point.** *Scope: one seed against the baseline's three (seed sd 0.0033, so +2.10 points is
+~6σ and is a real difference, not noise).*
+
+### 60·14 · Block C1 — identical-init twins  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,704 DUP training centres; evaluated-on =
+the embedding table itself). Arm `t64_twininit_transformer_seed0`, 60,000/60,000, gpusrv10.
+A3 exactly, except each twin's row initialised to its parent's exact row. Scored by the
+detached watcher at 05:44:01, EXIT=0. Artifact `runs/sep25/t64_twinscore.json`.*
+
+**Assertions:** twin rows **bitwise identical at step 0** (`step0_bitwise_identical: True`),
+config-diff **8 of 8 PASS**, `grad_norm` @ step 100 = **4.6063**, stall 0.5%.
+**Twins first differ at step 250** (max row diff 0.0036) — the first snapshot after zero.
+
+| step | twins | unrelated floor | 10 km | 600 km | **twin/floor** | **A3 same step** | **fraction of A3** |
+|---|---|---|---|---|---|---|---|
+| 0 | **0.0000** | 0.2239 | 0.2275 | 0.2270 | **0.000** | 1.012 | 0.000 |
+| 15,000 | 0.1043 | 0.4770 | 0.2382 | 0.3273 | 0.219 | 0.478 | **0.458** |
+| 30,000 | 0.1293 | 0.5676 | 0.2573 | 0.3932 | 0.228 | 0.421 | **0.541** |
+| **60,000** | **0.1332** | 0.5892 | 0.2557 | 0.4033 | **0.226** | **0.410** | **0.551** |
+
+Cosine at 60k: twins **+0.9316**, 10 km **+0.7817**, floor **+0.0034** — the twins end far
+more aligned than a real 10 km pair, on an instrument the absolute Euclidean number hides.
+
+**ONE-LINE VERDICT: the twin residual is BOTH — roughly half window history and half
+leftover initialisation.** From bitwise-identical rows, training on different windows
+reproduces **55.1%** of A3's floor-relative separation (0.226 against 0.410). The brief's
+third branch fires: neither "stays near zero" (they plainly separate, from step 250 on) nor
+"drifts to ≈0.25 matching A3" (they reach just over half).
+
+**A3's verdict is therefore half-vindicated and half-corrected.** Its *mechanism* claim —
+that landing in different windows drives the twins apart — is directly supported: with
+initialisation removed entirely, window history alone produces a real, immediate, sustained
+separation. Its *magnitude* claim is corrected: the other ~45% of what A3 measured was
+initialisation noise that never decayed, exactly the confound this block was built to
+expose. **And §60·8 corrects the characterisation underneath both**: A3's twins did not
+"barely move" — against the expanding floor they converged from 1.012× to 0.410×.
+
+*Reported on the floor-relative scale because the absolute one is not interpretable: over
+60k steps the unrelated-pair floor itself travels 0.2239 → 0.5892 (§60·8). Absolute twin
+distance 0.1332 against A3's 0.2461 gives 54.1%, which agrees with the floor-relative 55.1%
+— the two scales concur here, but only because both arms' floors ended close (0.589 vs
+0.601). The scale-free statistic is the one to quote.*
+
+### 60·15 · Block C2 replicated on TWIN-INIT — the functional verdict is seed-independent
+
+*Provenance: (trained-on = fresh draws from the 8,704 DUP training centres; evaluated-on =
+`t62dup_shared`). Arm `t64_twininit_transformer_seed0` at 60,000. Scored by the detached
+watcher at 05:49:17, EXIT=0. Artifact
+`runs/sep25/t64_swaptest_t64_twininit_transformer_seed0.json`.*
+
+The swap test re-run on the identical-init arm, whose twins reached only 55% of A3's
+separation. If the functional null in §60·4 were an artifact of A3's particular twins, this
+arm would read differently. It does not.
+
+| rung | median \|Δ log d̂\| | mean | adv Δ (seenwin) | \|Δ\|/se | adv Δ (heldwin) |
+|---|---|---|---|---|---|
+| **self-swap** | **0.00000** | 0.00000 | **0.0000** | 0.00 | **0.0000** |
+| real 10 km | 0.00013 | 0.00067 | 0.0000 | **0.00** | 0.0000 |
+| real 600 km | 0.00093 | 0.01127 | −0.0092 | 1.63 | −0.0162 (2.77) |
+| **twin A→B** | 0.00042 | 0.00152 | **−0.0003** | **0.07** | **+0.0010** |
+| **twin B→A** | 0.00042 | 0.00150 | **−0.0009** | **0.20** | **−0.0005** |
+| random city | 0.00278 | 0.03168 | −0.0186 | **3.86** | −0.0203 (4.13) |
+
+**The twin swap is again indistinguishable from zero (0.07–0.20 se) against a random-city
+ceiling at 3.86–4.13 se**, in both directions on both splits — reproducing §60·4's numbers
+on an arm with a different initialisation and roughly half the row separation. The
+self-swap null reads exactly zero.
+
+**The gradient-subspace ladder moves in the direction that STRENGTHENS the reading.** Top-8
+dims carry **27.4%** of the gradient (uniform 12.5%):
+
+| pair | full 64-d | top-gradient 8-d | top/full |
+|---|---|---|---|
+| **twins** | **0.1332** | **0.0290** | **0.217** |
+| real 10 km | 0.2557 | 0.0826 | 0.323 |
+| real 600 km | 0.4033 | 0.1356 | 0.336 |
+
+Here the twins ARE selectively close in the high-gradient subspace (ratio 0.217 against
+0.323 and 0.336), which A3's twins were not (§60·4: 0.302 vs 0.345). **With initialisation
+removed, the separation that window history produces sits preferentially in dimensions the
+computation uses LESS.** The two arms therefore agree on the conclusion by different
+routes: A3's residual is spread everywhere and is inert; TWIN-INIT's is concentrated in
+low-gradient dimensions and is inert.
+
+**This is the replication that makes Block C2's verdict safe to print.** It is no longer a
+single arm's property.
+
+### 60·16 · Block D — the claim spine, FINAL, and experimentation closed
+
+**§60·6 marked claims 1–7 with claims 4 settled. Blocks B, C1 and C2 have since reported
+and add no new spine claim** — they adjudicate readings the spine does not carry — but two
+of them change how an existing claim must be worded, and both are recorded here.
+
+**Claim 3 is STRENGTHENED by Block B, and its wording must change.** The spine states
+*"embedding positionality is a by-product of distance regression and is not diagnostic of a
+world model"*, resting on a control's table reading as positionally as the model's. Block B
+adds the usefulness axis, which is a different and sharper statement: the null's table is
+**~5.3 points less useful** than the model's own (not ~3.2), because A4's comparison paid a
+freezing bonus the baseline did not. **§58·14's reading — "the null's table is nearly as
+useful as the model's, so what the null lacks is architecture, not a map" — is NARROWED**:
+the tables differ by 5.3 points on the only axis that measures usefulness, which is a real
+representational difference, not purely an informational one. The *methodological* claim
+(readability is not usefulness) is untouched and is in fact demonstrated twice over: a table
+can read as positionally as another and still be materially less useful.
+
+**Claim 6 gains a functional companion from C1+C2, and must not be overstated.** *"Do not
+claim a global map"* stands. C1+C2 add: **two tokens at identical coordinates end 0.1332
+apart with 55% of that separation produced by window history — and the model treats them as
+the same place anyway.** The paper may state that embedding-row distance is not a faithful
+readout of what the model distinguishes. It may **not** state that the rows carry no
+history: they demonstrably do (§60·14).
+
+**Two verdicts the paper would otherwise have printed, both withdrawn:**
+
+| would-be sentence | status |
+|---|---|
+| "The transplanted null table recovers 96.2% of the baseline's accuracy." | **WITHDRAWN.** A raw ratio. 81.0% on share-above-random, and the comparison was confounded by freezing besides — §60·4, §60·13, §13 register. |
+| "Twins end as far apart as a 10 km pair, so a coordinate table cannot produce this." | **WITHDRAWN on a functional test, replicated on two arms.** The swap is null at 0.07–0.23 se against a 3.86–4.13 se ceiling — §60·4, §60·15. |
+
+**One would-be sentence CORRECTED rather than withdrawn:**
+
+| as it would have been written | as it must be written |
+|---|---|
+| "A3's twin distance barely moved during training (0.2266 → 0.2461)." | "Against the unrelated-pair floor, which itself travels 0.2239 → 0.6008, A3's twins converge from 1.012× to 0.410× — exactly where real 10 km pairs land." §60·8 |
+
+---
+
+## §61 — Task 65: standard-split probing, linear-only frame loss, and downstream seeds  [PRE-REGISTERED · METHOD · CORRECTIONS · COMPLETE]
+
+Started 2026-09-29 00:55. Four gaps raised by an external review of the paper preview and by
+a literature check. **Why this reopens a closed record (§60·16's bar):** each block is tied to
+a sentence the draft currently prints and cannot keep without it —
+
+| draft sentence, verbatim | licensing artifact | block |
+|---|---|---|
+| "Every seed destroys 74–76% of the injected frame's global linear R²" / "discards ~75% of the frame" (§60·6 claim 4, §58·4) | `runs/sep29/t65_probe/A2_*`, `runs/sep29/t65_pairwise/A2_*` | A |
+| "The embedding table contains no global map" (§0) — measured on region / blocked holdouts, not the field's random split | `runs/sep29/t65_probe/*.json` | B |
+| "the null's table is ~5.3 points less useful than the model's own" (§60·13/§60·16) — n = 1 per arm | `runs/sep29/t65_armscore_*.json` | C |
+
+**Literature standard adopted here.** Othello-GPT (random 80/20), Gurnee & Tegmark 2024
+(random, 20% test; ridge with λ by CV; one-hidden-layer 256-unit MLP), Godey et al. 2024
+(same split). Region/block holdout is a secondary robustness check in that literature.
+This project's region/blocked measurements stand; this section adds the primary-split numbers.
+
+### 61·0 · Inventory before launch
+
+| asked | on disk at the frozen operating point? | used |
+|---|---|---|
+| additional pair-MLP **null seeds** (hidden 742, parameter-matched) | **NO. Only `t39_d64_pairmlp_seed0` exists.** `t46nw128_pairmlp_seed{0,1,2}` is a *different* null (hidden 128, 659k params, not parameter-matched); `t39b_d64_pairmlp_seed0` trains on a pair-holdout stream. Neither is the same object. | — |
+| transplant / FROZEN-OWN arms at seeds ≠ 0 | **none** (`t62_transplant_*_seed0`, `t64_frozenown_*_seed0` only) | launched |
+| A2 checkpoints, seeds 0–2 | **all three**, `runs/t45pi_transformer_seed{0,1,2}`: `ckpt_*` every 5k from 5k to 60k, plus `emb/` snapshots at 0, 250, 500, 1k, 2k, 5k, 10k, 20k, 40k, 60k. Where both exist they are asserted equal at load. | 14 steps × 3 seeds |
+| S240 checkpoints at 60k and 120k | **yes** (`ckpt_060000.pt`, `ckpt_120000.pt`; exam accuracy in `history.json`) | head-start bound |
+
+**Consequence, stated as the brief requires: because null seeds 1 and 2 do not exist, both
+new TRANSPLANT arms freeze null seed 0's table** (`2553a904815d29f9`, bit-identical to A4's).
+The transplant seeds vary **only the body**; **table-seed variance on the null side stays
+unmeasured**, while the FROZEN-OWN seeds vary table and body together. Block D's
+readability side likewise stays at **n = 1** for the null.
+
+### 61·1 · Block C launch — four arms, assertions confirmed before walking away
+
+`scripts/t65_tables.py` imports `t62_transplant.build` / `t64_frozenown.build` unchanged and
+sets only each source table (same pin device, same `R_SEED` 12345, same witnesses; pin
+collapse error 4.9e−15, R orthonormality 1.0e−15). `scripts/t65_run.sh` = `t64_run.sh` with
+only its `case` block and log dir changed. One arm per host (§13: cores bind, not GPUs).
+Launched 00:55:47 via `scripts/t65_launch.sh`.
+
+| arm | host | frozen table (source) | body seed | `grad_norm` @100 | body grad (1k) | max\|table − source\| (snapshots 0–1k) | config-diff guard |
+|---|---|---|---|---|---|---|---|
+| FROZEN-OWN-s1 | gpusrv09 | `t39_d64_transformer_seed1` embed @60k (`18b37939ccee06c9`) | 1 | **0.7176** | 1.0042 | 1.19e−07 | **2 of 2, PASS** |
+| FROZEN-OWN-s2 | gpusrv10 | `t39_d64_transformer_seed2` embed @60k (`683b6cd71d1cba1a`) | 2 | **1.0816** | 0.8455 | 1.19e−07 | **2 of 2, PASS** |
+| TRANSPLANT-s1 | gpusrv12 | `t39_d64_pairmlp_seed0` (null seed 0) | 1 | **4.0822** | 1.5210 | 9.69e−08 | **2 of 2, PASS** |
+| TRANSPLANT-s2 | gpusrv07 | `t39_d64_pairmlp_seed0` (null seed 0) | 2 | **5.1163** | 2.3689 | 1.04e−07 | **2 of 2, PASS** |
+
+*`grad_norm` is the history field; `grad_norm_mean` does not exist in this schema (§60·2).
+The table residual is 1–4 float32 ULPs, the §60·2 standard (bound 1e−06 + non-accumulation),
+not drift. The two real config-diff entries are `model.embed_init` and `model.embed_pin`.
+Artifact: `runs/sep29/t65_launchcheck.json`.* gpusrv09/12 had no host-local wet cache; the
+canonical `data/cache/wet_50m.sqlite` was copied (md5 `3b218e11…` verified). gpusrv07's
+copy differs in md5 at equal size — it is a value cache whose sqlite pages differ, and it is
+the copy FROZEN-OWN-s0 trained against in Task 64.
+
+**Scorer verified on finished arms before the watcher was trusted (§60·9 pattern).**
+`scripts/t65_armscore.py` (= `t64_armscore.score_arm` with the per-arm source table) on GPU
+through `gpurun` reproduces **FROZEN-OWN-s0 0.8453 / 0.8315** and **A4 transplant-s0
+0.7926 / 0.7866** exactly. On CPU it gives 0.8455 for the former — a device difference of
+0.0002, so every Block C cell is scored on GPU. The two reproductions are kept as the
+seed-0 cells (`runs/sep29/t65_armscore_SMOKE_*.json`), so all six Block C numbers come from
+one scorer. **Detached watcher** `scripts/t65_watch.sh` up 01:12:31 on gpusrv11, PID 1112162,
+**PPID 1, SID 1112162** against the launching shell's 1112145.
+
+### 61·2 · Block E — review items  [COMPLETE]
+
+*Artifacts: `runs/sep29/t65_report.json` (`E1_E2`, `E3`), `runs/sep29/t65_e3.json`. Every
+accuracy is (trained-on = fresh draws from the 8,569 training centres, evaluated-on = the
+frozen `t28_shared` exam, split named per cell).*
+
+**E1 — A2 accuracy: equivalence is NOT established.** Equivalence margin **±1.0 accuracy
+point**, stated in advance. Two one-sided Welch tests (equivalent iff the 90% CI lies inside
+±1.0).
+
+| split | A2 (3 seeds) | baseline (3 seeds) | A2 − baseline | 95% CI (Welch) | 90% CI | TOST p | equivalent at ±1.0? |
+|---|---|---|---|---|---|---|---|
+| seenwin | 0.8227 ± 0.0104 (0.8107 / 0.8275 / 0.8298) | 0.8243 ± 0.0033 | **−0.17 pts** | [−2.49, +2.16] (df 2.39) | [−1.82, +1.49] | 0.149 | **no** |
+| heldwin | 0.8176 ± 0.0120 (0.8040 / 0.8225 / 0.8264) | 0.8146 ± 0.0029 | **+0.30 pts** | [−2.47, +3.07] (df 2.24) | [−1.64, +2.24] | 0.210 | **no** |
+
+**What this licenses in place of "no cost":** *"A2's final accuracy is not distinguishable
+from the baseline's (−0.17 points, 95% CI −2.5 to +2.2, three seeds each); three seeds
+cannot establish equivalence within ±1 point."* The observed difference is small; the
+interval is wide because A2's seed sd is 3× the baseline's (§58·4). "No cost" and "costs
+nothing" are withdrawn as wording — §13 row.
+
+**E2 — the frame-preserved comparison.** The pinned perfect-frame arm (`t46sp`, Task 63's
+"T1 trained": a correct global linear frame pinned into 3 of 64 dims, f = 0.90, the rest
+free), beside A2 (same frame injected, free) and the baseline:
+
+| arm | frame | seenwin | heldwin |
+|---|---|---|---|
+| baseline `t39_d64` | none injected | 0.8243 ± 0.0033 | 0.8146 ± 0.0029 |
+| A2 `t45pi` | injected, **free** — linear R² 0.900 → 0.227 | 0.8227 ± 0.0104 | 0.8176 ± 0.0120 |
+| **pinned T1 `t46sp`** | injected, **kept** (pinned all 60k) | **0.8131 ± 0.0183** (0.7924 / 0.8195 / 0.8274) | **0.8049 ± 0.0109** (0.7924 / 0.8126 / 0.8098) |
+
+Pinned − baseline: −1.12 pts seenwin, 95% CI [−5.49, +3.25]; −0.97 heldwin [−3.47, +1.53].
+**Keeping the map buys nothing measurable, and the point estimate is below the arm that lets
+it go** — at three seeds with a wide interval, so "keeping the frame costs accuracy" is not
+licensed either.
+
+**E3 — ordinary error metrics for the baseline** (3 seeds, mean ± sd; recomputed from the
+checkpoints by `scripts/t65_e3.py`, which reproduces each seed's adversarial accuracy to 4
+decimals; natural-log labels):
+
+| metric | seenwin | heldwin |
+|---|---|---|
+| log-distance MAE | 0.0658 ± 0.0004 | 0.0657 ± 0.0006 |
+| **median** multiplicative error, exp(median\|Δlog\|) | **×1.041** (4.1%) | ×1.041 |
+| **mean** multiplicative error, mean(exp\|Δlog\|) *(new)* | **×1.074** (7.4%) | ×1.074 |
+| Spearman ρ over destinations (per example, source excluded, averaged) | 0.9770 ± 0.0003 (median 0.9913–0.9916) | 0.9767 ± 0.0004 |
+| overall (non-adversarial) triplet accuracy | 0.9844 ± 0.0001 | 0.9841 ± 0.0005 |
+| adversarial triplet accuracy | 0.8243 ± 0.0033 | 0.8146 ± 0.0029 |
+| km MAE | 173.4 ± 1.2 | 175.7 ± 1.2 |
+
+*§47j's "×1.068" is exp(mean |Δlog|), a different statistic from the mean multiplicative
+error ×1.074; quote them by name.*
+
+**E4 — the route-recovery ceiling (§49 e5), in one paragraph.** A city v is scored as on the
+s→t route when its relative detour (d(s,v) + d(v,t) − d(s,t)) / d(s,t) is at most ε; the
+headline uses **ε = 0.005 (0.5%)**. "Truth" is the single predecessor chain Dijkstra returned
+for that window. Run on the ground-truth distances themselves, every on-path city has detour
+exactly 0, so recall is 1.000 — but precision is only **0.614**, because 39% of the
+survivors are **near-ties**: cities just off the chosen path whose detour is under 0.5%.
+On a capped k-NN graph over a dense 9,521-city vocabulary an
+alternative route through a neighbouring city is routinely within half a percent of the
+optimum, and where two routes tie exactly Dijkstra keeps only one. The shortest path is not
+unique at that tolerance, so 0.614 is the ceiling of the procedure, not an error in the
+labels. The model's 0.410 (3-seed 0.4251 ± 0.0036) is therefore 67–69% of what perfect
+distances achieve, and the ceiling falls as ε widens (0.411 at ε = 0.02, 0.232 at 0.08).
+
+### 61·3 · Block B — the representational table under the field's standard split  [COMPLETE · PRIMARY REPRESENTATIONAL RESULT]
+
+*Provenance, every cell: (trained-on = per-row column below; evaluated-on = true xyz of
+the 9,521 vocabulary cities, **random 80/20 city split**, split seeds **0–4**, 7,617 fit /
+1,904 held out; no region or blocked holdout anywhere). Readers: **linear** = ridge,
+λ by 5-fold CV on the training cities over logspace(−3, 5, 33); **MLP** = one hidden layer
+of 256 ReLU (17,411 parameters against 22,851 training targets), Adam, L2 chosen by 3-fold
+CV on the training cities from {1e−4 … 3}, early stopping on a 10% slice of the training
+cities. Inputs standardised on the training cities. Harness `scripts/t65_probe.py`;
+artifacts `runs/sep29/t65_probe/<subject>.json` (every cell, λ, L2, n_iter, train R²).
+Held-out cities sit a median **28–32 km** from their nearest training city (per split:
+29.6 / 28.6 / 30.1 / 28.5 / 31.7).*
+
+**Why the MLP is tuned.** Measured at build on model seed 0: held-out MLP R² moves
+0.66 → 0.75 across L2 1e−4 → 0.1, so a fixed L2 would under- or over-read; and **without
+early stopping the same MLP memorises random rows** (train R² 0.81, held-out −1.40). The
+tuned MLP reads every no-position control at ≤ 0 held-out (bottom rows), so it is not
+manufacturing position.
+
+| subject | trained-on | linear held-out R² | ρ | median km | train R² | **MLP held-out R²** | ρ | **median km** | train R² | in-sample linear / MLP / §47i-recipe MLP (km) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| model seed 0 | t28 stream, 60k | +0.2070 ± 0.0078 | 0.466 | 4,076 | 0.229 | **+0.6936 ± 0.0097** | 0.830 | **1,739** | 0.776 | +0.226 / +0.918 / +0.970 (408) |
+| model seed 1 | 〃 | +0.1815 ± 0.0110 | 0.416 | 4,255 | 0.209 | **+0.7223 ± 0.0092** | 0.847 | **1,554** | 0.794 | +0.205 / +0.911 / +0.971 (416) |
+| model seed 2 | 〃 | +0.2253 ± 0.0046 | 0.476 | 4,007 | 0.240 | **+0.7161 ± 0.0089** | 0.843 | **1,550** | 0.785 | +0.239 / +0.911 / +0.976 (331) |
+| **model, 3 seeds** | | **+0.205 (seed sd 0.022)** | | **4,112** | | **+0.711 (seed sd 0.015)** | | **1,614 ± 108** | | |
+| pair-MLP null seed 0 *(= TRANSPLANT source, sha `2553a904…`)* | t28 stream, set-blind | +0.1955 ± 0.0142 | 0.451 | 4,279 | 0.217 | **+0.8111 ± 0.0206** | 0.897 | **1,140** | 0.902 | +0.214 / +0.937 / +0.953 (531) |
+| A2 seed 0 @60k | prior-injected, free | +0.8568 ± 0.0021 | 0.915 | 1,123 | 0.861 | +0.9739 ± 0.0013 | 0.983 | 373 | 0.988 | +0.860 / +0.989 / +0.996 (149) |
+| A2 seed 1 @60k | 〃 | +0.8450 ± 0.0048 | 0.910 | 1,146 | 0.853 | +0.9703 ± 0.0018 | 0.981 | 390 | 0.987 | +0.851 / +0.987 / +0.997 (129) |
+| A2 seed 2 @60k | 〃 | +0.8647 ± 0.0038 | 0.919 | 1,146 | 0.870 | +0.9743 ± 0.0026 | 0.983 | 365 | 0.987 | +0.869 / +0.987 / +0.997 (120) |
+| T1 trained (`t46sp`) | frame pinned 3/64 | +1.0000 | 1.000 | 0 | 1.000 | +1.0000 | 1.000 | 13 | 1.000 | +1.000 / +1.000 / +1.000 (60) |
+| T3-50 trained | per-chart frame pinned | +0.3176 ± 0.0098 *(4 splits; split 3 void)* | 0.542 | 3,793 | 0.338 | +0.9704 ± 0.0015 | 0.978 | 399 | 0.990 | +0.336 / +0.991 / +0.998 (113) |
+| NLPIN-b trained | curved frame pinned | +0.6259 ± 0.0042 | 0.764 | 2,280 | 0.633 | +0.9709 ± 0.0025 | 0.979 | 372 | 0.990 | +0.632 / +0.990 / +0.997 (128) |
+| T6-perm trained | shuffled T1, 3/64 pinned | +0.3108 ± 0.0146 | 0.575 | 3,549 | 0.331 | +0.8503 ± 0.0038 | 0.911 | 1,102 | 0.946 | +0.328 / +0.943 / +0.980 (375) |
+| T1 synthetic | not trained | +1.0000 | 1.000 | 0 | 1.000 | +1.0000 | 1.000 | 16 | 1.000 | +1.000 / +1.000 / +1.000 (30) |
+| T3 charts synthetic | not trained | +0.2881 ± 0.0040 | 0.511 | 3,607 | 0.293 | +0.9656 ± 0.0103 | 0.978 | 179 | 0.971 | +0.292 / +0.972 / +0.990 (159) |
+| T6-frozen trained | random table frozen 64/64 | −0.0015 ± 0.0009 | −0.002 | 5,608 | 0.001 | −0.0083 ± 0.0056 | 0.040 | 5,472 | 0.082 | +0.001 / +0.059 / +0.051 |
+| untrained | not trained | −0.0014 ± 0.0009 | 0.000 | 5,618 | 0.001 | −0.0180 ± 0.0031 | −0.007 | 5,594 | 0.077 | +0.001 / +0.046 / +0.052 |
+| random rows (norms matched to model s0) | not trained | −0.0015 ± 0.0009 | −0.002 | 5,608 | 0.001 | −0.0107 ± 0.0054 | 0.034 | 5,493 | 0.084 | +0.001 / +0.060 / +0.051 |
+| model s0, rows shuffled across cities | — | −0.0014 ± 0.0011 | 0.004 | 5,602 | 0.001 | −0.0045 ± 0.0014 | 0.011 | 5,597 | 0.009 | +0.001 / +0.011 / +0.033 |
+
+*FROZEN-OWN-s0/s1/s2's source tables are the model seed 0/1/2 rows byte for byte (sha
+`d7eba043…`, `18b37939…`, `683b6cd7…`, asserted in `t65_report.py`), so they are not
+scored twice. Void cells: **1 of 216** (T3-50 linear split 3: held-out beat train by 0.022 on
+a closed-form ridge fit; voided by rule, the row averages 4 splits). λ at a grid edge only
+for T1 (minimum — an exact linear frame) and the four no-position controls (maximum); MLP L2
+at the grid edge only for the four controls. Every trained subject's hyperparameters are
+interior. In-sample columns: fitted and scored on all 9,521; "§47i-recipe" is
+`swm.probes._MLP_KW` (128×128), the reader §47i used, and it reproduces §47i (model seed 0
++0.970 / 408 km here against §47i's +0.9646 / 514 km).*
+
+**What the standard split changes.**
+
+1. **The model's table holds nonlinearly decodable position that generalises to held-out
+   cities — but far less of it than §47i's in-sample figure suggested.** Held-out MLP R²
+   **+0.711 ± 0.015 (median error 1,614 km)** against §47i's in-sample **+0.971**
+   (364–514 km). The in-sample number was not a held-out number, and the gap is the MLP's
+   fit to the 7,617 cities it was trained on (train R² 0.78–0.79 held against 0.69–0.72
+   held out with tuned L2; 0.91–0.98 in-sample at lower L2). **§47i's "+0.971" must not be
+   quoted as the table's positional content** — §13 row.
+2. **Linearly, the table holds little position: +0.205 held-out (4,112 km)**, matching
+   §47i's in-sample +0.225. The linear reading is robust to the split; the nonlinear one is
+   not.
+3. **The pair-MLP null reads MORE than the model on the field's standard MLP probe:
+   +0.811 (1,140 km) against +0.711 ± 0.015 (1,614 km)** — 6.7 model-seed sd above, with the
+   linear readings level (+0.196 vs +0.205). §59l claim 3 (positionality is a by-product,
+   not diagnostic) now holds on the literature's own primary instrument. *Null n = 1.*
+4. **The ladder orders sensibly and the controls are clean.** T1 1.000 / 13 km;
+   T3-50, NLPIN-b and A2 ~0.97 / 365–400 km; T6-perm 0.850 / 1,102 km; model 0.711 /
+   1,614 km; every no-position table ≤ 0. The trained model sits **below T6-perm**, whose
+   61 free dims are trained around a city-shuffled frame (consistent with the §13 note that
+   T6-perm's free dims out-learn the model).
+
+**One-line answer for the paper:** *under a random 80/20 city split, a linear probe
+recovers R² 0.21 of true position from the trained embedding table and a one-hidden-layer
+MLP recovers 0.71 (median error ~1,600 km, three seeds, five splits); a parameter-matched
+set-blind control's table reads 0.20 and 0.81.*
+
+### 61·4 · Block A — the A2 "frame loss" was a VARIANCE-SHARE statistic, not a loss  [COMPLETE · RETRACTION]
+
+*Provenance: tables `runs/t45pi_transformer_seed{0,1,2}` at 14 steps (0, 250, 500, 1k, 2k,
+5k, 10k, 15k, 20k, 25k, 30k, 40k, 50k, 60k; emb snapshots, else the 5k-grid checkpoints,
+asserted equal where both exist). Probes: §61·3's harness (evaluated-on: true xyz, random
+80/20, 5 split seeds). Pairwise: Task 63's bilinear readout unchanged
+(`scripts/t65_pairwise.py`, evaluated-on: t28_heldwin exam pairs, split seed 63), which
+reproduces model seed 0's +0.6289 / +0.6142 exactly. Artifacts `runs/sep29/t65_probe/A2_*`,
+`runs/sep29/t65_pairwise/A2_*`, figure `runs/sep29/t65_blockA.png`.*
+
+![Block A](runs/sep29/t65_blockA.png)
+
+| step | §58·4 statistic (xyz → table, share of table variance) | linear held-out R² (table → xyz) | MLP held-out R² | MLP median km | pairwise pair / city R² |
+|---|---|---|---|---|---|
+| 0 | 0.900 | +0.994 | +0.995 | 267 | +0.340 / +0.331 |
+| 1,000 | — | +0.979 | +0.994 | 233 | +0.692 / +0.670 |
+| 5,000 | 0.475 / 0.504 / 0.482 | +0.944 | +0.989 | 249 | +0.744 / +0.730 |
+| 20,000 | 0.258 / 0.285 / 0.265 | +0.878 | +0.976 | 371 | +0.737 / +0.723 |
+| 60,000 | **0.215 / 0.238 / 0.228** | **+0.855** [0.845, 0.865] | **+0.973** [0.970, 0.974] | **376** [365, 390] | **+0.742 / +0.723** |
+| *references* | | *model +0.205* | *model +0.711; T3-50 +0.970* | *T1 13 · T3-50 399 · model 1,614* | *T1 0.774 · NLPIN-b 0.807 · model 0.629 · T6-frozen −0.003* |
+
+*(3-seed means; brackets are the seed range. Full 14-step grid in `t65_report.json`
+`blockA_agg`.)*
+
+**The decomposition that settles it.** §58·4's number is `t62_a2_backfill.lin_r2`: R² of a
+linear map **from true xyz to the 64-d table**, pooled over dims — the share of the table's
+variance that lies on the frame. Split into its parts (`frames.unit_rms` coordinates, per
+row):
+
+| seed | frame variance, step 0 → 60k | off-frame variance, step 0 → 60k | share (§58·4) |
+|---|---|---|---|
+| 0 | 0.02300 → **0.03466 (+51%)** | 0.00255 → 0.12640 (**×50**) | 0.900 → 0.215 |
+| 1 | 0.02300 → **0.03879 (+69%)** | 0.00255 → 0.12424 (**×49**) | 0.900 → 0.238 |
+| 2 | 0.02300 → **0.03726 (+62%)** | 0.00255 → 0.12623 (**×50**) | 0.900 → 0.228 |
+
+**Nothing was destroyed. The injected frame GREW in absolute terms; training added about
+fifty times as much variance outside it, and the share fell because its denominator
+grew.** Read in the decoding direction — the direction every probe in this project and in
+the literature uses — held-out linear decodability of true position goes **0.994 → 0.855
+(−14%)**, and the MLP **0.995 → 0.973** (267 → 376 km, the T3-50 level). The A2 table at 60k
+is **4.2× more linearly readable than the normal model's** (+0.855 vs +0.205).
+
+**The pre-registered branches.** Branch 1 ("linear falls, MLP stays near T1/T3 → bent") has
+a false premise: linear readability does not fall materially. Branch 2 ("MLP rises to the
+model's level and pairwise falls to ~0.63 → lost") does not fire: MLP error is 376 km
+against the model's 1,614, pairwise +0.742 against 0.629. **Branch 3, fraction retained on
+each reader:** linear decodability **86%** of its step-0 value (0.855 / 0.994); MLP R² **98%**;
+MLP km on the step-0 ↔ model scale **92%** ((1,614 − 376) / (1,614 − 267)); pairwise
+**+0.742 — 78% of the way from the model (0.629) to T1-trained (0.774)**, having *risen*
+from +0.340 at step 0 (the bare injected frame is not a good log-travel code for this
+reader; the trained table is). **But the finding is not "partially retained": it is that
+the "loss" was never a loss.** The frame was kept and supplemented.
+
+**⚠ The brief's mandated replacement sentence cannot be written.** It asked that the claim
+be rewritten, whatever fired, as *"linear coordinate decodability fell 74–76%."* **That
+is false as measured**: linear decodability fell 14%. The quantity that fell 74–76% is the
+frame's share of table variance. The sentence the record licenses:
+
+> *"Initialised with a correct global frame and left free, the table keeps it — held-out
+> linear decodability of true position falls only from 0.994 to 0.855, and the frame's
+> absolute variance grows by half — while training adds roughly fifty times as much
+> variance in other directions, so the frame's share of the table falls from 0.90 to 0.23.
+> Final accuracy is not distinguishable from the baseline's (§61·2 E1)."*
+
+"Discarded", "destroyed", "lets it go" and "74–76% of the frame" are **withdrawn** as
+descriptions of A2 (§13 row). **Consequence for §59l claim 4** ("a correct global frame is
+unrewarded, not merely unreached — accuracy RISES as the frame decays"): the frame does not
+decay, so the "rises as it decays" crossing is gone. What survives is weaker and is what
+E1/E2 license: *injecting a correct frame (A2) or pinning one (T1-trained) does not
+measurably raise accuracy above the baseline at three seeds.* **Not re-derived here and
+flagged:** §37's registration decay for the same arm is on the `four_fit_one`
+fixed-subspace index, whose response to added off-frame variance has never been tested;
+it should not be cited for "the frame is lost" until it is.
+
+### 61·5 · Block C — downstream seeds, and the head-start bound  [COMPLETE]
+
+*Provenance: (trained-on = fresh draws from the 8,569 TRAINING centres; evaluated-on = the
+frozen `t28_shared` exam). All six arms scored by one scorer on GPU
+(`t65_armscore.py` = `t64_armscore.score_arm`); seed-0 cells are the verified reproductions.
+The detached watcher fired at **04:23:02** (FROZEN-OWN-s1), **05:33:43** (FROZEN-OWN-s2),
+**05:34:23** (TRANSPLANT-s1), **06:30:03** (TRANSPLANT-s2), every scorer EXIT=0, and exited
+cleanly at 06:35:13 on 2026-09-29 — after the launching session had stopped. Artifacts
+`runs/sep29/t65_armscore_*.json`, `runs/sep29/t65_report.json` (`blockC`, `blockC_stats`).*
+
+**Assertions, every arm, before any number.** Table frozen to float32 precision at **all 12
+snapshots** (max residual 1.64e−07 FROZEN-OWN, 1.79e−07 TRANSPLANT; bound 1e−06,
+not accumulating); matches its source checkpoint (max |diff| 8.9e−08–1.19e−07); body
+gradients non-zero throughout (minimum 0.108–0.123); `grad_norm` @100 non-zero (§61·1);
+config-diff 2 of 2 PASS. All 52 new checkpoints are newer than the 00:55:47 launch.
+TRANSPLANT-s2 (gpusrv07) ran at 47.3% generation stall and FROZEN-OWN-s1 at 14.9%: their
+wall-clock is not quotable (§58·16), their data and weights are unaffected.
+
+| arm | seed 0 | seed 1 | seed 2 | mean ± sd |
+|---|---|---|---|---|
+| TRANSPLANT (null seed 0's table, frozen) — seenwin | 0.7926 | 0.8045 | 0.7899 | **0.7956 ± 0.0078** |
+| TRANSPLANT — heldwin | 0.7866 | 0.7904 | 0.7844 | **0.7871 ± 0.0030** |
+| FROZEN-OWN (model's own seed-k table, frozen) — seenwin | 0.8453 | 0.8378 | 0.8331 | **0.8388 ± 0.0061** |
+| FROZEN-OWN — heldwin | 0.8315 | 0.8290 | 0.8205 | **0.8270 ± 0.0058** |
+
+| split | gap FROZEN-OWN − TRANSPLANT | 95% CI (Welch) | df | p | normalised accuracy gain of TRANSPLANT |
+|---|---|---|---|---|---|
+| seenwin | **+4.31 pts** | **[+2.69, +5.93]** | 3.80 | 0.002 | **76.3%** = (0.7956 − 0.6572) / (0.8388 − 0.6572) |
+| heldwin | **+3.98 pts** | **[+2.79, +5.18]** | 3.01 | 0.002 | **75.7%** (floor 0.6632) |
+
+**Pre-registered verdict: the CI excludes zero on both splits → the dissociation HOLDS at
+three seeds.** Its size is **4.3 points seenwin (95% CI 2.7–5.9)**, smaller than the one-seed
+5.3 (seed 0 of FROZEN-OWN was the highest of the three). *Scope, stated:* the three
+TRANSPLANT seeds share one null table (no other parameter-matched null exists), so this is
+body-seed variance on the null side and table-plus-body variance on the model side.
+"Normalised accuracy gain" is a share of accuracy above the random-table floor, not a
+fraction of information.
+
+**The head start — what 60k extra steps buy, beside the freezing bonus.** FROZEN-OWN's table
+had 60k steps of co-training before its fresh body trained 60k more.
+
+| comparison | seeds | seenwin | heldwin |
+|---|---|---|---|
+| S240 (240k schedule), read at 60k → 120k *(mid-schedule, lr 2.6e−4 → 1.5e−4; `history.json` exam evals)* | 1 | 0.8264 → 0.8604 = **+3.40 pts** | 0.8082 → 0.8487 = **+4.05 pts** |
+| annealed 120k schedule (`t50_S`) − annealed 60k baseline (`t39_d64`) | 3 vs 3 | **+3.92 pts** [+2.49, +5.34] | **+3.77 pts** [+2.57, +4.97] |
+| **"freezing bonus"** (FROZEN-OWN − baseline), now 3 vs 3 | 3 vs 3 | **+1.44 pts** [+0.18, +2.71], p 0.036 | **+1.24 pts** [+0.03, +2.44], p 0.047 |
+
+*Reported side by side; no cause is asserted.* At three seeds the bonus shrinks from the
+one-seed 2.10 to **1.44**, and what 60k extra steps buy at this width (3.4–3.9 points) is more
+than twice that, so **the head start alone is large enough to account for the whole bonus**;
+the design cannot separate freezing from head start. §60·13's decomposition becomes, at three
+seeds: total transplant gap vs baseline **2.87** (0.8243 − 0.7956); freezing plus head start,
+confounded, **−1.44**; table identity **+4.31**. (§58's table quotes S240 @60k as 0.8263; the
+artifact value is 0.82641.)
+
+### 61·6 · Housekeeping and the standing requirements  [COMPLETE]
+
+* (trained-on, evaluated-on) on every cell: §61·2–§61·5 headers and every JSON.
+* `grad_norm` @100 non-zero on all four arms before any number (§61·1); tables frozen to
+  float32 precision at every snapshot, body gradients non-zero (§61·5); config-diff 2/2 PASS.
+* Training R² reported on every probe cell; **1 of 216 Block B cells void** (T3-50 linear,
+  split 3), none in Block A; pairwise fit R² reported per table. Split seeds 0–4 (probes) /
+  63 (pairwise); λ and MLP L2 per cell in the JSON.
+* `stage_check.py` (Task 65 stages registered this task): **every t65 stage OK, no HOLLOW**;
+  one STALE (`t57 B pinned_seed0`), pre-existing, §58·12, read by nothing here.
+* Artifacts only; `check_runs.py` never invoked.
+* Workers and memory: at start gpusrv11 load 1.05, 3 GB used; peak 36 probe workers
+  (gpusrv11) + 5 pairwise workers (gpusrv10, 95–134 GB) beside the four arms. At end
+  **0 task processes on gpusrv07/09/10/11/12**, 1–3 GB used per host.
+* Detached watcher fired four times (times above) and exited on its own.
+
+### 61·7 · Verdicts
+
+1. **Is the A2 frame loss linear-only?** **There was no loss.** §58·4's 74–76% measures the
+   frame's share of table variance; the frame grew and held-out linear decodability fell only
+   0.994 → 0.855 (MLP 0.973, 376 km; pairwise +0.742). §61·4.
+2. **Standard random split:** model linear +0.205 / MLP **+0.711 ± 0.015** (1,614 km);
+   null +0.196 / **+0.811** (1,140 km); T1 1.000; T3-50, NLPIN-b, A2 ≈ 0.97; every
+   no-position control ≤ 0. §61·3.
+3. **Does the dissociation hold at three seeds?** **Yes: +4.31 points seenwin, 95% CI
+   [+2.69, +5.93]** (heldwin +3.98 [+2.79, +5.18]) — smaller than the one-seed 5.3. §61·5.
+4. **How much of the freezing bonus is head start?** Possibly all of it: the bonus is **+1.44**
+   at three seeds, and 60k extra steps buy **+3.4 to +3.9**. Not separable here. §61·5.
+5. **What the review items change:** "no cost" → "not distinguishable, equivalence within ±1
+   point not established"; the frame-kept arm does no better (0.8131); "no global map" →
+   "no linearly readable global map"; 96.2% / 80.3% → 81.0% (and 76.3% at three seeds on the
+   brief's FROZEN-OWN-normalised metric); "cost of freezing" → "freezing plus head start,
+   confounded"; "just interpolation" → the 31 km fact without the dismissal. §61·2, §13.
+
+## ⛔ EXPERIMENTATION IS CLOSED AS OF TASK 65 (2026-09-29) — re-dated from Task 64 (2026-09-25)
+
+*Task 65 reopened the record against three named draft sentences (§61 header) and closed it
+on 2026-09-29 at 06:35, when the detached watcher scored the last Block C arm. No further run
+is queued. The Task 64 text below stands, except where §61 supersedes it.*
+
+**No further training run or measurement is to be launched for this project.** The write-up
+begins from the record as it stands.
+
+**The bar for reopening, stated so it cannot be met casually:** any further run requires a
+**named sentence in the draft** that cannot be written without it — quoted verbatim, with
+the artifact that would license it identified in advance, and the pre-registered branches
+written down before the run starts. "Checking", "confirming", "one more seed", and
+"strengthening" do not qualify. §15's never-built list and §13's register are the standing
+record of what was not done and why; neither is a to-do list.
+
+**Final compute state.** Three hosts used: gpusrv07 (FROZEN-OWN), gpusrv10 (TWIN-INIT),
+gpusrv11 (detached watcher + CPU scoring). **Orphan sweep at close: 0 training processes on
+all five hosts** (gpusrv07/09/10/11/12). `stage_check.py`: **no HOLLOW stage**; one STALE
+(`t57 B pinned_seed0`), pre-existing, documented at §58·12, not read by any Task 64 block.
+**All 26 checkpoints across both arms are newer than the 01:04 launch.** Artifacts only;
+`check_runs.py` never invoked.
+
+**The detached watcher did the work the session could not.** It fired at **05:43:54**
+(TWIN-INIT C1, EXIT=0), **05:49:17** (TWIN-INIT C2, EXIT=0) and **06:40:19** (FROZEN-OWN
+Block B, EXIT=0), then exited cleanly at 06:42:32 — **after the launching session had
+ended**. §13's Task 58 row records the same pattern at ~20 h. Scoring a multi-hour arm
+through a `setsid` poll-loop, with each scorer smoke-tested against a finished arm
+beforehand (§60·9), is the pattern that made this task's last three blocks land at all.
+
+**Files.** `scripts/t64_frozenown.py`, `t64_twininit.py`, `t64_run.sh`, `t64_launch.sh`,
+`t64_armscore.py`, `t64_twinscore.py`, `t64_swaptest.py`, `t64_watch.sh`. Artifacts under
+`runs/sep25/`: `t64_armscore.json` (Block B), `t64_twinscore.json` (C1),
+`t64_swaptest_t62_dup_transformer_seed0.json` and
+`t64_swaptest_t64_twininit_transformer_seed0.json` (C2, both arms), plus the two smoke-test
+references (`t64_armscore_A4_reference.json`, `t64_twinscore_A3_reference.json`) kept
+because each doubles as the comparison baseline. Block A read
+`runs/sep15/t62_a2_backfill.json`; A1's pool size read `runs/sep15/t62_winf_exam.json`.

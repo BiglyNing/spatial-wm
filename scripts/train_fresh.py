@@ -170,6 +170,17 @@ def main(argv=None) -> int:
                         "optimizer step; the orthogonal complement trains freely. "
                         "Task 46 Arm 1. The second of the two config entries that arm "
                         "changes.")
+    p.add_argument("--city-frame", default=None,
+                   help="override the frozen vocabulary parquet (filename under "
+                        "data/cache). Task 62 A3 is the only arm that may use this: it "
+                        "inserts duplicate-coordinate tokens, so V changes and the "
+                        "window-scale table must change with it. Requires "
+                        "--window-scales-tag, because a frame and a scale table that "
+                        "disagree is exactly the silent failure this pair exists to "
+                        "prevent.")
+    p.add_argument("--window-scales-tag", default="pop50k",
+                   help="stem tag for the precomputed window-scale table, i.e. "
+                        "runs/aug21/win_<tag>_r<radius>_c4.*.npy")
     p.add_argument("--pairmlp-hidden", type=int, default=None,
                    help="force the pair-MLP null's hidden width instead of deriving it "
                         "from the transformer's parameter budget (742). Task 46 Arm 2 "
@@ -180,6 +191,12 @@ def main(argv=None) -> int:
     p.add_argument("--emb-snapshots", default=None,
                    help="comma-separated steps at which to save the embedding table to "
                         "run_dir/emb/. Instrumentation: deliberately not a config field")
+    p.add_argument("--dry-run", action="store_true",
+                   help="build the config and print the machine diff against "
+                        "--from-config, then exit without training. Task 48 uses this "
+                        "to prove every arm of a sweep differs from its baseline in "
+                        "exactly the one intended entry BEFORE committing GPU-days to "
+                        "it, rather than discovering a second entry afterwards.")
     p.add_argument("--config-diff-max", type=int, default=1,
                    help="refuse to train if the config diff against --from-config has "
                         "more than this many real entries")
@@ -237,7 +254,15 @@ def main(argv=None) -> int:
                     detour_tau=1.3, min_reach_frac=0.5)
 
     import pandas as pd
-    cities = CACHE / FRAME
+    frame_name = args.city_frame or FRAME
+    if (args.city_frame is not None) == (args.window_scales_tag == "pop50k"):
+        raise SystemExit(
+            "--city-frame and --window-scales-tag must be given together: a changed "
+            "vocabulary needs its own precomputed window-scale table, and reusing "
+            "pop50k's would misalign every cap in the corpus silently.")
+    cities = CACHE / frame_name
+    if not cities.exists():
+        raise SystemExit(f"city frame {cities} does not exist")
     V = len(pd.read_parquet(cities, columns=["lat"]))
     train_c, held_c = split_centres(V, args.holdout_frac, seed=args.centre_split_seed)
     print(f"V={V:,}  train centres {len(train_c):,}  held-out {len(held_c):,}")
@@ -245,12 +270,32 @@ def main(argv=None) -> int:
         from swm.stream import _sha_of
         got = _sha_of(train_c)
         if (len(train_c) != args._want_n_centres or got != args._want_centres_sha):
-            raise SystemExit(
-                f"inherited config expects {args._want_n_centres:,} training centres "
-                f"with sha {args._want_centres_sha}, this build produced "
-                f"{len(train_c):,} with sha {got}. The centre split is not "
-                f"reproducing; refusing to train an arm that is not comparable.")
-        print(f"  centre split reproduces inherited run exactly (sha {got})")
+            # A CHANGED VOCABULARY changes the centre split by construction -- V is the
+            # split's domain. That is the one legitimate way this assertion can fail, and
+            # it is only legitimate when the frame change was asked for explicitly. The
+            # arm is then NOT exam-comparable to the inherited baseline, so it must also
+            # own its eval sets: --shared-run has to name a family of its own, or the
+            # arm would be scored on an exam drawn over a different vocabulary.
+            if args.city_frame is None:
+                raise SystemExit(
+                    f"inherited config expects {args._want_n_centres:,} training centres "
+                    f"with sha {args._want_centres_sha}, this build produced "
+                    f"{len(train_c):,} with sha {got}. The centre split is not "
+                    f"reproducing; refusing to train an arm that is not comparable.")
+            if (args.shared_run or args.run) == inherited.get(
+                    "stream", {}).get("shared_run", "t28") or (
+                    args.shared_run or args.run) == "t28":
+                raise SystemExit(
+                    "--city-frame changes V, so this arm cannot share t28's exam. "
+                    "Give it its own --shared-run.")
+            print(f"  centre split DIFFERS from the inherited run by construction "
+                  f"({args._want_n_centres:,} sha {args._want_centres_sha} -> "
+                  f"{len(train_c):,} sha {got}): --city-frame changed the vocabulary. "
+                  f"This arm is scored on its OWN exam "
+                  f"(--shared-run {args.shared_run or args.run}) and its accuracy is "
+                  f"NOT directly comparable to the baseline's.")
+        else:
+            print(f"  centre split reproduces inherited run exactly (sha {got})")
 
     holdout = (PairHoldout(V, args.pair_holdout_frac, args.pair_holdout_seed)
                if args.pair_holdout_frac > 0 else None)
@@ -281,7 +326,8 @@ def main(argv=None) -> int:
         aux_edges_path=str(AUXDIR/"t43_globaledges.npz"),
         aux_dist_path=str(AUXDIR/"t43_globalD.npy"),
         aux_region_path=str(AUXDIR/"t43_region.npz"),
-        window_scales_stem=str(RUNS/"aug21"/f"win_pop50k_r{args.radius:.0f}_c4"),
+        window_scales_stem=str(RUNS/"aug21" /
+                               f"win_{args.window_scales_tag}_r{args.radius:.0f}_c4"),
         pair_holdout=holdout.as_dict() if holdout else None,
         batch_size=args.batch_size, n_max=args.n, seed=args.seed,
         n_workers=args.workers)
@@ -363,7 +409,7 @@ def main(argv=None) -> int:
             _idx = _CI.load(cities)
             _w = _WM.load_or_build(RAW, CACHE, "50m")
             save_packed(shard, eval_sets[name], {
-                "city_index": FRAME, "n_cities": V,
+                "city_index": frame_name, "n_cities": V,
                 "city_index_sha256": _idx.hash(), "water_sha256": _w.hash,
                 "edge_rules": rules.as_dict(), "gen_config": cfg.as_dict(),
                 "regime": "fresh_per_batch_frozen_eval", "centres": name})
@@ -395,6 +441,15 @@ def main(argv=None) -> int:
                 f"its baseline in more than the one intended setting is not the "
                 f"ablation it claims to be.")
 
+    if args.dry_run:
+        if inherited is None:
+            print("dry run: no --from-config given, so there is no diff to check")
+        else:
+            print(f"dry run: config diff checked ({len(real)} real "
+                  f"entr{'y' if len(real) == 1 else 'ies'}, limit "
+                  f"{args.config_diff_max}). Not training.")
+        return 0
+
     run_dir = RUNS / f"{args.run}_{args.arch}_seed{args.seed}"
     device = args.device if torch.cuda.is_available() else "cpu"
     if device == "cpu":
@@ -408,7 +463,7 @@ def main(argv=None) -> int:
     lock_ctx.__enter__()
     try:
         return _train_and_score(args, spec, mcfg, tcfg, run_dir, device, eval_sets,
-                                y_mean, y_std, triplets, rules, cfg, FRAME, V, aux)
+                                y_mean, y_std, triplets, rules, cfg, frame_name, V, aux)
     finally:
         lock_ctx.__exit__(None, None, None)
 

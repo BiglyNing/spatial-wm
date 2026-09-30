@@ -85,24 +85,49 @@ def table_names(sig) -> list[str]:
 # world
 # --------------------------------------------------------------------------
 
-def load_world():
+# Task 48: the ladder is a DIFFERENT INSTRUMENT at every width. R is (d, 3), so every
+# synthetic table is built in d dimensions, and T6 matches row norms to that width's
+# trained table. `d` therefore has to be a parameter, not the literal 64 this was written
+# with. The default stays 64 and the d=64 path is bit-identical to Task 45 Stage 0 --
+# that identity is Task 48's G2 gate and is checked against runs/aug29/t45_s0 on disk.
+D_DEFAULT = 64
+
+# Row-norm reference for T6 at each width: T6 is "isotropic noise matched row-for-row to
+# the trained table at the SAME width". At widths other than 64 that checkpoint does not
+# exist until the Task 48 sweep lands, so T6 is deferred rather than matched to the wrong
+# width's norms.
+T6_REF_RUN = {64: "t39_d64_transformer_seed0"}
+
+
+def t6_ref_run(d: int) -> str:
+    return T6_REF_RUN.get(d, f"t48_d{d}_transformer_seed0")
+
+
+def load_world(d: int = D_DEFAULT):
     idx = CityIndex.load(CACHE / FRAME)
     region = np.load(REGION_FILE)["region"].astype(int)
     xyz = idx.xyz
     X, km_per_unit = F.unit_rms(xyz)
-    R = F.random_R(64, 3, R_SEED)
+    R = F.random_R(d, 3, R_SEED)
     return idx, region, xyz, X, km_per_unit, R
 
 
-def real_table(name: str, n_cities: int) -> tuple[np.ndarray, str, object]:
-    """The d64 embedding table of a checkpoint, or a fresh untrained one."""
+def real_table(name: str, n_cities: int,
+               d: int = D_DEFAULT) -> tuple[np.ndarray, str, object]:
+    """The embedding table of a checkpoint at width `d`, or a fresh untrained one.
+
+    The untrained row is width-specific for the same reason the synthetic tables are: an
+    untrained d=8 table is not the d=64 one, and reading a d=8 model against d=64's
+    untrained row would be the §44 error the ladder exists to prevent."""
     import torch
     if name == "ck_untrained":
         from swm.model import ModelConfig, SetTransformer
         cfg = json.loads((RUNS / "t39_d64_transformer_seed0" / "config.json").read_text())
+        mcfg = dict(cfg["model"])
+        mcfg["d_embed"] = d          # body held at 128x6; only the width moves
         torch.manual_seed(R_SEED)
-        W = SetTransformer(ModelConfig(**cfg["model"])).embed.weight.detach().numpy().copy()
-        return W, "untrained(SetTransformer, torch.manual_seed=12345)", None
+        W = SetTransformer(ModelConfig(**mcfg)).embed.weight.detach().numpy().copy()
+        return W, f"untrained(SetTransformer, d_embed={d}, torch.manual_seed=12345)", None
     run, seed = CKPTS[name]
     p = RUNS / run / "ckpt_final.pt"
     ck = torch.load(p, map_location="cpu", weights_only=False)
@@ -134,10 +159,23 @@ def build_table(name: str, world, sigmas: dict):
         E, meta = F.table_charts(X, R, region, SYN_SEED, scale_spread=s)
         return E, f"synthetic:{name}", None, {"scale_spread": s, "per_region": meta}
     if name == "T6_random":
-        ref, _, _ = real_table("ck_t39_d64_seed0", idx.n)
-        return (F.table_random(idx.n, 64, np.linalg.norm(ref, axis=1), SYN_SEED),
-                "synthetic:T6_random(row norms matched to t39_d64_seed0)", None, {})
-    W, label, seed = real_table(name, idx.n)
+        d = int(R.shape[0])
+        run = t6_ref_run(d)
+        p = RUNS / run / "ckpt_final.pt"
+        if not p.exists():
+            raise SystemExit(
+                f"T6_random at d={d} needs the trained table at THAT width for its row "
+                f"norms, and {p} does not exist. T6 is deferred until the d={d} sweep "
+                f"lands; it must not be matched to another width's norms.")
+        import torch
+        ref = torch.load(p, map_location="cpu",
+                         weights_only=False)["model"]["embed.weight"].float().numpy()
+        if ref.shape[1] != d:
+            raise SystemExit(f"T6_random: {run} is d={ref.shape[1]}, expected d={d}")
+        return (F.table_random(idx.n, d, np.linalg.norm(ref, axis=1), SYN_SEED),
+                f"synthetic:T6_random(row norms matched to {run})", None,
+                {"ref_run": run, "ref_sha256": F.sha256_file(p)[:16]})
+    W, label, seed = real_table(name, idx.n, d=int(R.shape[0]))
     return W, label, seed, {}
 
 
@@ -375,11 +413,28 @@ def main(argv=None) -> int:
     ap.add_argument("--pooled", action="store_true",
                     help="§29e's pooled run_probe variant for --table, written beside "
                          "the main result")
+    ap.add_argument("--d", type=int, default=D_DEFAULT,
+                    help="embedding width the ladder is built at (Task 48). The ladder "
+                         "is a different instrument at every width; d=64 reproduces "
+                         "Task 45 Stage 0 bit-for-bit.")
+    ap.add_argument("--out-dir", default=None,
+                    help="override the output directory (Task 48 writes per-width dirs; "
+                         "the d=64 G2 reproduction writes to a scratch dir so the "
+                         "Task 45 originals stay on disk to diff against)")
     a = ap.parse_args(argv)
+
+    # Per-width output. Sigmas are width-specific too: the sigma that puts T2 at a
+    # four_fit_one diagonal of 0.9 in 64 dimensions does not do so in 8.
+    global OUT_DIR, SIGMA_FILE
+    if a.out_dir:
+        OUT_DIR = Path(a.out_dir)
+    elif a.d != D_DEFAULT:
+        OUT_DIR = RUNS / "sep02" / f"t48_ladder_d{a.d}"
+    SIGMA_FILE = OUT_DIR / "_sigmas.json"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if a.calibrate:
-        world = load_world()
+        world = load_world(a.d)
         with single_writer(SIGMA_FILE):
             write_json_guarded(SIGMA_FILE, calibrate_sigmas(world))
         print(f"wrote {SIGMA_FILE}")
@@ -399,7 +454,7 @@ def main(argv=None) -> int:
     if a.health:
         out = OUT_DIR / f"{a.table}.health.json"
         with single_writer(out):
-            world = load_world()
+            world = load_world(a.d)
             idx, region, xyz, X, km_per_unit, R = world
             E, ck_label, seed, meta = build_table(a.table, world, sig)
             rep = {"table": a.table, "checkpoint": ck_label,
@@ -412,14 +467,14 @@ def main(argv=None) -> int:
     if a.pooled:
         out = OUT_DIR / f"{a.table}.pooled.json"
         with single_writer(out):
-            rep = pooled_blocked(a.table, load_world(), sig)
+            rep = pooled_blocked(a.table, load_world(a.d), sig)
             write_json_guarded(out, rep)
         print(f"wrote {out}: linear {rep['pooled']['linear']:+.4f}  "
               f"mlp {rep['pooled']['mlp']:+.4f}")
         return 0
     out = OUT_DIR / f"{a.table}.json"
     with single_writer(out):
-        rep = score_table(a.table, load_world(), sig)
+        rep = score_table(a.table, load_world(a.d), sig)
         write_json_guarded(out, rep)
     print(f"wrote {out}  ({rep['seconds']/60:.1f} min)")
     return 0

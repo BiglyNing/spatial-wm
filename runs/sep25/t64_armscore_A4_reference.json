@@ -1,0 +1,181 @@
+{
+  "task": 64,
+  "block": "B",
+  "references_on_disk": {
+    "baseline_60k_seen_adv": 0.8243,
+    "baseline_sd": 0.0033,
+    "T6_frozen_random_table": 0.6632,
+    "T6_perm": 0.8137,
+    "A4_transplant_null_frozen": 0.7926,
+    "pairmlp_null_seen_adv": 0.5084,
+    "lookup": 0.5107
+  },
+  "metric": "share above random table = (x - 0.6632) / (0.8243 - 0.6632); NEVER a ratio of raw accuracies",
+  "split_matched_references": {
+    "seenwin": {
+      "baseline": 0.8243,
+      "T6_frozen": 0.6571565956082706,
+      "A4": 0.7926
+    },
+    "heldwin": {
+      "baseline": 0.8146,
+      "T6_frozen": 0.6632097925875553,
+      "A4": 0.7866
+    }
+  },
+  "reference_shares_seenwin": {
+    "baseline_cotrained": 1.0,
+    "A4_transplant_null_frozen": 0.8103425013068082,
+    "T6_frozen_random_table": 0.0
+  },
+  "reference_shares_heldwin": {
+    "baseline_cotrained": 1.0,
+    "A4_transplant_null_frozen": 0.8150474824060625,
+    "T6_frozen_random_table": 0.0
+  },
+  "arm": {
+    "run": "t62_transplant_transformer_seed0",
+    "step": 60000,
+    "n_cities": 9521,
+    "checkpoint_sha16": "5e95721ae8d30080",
+    "trained_on": "fresh draws from the 8,569 TRAINING centres",
+    "evaluated_on": "t28_shared (frozen exam, W=50 labels)",
+    "seenwin": {
+      "adversarial_acc": 0.7925949671421703,
+      "share_above_random_table": 0.8103123902901753,
+      "share_above_random_split_matched": 0.8103123902901753,
+      "share_brief_mixed_split_denominator": 0.8031965682319692,
+      "reference_floor_this_split": 0.6571565956082706,
+      "reference_baseline_this_split": 0.8243,
+      "overall_acc": 0.9821267974969943,
+      "n_adversarial": 6239,
+      "n_triples": 105633,
+      "log_mae": 0.07209830858395566,
+      "evaluated_on": "t28_shared (frozen, W=50 labels)"
+    },
+    "heldwin": {
+      "adversarial_acc": 0.7866371982318939,
+      "share_above_random_table": 0.8152931933574493,
+      "share_above_random_split_matched": 0.8152931933574493,
+      "share_brief_mixed_split_denominator": 0.766214762457442,
+      "reference_floor_this_split": 0.6632097925875553,
+      "reference_baseline_this_split": 0.8146,
+      "overall_acc": 0.9819326580892417,
+      "n_adversarial": 5882,
+      "n_triples": 105937,
+      "log_mae": 0.07244815619788683,
+      "evaluated_on": "t28_shared (frozen, W=50 labels)"
+    },
+    "freeze": {
+      "embed_pin": "runs/sep15/t62_transplant/transplant_seed0.npz",
+      "n_snapshots": 12,
+      "pin_tolerance": 1e-06,
+      "frozen_to_float32_precision": true,
+      "residual_not_accumulating": true,
+      "all_snapshots_bitwise_identical": false,
+      "max_abs_diff_over_all_snapshots": 1.6391277313232422e-07,
+      "per_snapshot": [
+        {
+          "snapshot": "emb_000000.npy",
+          "sha16": "3d91508d721573ce",
+          "step": 0,
+          "max_abs_diff_vs_step0": 0.0,
+          "bitwise_identical_to_step0": true
+        },
+        {
+          "snapshot": "emb_000250.npy",
+          "sha16": "621f2e17e45734d4",
+          "step": 250,
+          "max_abs_diff_vs_step0": 1.341104507446289e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_000500.npy",
+          "sha16": "34125b4c35d16b48",
+          "step": 500,
+          "max_abs_diff_vs_step0": 1.6391277313232422e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_001000.npy",
+          "sha16": "3b9f850b51214a23",
+          "step": 1000,
+          "max_abs_diff_vs_step0": 1.1920928955078125e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_002000.npy",
+          "sha16": "ab2ae965d7b72bba",
+          "step": 2000,
+          "max_abs_diff_vs_step0": 1.341104507446289e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_005000.npy",
+          "sha16": "02e26056902e441c",
+          "step": 5000,
+          "max_abs_diff_vs_step0": 1.1920928955078125e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_010000.npy",
+          "sha16": "31dbe3070bea3996",
+          "step": 10000,
+          "max_abs_diff_vs_step0": 1.2665987014770508e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_015000.npy",
+          "sha16": "786c1584b5261855",
+          "step": 15000,
+          "max_abs_diff_vs_step0": 1.1920928955078125e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_020000.npy",
+          "sha16": "404ae57ae7d0a94d",
+          "step": 20000,
+          "max_abs_diff_vs_step0": 1.4901161193847656e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_030000.npy",
+          "sha16": "e396741144769587",
+          "step": 30000,
+          "max_abs_diff_vs_step0": 1.6391277313232422e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_040000.npy",
+          "sha16": "e8599316f5518f87",
+          "step": 40000,
+          "max_abs_diff_vs_step0": 1.341104507446289e-07,
+          "bitwise_identical_to_step0": false
+        },
+        {
+          "snapshot": "emb_060000.npy",
+          "sha16": "5e95721ae8d30080",
+          "step": 60000,
+          "max_abs_diff_vs_step0": 8.940696716308594e-08,
+          "bitwise_identical_to_step0": false
+        }
+      ],
+      "matches_source_checkpoint_f32": false,
+      "source_bitwise_identical": false,
+      "max_abs_diff_vs_source": 0.39439496397972107,
+      "source_sha16": "d7eba043f54ac453"
+    },
+    "gradients": {
+      "first_diag_step": 1000,
+      "grad_norm_embed_first": 0.10179296135902405,
+      "grad_norm_body_first": 1.1444908380508423,
+      "grad_norm_body_min": 0.12436968088150024,
+      "body_grad_nonzero_throughout": true
+    },
+    "grad_norm_mean_at_step100": 0.41438809037208557,
+    "grad_norm_at_step100_nonzero": true,
+    "grad_norm_mean_first_step": 100,
+    "final_train_loss": 0.020364676751196385,
+    "gen_stall_final": 0.005462223466541639
+  }
+}

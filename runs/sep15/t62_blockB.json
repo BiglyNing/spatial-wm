@@ -1,0 +1,623 @@
+{
+  "task": 62,
+  "block": "B",
+  "question": "H5 / RQ4 density stratification",
+  "density_definition": {
+    "field": "density_stratum",
+    "source": "swm.cities.annotate",
+    "local_density": "count of OTHER cities within 500 km",
+    "binning": "equal-size tertiles by rank of local_density",
+    "note": "radius-count, not k-th NN distance; nn_dist_km reported beside it"
+  },
+  "strata": {
+    "0": {
+      "n_cities": 3174,
+      "local_density_min": 0,
+      "local_density_max": 73,
+      "local_density_median": 42.0,
+      "nn_dist_km_median": 40.87370052886391
+    },
+    "1": {
+      "n_cities": 3173,
+      "local_density_min": 73,
+      "local_density_max": 139,
+      "local_density_median": 100.0,
+      "nn_dist_km_median": 24.97819962750236
+    },
+    "2": {
+      "n_cities": 3174,
+      "local_density_min": 139,
+      "local_density_max": 358,
+      "local_density_median": 204.0,
+      "nn_dist_km_median": 22.15342519825558
+    }
+  },
+  "trained_on": "fresh draws from the 8,569 training centres (t39_d64 baseline)",
+  "evaluated_on": "the frozen t28 exam (seenwin and heldwin)",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "tag": "t39_d64",
+  "per_seed": {
+    "seenwin": {
+      "0": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 32068,
+              "n_adversarial": 2128,
+              "adversarial_acc": 0.8256578947368421,
+              "overall_acc": 0.9819134339528502
+            },
+            "1": {
+              "n_triples": 35825,
+              "n_adversarial": 2489,
+              "adversarial_acc": 0.8220168742466855,
+              "overall_acc": 0.9813538032100488
+            },
+            "2": {
+              "n_triples": 37740,
+              "n_adversarial": 1622,
+              "adversarial_acc": 0.8390875462392109,
+              "overall_acc": 0.9896661367249603
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 60229,
+              "n_adversarial": 3758,
+              "adversarial_acc": 0.8225119744544971,
+              "overall_acc": 0.9829318102575172
+            },
+            "1": {
+              "n_triples": 33835,
+              "n_adversarial": 2049,
+              "adversarial_acc": 0.8345534407027818,
+              "overall_acc": 0.9851041820599971
+            },
+            "2": {
+              "n_triples": 11569,
+              "n_adversarial": 432,
+              "adversarial_acc": 0.8402777777777778,
+              "overall_acc": 0.9908375831964733
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06597788779278808,
+          "1": 0.07186092121558445,
+          "2": 0.05934491715793616
+        },
+        "spearman_over_destinations": {
+          "0": 0.972326959966505,
+          "1": 0.972168485731125,
+          "2": 0.9863679936115833
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.0978080020637119,
+          "1": 0.11854917958709414,
+          "2": 0.08823488668772873
+        }
+      },
+      "1": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 32068,
+              "n_adversarial": 2128,
+              "adversarial_acc": 0.8148496240601504,
+              "overall_acc": 0.9815080454035175
+            },
+            "1": {
+              "n_triples": 35825,
+              "n_adversarial": 2489,
+              "adversarial_acc": 0.8135797509039775,
+              "overall_acc": 0.9812700628053036
+            },
+            "2": {
+              "n_triples": 37740,
+              "n_adversarial": 1622,
+              "adversarial_acc": 0.840937114673243,
+              "overall_acc": 0.9894541600423954
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 60229,
+              "n_adversarial": 3758,
+              "adversarial_acc": 0.8124002128791911,
+              "overall_acc": 0.9825665377143901
+            },
+            "1": {
+              "n_triples": 33835,
+              "n_adversarial": 2049,
+              "adversarial_acc": 0.8306490971205466,
+              "overall_acc": 0.98495640608837
+            },
+            "2": {
+              "n_triples": 11569,
+              "n_adversarial": 432,
+              "adversarial_acc": 0.8518518518518519,
+              "overall_acc": 0.991096896879592
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06685373069614224,
+          "1": 0.07223142019763475,
+          "2": 0.05977913008629926
+        },
+        "spearman_over_destinations": {
+          "0": 0.9716837240937606,
+          "1": 0.9719131871390112,
+          "2": 0.985895968459627
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.0992087464771561,
+          "1": 0.11869429474806079,
+          "2": 0.08894260768210335
+        }
+      },
+      "2": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 32068,
+              "n_adversarial": 2128,
+              "adversarial_acc": 0.8176691729323309,
+              "overall_acc": 0.9819758014219783
+            },
+            "1": {
+              "n_triples": 35825,
+              "n_adversarial": 2489,
+              "adversarial_acc": 0.816793893129771,
+              "overall_acc": 0.9810188415910677
+            },
+            "2": {
+              "n_triples": 37740,
+              "n_adversarial": 1622,
+              "adversarial_acc": 0.844019728729963,
+              "overall_acc": 0.9897191308956015
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 60229,
+              "n_adversarial": 3758,
+              "adversarial_acc": 0.8131985098456626,
+              "overall_acc": 0.9827491739859536
+            },
+            "1": {
+              "n_triples": 33835,
+              "n_adversarial": 2049,
+              "adversarial_acc": 0.8379697413372377,
+              "overall_acc": 0.9849268508940446
+            },
+            "2": {
+              "n_triples": 11569,
+              "n_adversarial": 432,
+              "adversarial_acc": 0.8541666666666666,
+              "overall_acc": 0.9916155242458293
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06583919294844522,
+          "1": 0.0715246464222655,
+          "2": 0.0590422658701876
+        },
+        "spearman_over_destinations": {
+          "0": 0.9720345454088614,
+          "1": 0.972208796268479,
+          "2": 0.9866269045949474
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.09786300765329627,
+          "1": 0.11821490095859574,
+          "2": 0.08842794578971658
+        }
+      }
+    },
+    "heldwin": {
+      "0": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 31765,
+              "n_adversarial": 1800,
+              "adversarial_acc": 0.7772222222222223,
+              "overall_acc": 0.9808594364866992
+            },
+            "1": {
+              "n_triples": 35453,
+              "n_adversarial": 2312,
+              "adversarial_acc": 0.8131487889273357,
+              "overall_acc": 0.9824556455024963
+            },
+            "2": {
+              "n_triples": 38719,
+              "n_adversarial": 1770,
+              "adversarial_acc": 0.8615819209039548,
+              "overall_acc": 0.9896691546785815
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 59751,
+              "n_adversarial": 3451,
+              "adversarial_acc": 0.7925239061141698,
+              "overall_acc": 0.9821592944051145
+            },
+            "1": {
+              "n_triples": 34458,
+              "n_adversarial": 2033,
+              "adversarial_acc": 0.8396458435809149,
+              "overall_acc": 0.9857507690521795
+            },
+            "2": {
+              "n_triples": 11728,
+              "n_adversarial": 398,
+              "adversarial_acc": 0.9095477386934674,
+              "overall_acc": 0.9937755798090041
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06616041634478032,
+          "1": 0.06968301207900225,
+          "2": 0.060571872935785566
+        },
+        "spearman_over_destinations": {
+          "0": 0.9687711499580539,
+          "1": 0.9749444394048429,
+          "2": 0.9862687679588655
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.09695387846685659,
+          "1": 0.1139138749261855,
+          "2": 0.09173644191244563
+        }
+      },
+      "1": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 31765,
+              "n_adversarial": 1800,
+              "adversarial_acc": 0.7866666666666666,
+              "overall_acc": 0.9803872186368645
+            },
+            "1": {
+              "n_triples": 35453,
+              "n_adversarial": 2312,
+              "adversarial_acc": 0.8131487889273357,
+              "overall_acc": 0.9810171212591318
+            },
+            "2": {
+              "n_triples": 38719,
+              "n_adversarial": 1770,
+              "adversarial_acc": 0.8491525423728814,
+              "overall_acc": 0.9888168599395646
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 59751,
+              "n_adversarial": 3451,
+              "adversarial_acc": 0.7922341350333236,
+              "overall_acc": 0.9809710297735603
+            },
+            "1": {
+              "n_triples": 34458,
+              "n_adversarial": 2033,
+              "adversarial_acc": 0.8406296114117069,
+              "overall_acc": 0.9853444773347263
+            },
+            "2": {
+              "n_triples": 11728,
+              "n_adversarial": 398,
+              "adversarial_acc": 0.8944723618090452,
+              "overall_acc": 0.992581855388813
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06829881357559092,
+          "1": 0.06985908529955377,
+          "2": 0.061657188146390325
+        },
+        "spearman_over_destinations": {
+          "0": 0.9681131311257909,
+          "1": 0.9744058739922566,
+          "2": 0.9854502341504047
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.10000035606028268,
+          "1": 0.11304331040685837,
+          "2": 0.09338823785441935
+        }
+      },
+      "2": {
+        "by_stratum": {
+          "source": {
+            "0": {
+              "n_triples": 31765,
+              "n_adversarial": 1800,
+              "adversarial_acc": 0.7788888888888889,
+              "overall_acc": 0.9800094443569967
+            },
+            "1": {
+              "n_triples": 35453,
+              "n_adversarial": 2312,
+              "adversarial_acc": 0.8092560553633218,
+              "overall_acc": 0.9818351056328096
+            },
+            "2": {
+              "n_triples": 38719,
+              "n_adversarial": 1770,
+              "adversarial_acc": 0.8468926553672317,
+              "overall_acc": 0.9892042666391178
+            }
+          },
+          "min_of_triple": {
+            "0": {
+              "n_triples": 59751,
+              "n_adversarial": 3451,
+              "adversarial_acc": 0.7957113880034773,
+              "overall_acc": 0.9817408913658349
+            },
+            "1": {
+              "n_triples": 34458,
+              "n_adversarial": 2033,
+              "adversarial_acc": 0.823905558288244,
+              "overall_acc": 0.9847350397585466
+            },
+            "2": {
+              "n_triples": 11728,
+              "n_adversarial": 398,
+              "adversarial_acc": 0.8819095477386935,
+              "overall_acc": 0.9931787175989086
+            }
+          }
+        },
+        "log_mae": {
+          "0": 0.06712812903245728,
+          "1": 0.06896458716619747,
+          "2": 0.06037327269312976
+        },
+        "spearman_over_destinations": {
+          "0": 0.9678910281428628,
+          "1": 0.9748138333154608,
+          "2": 0.9861797301317158
+        },
+        "detour_ratio_abs_err": {
+          "0": 0.09902862113726117,
+          "1": 0.11252986263320135,
+          "2": 0.0916906517186634
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "seenwin": {
+      "by_stratum": {
+        "0": {
+          "adversarial_acc": {
+            "mean": 0.8193922305764412,
+            "sd": 0.005606369100304926,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.9817990935927821,
+            "sd": 0.00025397679354018663,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.8160368990597835,
+            "sd": 0.005621767563417018,
+            "n": 3
+          },
+          "n_adversarial": 2128
+        },
+        "1": {
+          "adversarial_acc": {
+            "mean": 0.817463506093478,
+            "sd": 0.004258233050913281,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.9812142358688067,
+            "sd": 0.00017431955333981492,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.8343907597201886,
+            "sd": 0.003663032454595004,
+            "n": 3
+          },
+          "n_adversarial": 2489
+        },
+        "2": {
+          "adversarial_acc": {
+            "mean": 0.8413481298808057,
+            "sd": 0.0024916472776370787,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.989613142554319,
+            "sd": 0.00014020939645278862,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.8487654320987654,
+            "sd": 0.007441088550148866,
+            "n": 3
+          },
+          "n_adversarial": 1622
+        }
+      },
+      "log_mae": {
+        "0": {
+          "mean": 0.06622360381245851,
+          "sd": 0.0005500945210757397,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.07187232927849489,
+          "sd": 0.00035352496419906746,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.059388771038141004,
+          "sd": 0.0003703843818970078,
+          "n": 3
+        }
+      },
+      "spearman": {
+        "0": {
+          "mean": 0.972015076489709,
+          "sd": 0.00032205958471381196,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.972096823046205,
+          "sd": 0.00016030547296842077,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.9862969555553859,
+          "sd": 0.0003706099196601526,
+          "n": 3
+        }
+      },
+      "detour_err": {
+        "0": {
+          "mean": 0.09829325206472143,
+          "sd": 0.0007933182955918282,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.1184861250979169,
+          "sd": 0.0002458383672221786,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.08853514671984956,
+          "sd": 0.00036583641294392984,
+          "n": 3
+        }
+      }
+    },
+    "heldwin": {
+      "by_stratum": {
+        "0": {
+          "adversarial_acc": {
+            "mean": 0.7809259259259259,
+            "sd": 0.005040984292154119,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.9804186998268535,
+            "sd": 0.00042586964452914956,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.7934898097169901,
+            "sd": 0.001929390935520007,
+            "n": 3
+          },
+          "n_adversarial": 1800
+        },
+        "1": {
+          "adversarial_acc": {
+            "mean": 0.8118512110726644,
+            "sd": 0.0022474707710669005,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.9817692907981459,
+            "sd": 0.000721516939533124,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.8347270044269552,
+            "sd": 0.009384546988853389,
+            "n": 3
+          },
+          "n_adversarial": 2312
+        },
+        "2": {
+          "adversarial_acc": {
+            "mean": 0.852542372881356,
+            "sd": 0.007909604519773985,
+            "n": 3
+          },
+          "overall_acc": {
+            "mean": 0.9892300937524213,
+            "sd": 0.0004267339456560506,
+            "n": 3
+          },
+          "adversarial_acc_min_of_triple": {
+            "mean": 0.8953098827470686,
+            "sd": 0.013838116952980189,
+            "n": 3
+          },
+          "n_adversarial": 1770
+        }
+      },
+      "log_mae": {
+        "0": {
+          "mean": 0.06719578631760952,
+          "sd": 0.0010708028811878708,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.0695022281815845,
+          "sd": 0.0004738605710740701,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.06086744459176855,
+          "sd": 0.0006911090186401224,
+          "n": 3
+        }
+      },
+      "spearman": {
+        "0": {
+          "mean": 0.9682584364089024,
+          "sd": 0.00045769948805843513,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.9747213822375201,
+          "sd": 0.0002809334036170155,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.9859662440803287,
+          "sd": 0.0004490897677536304,
+          "n": 3
+        }
+      },
+      "detour_err": {
+        "0": {
+          "mean": 0.0986609518881335,
+          "sd": 0.0015561625684283112,
+          "n": 3
+        },
+        "1": {
+          "mean": 0.11316234932208175,
+          "sd": 0.0006996429119815202,
+          "n": 3
+        },
+        "2": {
+          "mean": 0.0922717771618428,
+          "sd": 0.0009671543537683351,
+          "n": 3
+        }
+      }
+    }
+  }
+}

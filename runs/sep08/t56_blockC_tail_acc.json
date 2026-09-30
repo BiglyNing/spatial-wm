@@ -1,0 +1,95 @@
+{
+  "task": "t56_blockC_tail_and_accuracy",
+  "reference": {
+    "baseline_accuracy_seen": 0.8243,
+    "sd": 0.0033,
+    "ceiling": 0.9862,
+    "set_blind_gap": 31.4,
+    "t46_tail_slopes_per_1k": [
+      -2.4e-05,
+      -0.00018
+    ]
+  },
+  "arms": {
+    "t50_L72_transformer_seed0": {
+      "body": "384x8",
+      "horizon": 72000,
+      "seed": 0,
+      "checkpoint_sha256": "8c747e6ce9171dd8",
+      "ckpt_step": 72000,
+      "final_train_loss": 0.013420354323461652,
+      "steps_to_loss_0.10": 2100,
+      "tail_slope_last10k": {
+        "slope_per_1k": -6.79699338486566e-05,
+        "n_points": 101,
+        "from_step": 62000.0,
+        "r2": 0.3324515142760661,
+        "loss_at_start": 0.014715744825080037,
+        "loss_at_end": 0.013420354323461652
+      },
+      "tail_slope_last20k": {
+        "slope_per_1k": -0.00014522918614842255,
+        "n_points": 201,
+        "from_step": 52000.0,
+        "r2": 0.8444923116660277,
+        "loss_at_start": 0.01667788346298039,
+        "loss_at_end": 0.013420354323461652
+      },
+      "tail_slope_last_third": {
+        "slope_per_1k": -0.00017339942657024232,
+        "n_points": 240,
+        "from_step": 48100.0,
+        "r2": 0.8855128927943725,
+        "loss_at_start": 0.018686896283179523,
+        "loss_at_end": 0.013420354323461652
+      },
+      "accuracy": {
+        "seenwin": 0.8632793716941818,
+        "heldwin": 0.8546412784767086
+      },
+      "trained_on": "t28 train centres",
+      "evaluated_on": "t28 frozen exams"
+    },
+    "t50_S72_transformer_seed0": {
+      "body": "128x6",
+      "horizon": 72000,
+      "seed": 0,
+      "checkpoint_sha256": "fb984045c153fbe4",
+      "ckpt_step": 72000,
+      "final_train_loss": 0.01589085638523102,
+      "steps_to_loss_0.10": 1800,
+      "tail_slope_last10k": {
+        "slope_per_1k": -4.1581602469867784e-05,
+        "n_points": 101,
+        "from_step": 62000.0,
+        "r2": 0.1514376209232653,
+        "loss_at_start": 0.016243347227573396,
+        "loss_at_end": 0.01589085638523102
+      },
+      "tail_slope_last20k": {
+        "slope_per_1k": -0.00011480511910676645,
+        "n_points": 201,
+        "from_step": 52000.0,
+        "r2": 0.7772984185182511,
+        "loss_at_start": 0.01810547192580998,
+        "loss_at_end": 0.01589085638523102
+      },
+      "tail_slope_last_third": {
+        "slope_per_1k": -0.00013949935286395717,
+        "n_points": 240,
+        "from_step": 48100.0,
+        "r2": 0.8436353062891011,
+        "loss_at_start": 0.019146337006241083,
+        "loss_at_end": 0.01589085638523102
+      },
+      "accuracy": {
+        "seenwin": 0.8342683122295239,
+        "heldwin": 0.8277796667800068
+      },
+      "trained_on": "t28 train centres",
+      "evaluated_on": "t28 frozen exams"
+    }
+  },
+  "total_seconds": 9.2,
+  "complete": true
+}

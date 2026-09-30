@@ -1,0 +1,909 @@
+{
+  "task": 52,
+  "unit": "nullcmp",
+  "schema": "t52.nullcmp.v1",
+  "question": "does the pair-MLP null's LAYOUT sit inside the model's three-seed spread, as its scalars do (\u00a747i)?",
+  "models": [
+    "ck_t39_d64_transformer_seed0",
+    "ck_t39_d64_transformer_seed1",
+    "ck_t39_d64_transformer_seed2"
+  ],
+  "param_matched_nulls": [
+    "ck_t39_d64_pairmlp_seed0",
+    "ck_t39b_d64_pairmlp_seed0"
+  ],
+  "width_matched_nulls": [
+    "ck_t46nw128_pairmlp_seed0",
+    "ck_t46nw128_pairmlp_seed1",
+    "ck_t46nw128_pairmlp_seed2"
+  ],
+  "matching_note": "NULL and NULL2 are two training runs at the identical 1,808,417-param config and are distinct tables; NULL_W is \u00a746's width-matched rule (659,009 params) and is a different family -- reported beside, never pooled",
+  "n_cells": 24,
+  "tally": {
+    "ck_t39_d64_pairmlp_seed0": {
+      "trustworthiness_k15": {
+        "inside": 4,
+        "above": 15,
+        "below": 5
+      },
+      "region_purity": {
+        "inside": 2,
+        "above": 22,
+        "below": 0
+      },
+      "median_nn_km_2d": {
+        "inside": 11,
+        "above": 0,
+        "below": 13
+      }
+    },
+    "ck_t39b_d64_pairmlp_seed0": {
+      "trustworthiness_k15": {
+        "inside": 3,
+        "above": 15,
+        "below": 6
+      },
+      "region_purity": {
+        "inside": 2,
+        "above": 22,
+        "below": 0
+      },
+      "median_nn_km_2d": {
+        "inside": 12,
+        "above": 0,
+        "below": 12
+      }
+    }
+  },
+  "representative": {
+    "cosine": {
+      "ck_t39_d64_transformer_seed0": {
+        "trustworthiness_k15": 0.9943825666937718,
+        "region_purity": 0.8961453628820502,
+        "median_nn_km_2d": 61.25831620599305,
+        "knn15_overlap": 0.5840773028043273
+      },
+      "ck_t39_d64_transformer_seed1": {
+        "trustworthiness_k15": 0.9946068030898764,
+        "region_purity": 0.9090641739313098,
+        "median_nn_km_2d": 70.19287087331001,
+        "knn15_overlap": 0.5698280992892903
+      },
+      "ck_t39_d64_transformer_seed2": {
+        "trustworthiness_k15": 0.993111421227864,
+        "region_purity": 0.8940237370024157,
+        "median_nn_km_2d": 76.99345752612763,
+        "knn15_overlap": 0.5413086860623884
+      },
+      "ck_t39_d64_pairmlp_seed0": {
+        "trustworthiness_k15": 0.9914745840757915,
+        "region_purity": 0.9245947554528586,
+        "median_nn_km_2d": 68.01460341270752,
+        "knn15_overlap": 0.6132269019360712
+      },
+      "ck_t39b_d64_pairmlp_seed0": {
+        "trustworthiness_k15": 0.991236981976434,
+        "region_purity": 0.9252319434233098,
+        "median_nn_km_2d": 70.64035963089101,
+        "knn15_overlap": 0.6030458985400693
+      },
+      "ck_t46nw128_pairmlp_seed0": {
+        "trustworthiness_k15": 0.9900131819156182,
+        "region_purity": 0.9273605713685538,
+        "median_nn_km_2d": 81.9855856601447,
+        "knn15_overlap": 0.560445331372755
+      },
+      "ck_t46nw128_pairmlp_seed1": {
+        "trustworthiness_k15": 0.9914806491414652,
+        "region_purity": 0.9224661275076147,
+        "median_nn_km_2d": 71.02954631569607,
+        "knn15_overlap": 0.6301018800546161
+      },
+      "ck_t46nw128_pairmlp_seed2": {
+        "trustworthiness_k15": 0.9911252290682858,
+        "region_purity": 0.9270874908097889,
+        "median_nn_km_2d": 74.12165718444335,
+        "knn15_overlap": 0.6069390470188706
+      }
+    },
+    "euclidean": {
+      "ck_t39_d64_transformer_seed0": {
+        "trustworthiness_k15": 0.9935423409370915,
+        "region_purity": 0.9136785351678746,
+        "median_nn_km_2d": 60.94575860675977,
+        "knn15_overlap": 0.5845184329377167
+      },
+      "ck_t39_d64_transformer_seed1": {
+        "trustworthiness_k15": 0.993121070631608,
+        "region_purity": 0.9288940237370024,
+        "median_nn_km_2d": 68.69313253486368,
+        "knn15_overlap": 0.5782515842173441
+      },
+      "ck_t39_d64_transformer_seed2": {
+        "trustworthiness_k15": 0.9926984128879822,
+        "region_purity": 0.9077827959247978,
+        "median_nn_km_2d": 70.53758827138067,
+        "knn15_overlap": 0.562062808528516
+      },
+      "ck_t39_d64_pairmlp_seed0": {
+        "trustworthiness_k15": 0.9975941505607915,
+        "region_purity": 0.9398522564156426,
+        "median_nn_km_2d": 65.90006419701378,
+        "knn15_overlap": 0.6122326086195428
+      },
+      "ck_t39b_d64_pairmlp_seed0": {
+        "trustworthiness_k15": 0.9977305102225624,
+        "region_purity": 0.9406154815670623,
+        "median_nn_km_2d": 66.49214423063255,
+        "knn15_overlap": 0.6071211007247137
+      },
+      "ck_t46nw128_pairmlp_seed0": {
+        "trustworthiness_k15": 0.9975000060267305,
+        "region_purity": 0.9475615306515422,
+        "median_nn_km_2d": 74.41370502444315,
+        "knn15_overlap": 0.579729020060918
+      },
+      "ck_t46nw128_pairmlp_seed1": {
+        "trustworthiness_k15": 0.997245899163753,
+        "region_purity": 0.9461191051360152,
+        "median_nn_km_2d": 66.12222137373162,
+        "knn15_overlap": 0.6301719007107097
+      },
+      "ck_t46nw128_pairmlp_seed2": {
+        "trustworthiness_k15": 0.9972161599211039,
+        "region_purity": 0.9480796835066344,
+        "median_nn_km_2d": 69.64717010785877,
+        "knn15_overlap": 0.6141021601372405
+      }
+    }
+  },
+  "grid": [
+    {
+      "metric": "cosine",
+      "n_neighbors": 5,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9922198396179011,
+          "max": 0.9932938479643662
+        },
+        "region_purity": {
+          "min": 0.9136575289710465,
+          "max": 0.9312187095193082
+        },
+        "median_nn_km_2d": {
+          "min": 56.40818373422693,
+          "max": 76.77381117841944
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9866880433876235,
+          "region_purity": 0.9294401848545321,
+          "median_nn_km_2d": 72.17648506863054
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.986857416262708,
+          "region_purity": 0.9311696950600428,
+          "median_nn_km_2d": 74.92368233192582
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 5,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9921281278924851,
+          "max": 0.9942062079718023
+        },
+        "region_purity": {
+          "min": 0.9192031649336554,
+          "max": 0.9326261247067885
+        },
+        "median_nn_km_2d": {
+          "min": 55.75055842344546,
+          "max": 76.0312884122552
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9874123966801834,
+          "region_purity": 0.9320169449987746,
+          "median_nn_km_2d": 71.37097726961578
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9876117063714676,
+          "region_purity": 0.9259461541154641,
+          "median_nn_km_2d": 72.8632290203793
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 5,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9752939678797159,
+          "max": 0.9835759237962354
+        },
+        "region_purity": {
+          "min": 0.8432237510065469,
+          "max": 0.8817981304484823
+        },
+        "median_nn_km_2d": {
+          "min": 65.59249845242827,
+          "max": 86.70980936820582
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9802573826029574,
+          "region_purity": 0.9083149529111088,
+          "median_nn_km_2d": 78.48554055892771
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9746201639275122,
+          "region_purity": 0.891383958267689,
+          "median_nn_km_2d": 79.30670029999636
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 15,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9939092202762039,
+          "max": 0.995317458195335
+        },
+        "region_purity": {
+          "min": 0.9055281307985856,
+          "max": 0.9191331442775619
+        },
+        "median_nn_km_2d": {
+          "min": 64.03531776111343,
+          "max": 81.46570405788954
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9914901031833029,
+          "region_purity": 0.9275076147463501,
+          "median_nn_km_2d": 71.06009527343086
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9906370690577135,
+          "region_purity": 0.9296992612820782,
+          "median_nn_km_2d": 75.20553797895658
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 15,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.993111421227864,
+          "max": 0.9946068030898764
+        },
+        "region_purity": {
+          "min": 0.8940237370024157,
+          "max": 0.9090641739313098
+        },
+        "median_nn_km_2d": {
+          "min": 61.25831620599305,
+          "max": 76.99345752612763
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9914745840757915,
+          "region_purity": 0.9245947554528586,
+          "median_nn_km_2d": 68.01460341270752
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.991236981976434,
+          "region_purity": 0.9252319434233098,
+          "median_nn_km_2d": 70.64035963089101
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 15,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9748804825618967,
+          "max": 0.9854535330710515
+        },
+        "region_purity": {
+          "min": 0.79522459125442,
+          "max": 0.8370969435983615
+        },
+        "median_nn_km_2d": {
+          "min": 79.75887274488797,
+          "max": 96.77753744427136
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9838321604725995,
+          "region_purity": 0.8881560060217765,
+          "median_nn_km_2d": 71.60074740618673
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9822962590767814,
+          "region_purity": 0.8865315268004061,
+          "median_nn_km_2d": 77.04729516039676
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 50,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9921213351958621,
+          "max": 0.9935020138163332
+        },
+        "region_purity": {
+          "min": 0.8389314847880125,
+          "max": 0.8782060707908833
+        },
+        "median_nn_km_2d": {
+          "min": 76.41524156216909,
+          "max": 91.11710453135359
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9916817716437972,
+          "region_purity": 0.9054791163393201,
+          "median_nn_km_2d": 78.93417939757055
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9913810529043949,
+          "region_purity": 0.913174386444001,
+          "median_nn_km_2d": 81.70246651682776
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 50,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9908235696428741,
+          "max": 0.9917289482267136
+        },
+        "region_purity": {
+          "min": 0.8198438539369114,
+          "max": 0.8573399152750061
+        },
+        "median_nn_km_2d": {
+          "min": 75.00815878609092,
+          "max": 88.52983371925554
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9911723695276798,
+          "region_purity": 0.8980079123341386,
+          "median_nn_km_2d": 73.99893304919814
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9912388146922799,
+          "region_purity": 0.90678150054266,
+          "median_nn_km_2d": 76.62074264814528
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 50,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9732246473859504,
+          "max": 0.9752019502101825
+        },
+        "region_purity": {
+          "min": 0.7114798865665372,
+          "max": 0.7619087630851101
+        },
+        "median_nn_km_2d": {
+          "min": 105.76276112731384,
+          "max": 118.62703495967057
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9772166880617442,
+          "region_purity": 0.8393025942653083,
+          "median_nn_km_2d": 83.03408216312651
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9819566264572791,
+          "region_purity": 0.8495606203830129,
+          "median_nn_km_2d": 84.33733544379945
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 200,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9895520887442592,
+          "max": 0.9907859503118591
+        },
+        "region_purity": {
+          "min": 0.7779014809368764,
+          "max": 0.8340020305990267
+        },
+        "median_nn_km_2d": {
+          "min": 91.75992568334433,
+          "max": 100.36487417642296
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9906872615861351,
+          "region_purity": 0.8753492280222666,
+          "median_nn_km_2d": 88.1926235694726
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9904185873598768,
+          "region_purity": 0.8968665756398138,
+          "median_nn_km_2d": 86.23364409677183
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 200,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9872444458923342,
+          "max": 0.987826094315848
+        },
+        "region_purity": {
+          "min": 0.7484157826558835,
+          "max": 0.8132409060672898
+        },
+        "median_nn_km_2d": {
+          "min": 93.68398938512836,
+          "max": 101.69451361633281
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9898911028405938,
+          "region_purity": 0.8672338339810244,
+          "median_nn_km_2d": 84.46955644399912
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9900076808192213,
+          "region_purity": 0.8826523824528236,
+          "median_nn_km_2d": 83.56195411946139
+        }
+      }
+    },
+    {
+      "metric": "cosine",
+      "n_neighbors": 200,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9625468246550294,
+          "max": 0.9726816437591561
+        },
+        "region_purity": {
+          "min": 0.663732801176347,
+          "max": 0.7036655813464973
+        },
+        "median_nn_km_2d": {
+          "min": 146.99533725290118,
+          "max": 165.01722196357676
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.978171244029307,
+          "region_purity": 0.8099289290340651,
+          "median_nn_km_2d": 98.2081061185416
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9757426470920524,
+          "region_purity": 0.8105451108076883,
+          "median_nn_km_2d": 101.61326717145853
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 5,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9892781751328371,
+          "max": 0.9916710577019673
+        },
+        "region_purity": {
+          "min": 0.9337044428106291,
+          "max": 0.9430592024647271
+        },
+        "median_nn_km_2d": {
+          "min": 55.651515241936515,
+          "max": 73.27752908313101
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9924915784458374,
+          "region_purity": 0.9554388544620663,
+          "median_nn_km_2d": 70.66588104061326
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9946404665265914,
+          "region_purity": 0.952196898084935,
+          "median_nn_km_2d": 71.20676585693204
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 5,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9900064894802,
+          "max": 0.9914072306626307
+        },
+        "region_purity": {
+          "min": 0.9335013829079578,
+          "max": 0.9410496096348423
+        },
+        "median_nn_km_2d": {
+          "min": 54.86599867203632,
+          "max": 69.76896990800557
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9934386199835458,
+          "region_purity": 0.9534712740258376,
+          "median_nn_km_2d": 69.511349768234
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9940784700364266,
+          "region_purity": 0.9510625634562195,
+          "median_nn_km_2d": 68.29387623254978
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 5,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9791224382976511,
+          "max": 0.9814116419344759
+        },
+        "region_purity": {
+          "min": 0.8931064664075903,
+          "max": 0.9008367468403179
+        },
+        "median_nn_km_2d": {
+          "min": 62.53783724493173,
+          "max": 80.95669075660321
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9869788554353373,
+          "region_purity": 0.9333333333333333,
+          "median_nn_km_2d": 71.13950483607692
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9876053972877147,
+          "region_purity": 0.9346007072086265,
+          "median_nn_km_2d": 72.00652866792126
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 15,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9924418370928373,
+          "max": 0.9941051535239745
+        },
+        "region_purity": {
+          "min": 0.9136155165773904,
+          "max": 0.9340895564191436
+        },
+        "median_nn_km_2d": {
+          "min": 65.62842777452352,
+          "max": 74.1997291771593
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9973277941376787,
+          "region_purity": 0.9442005391590519,
+          "median_nn_km_2d": 69.00709135186409
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9978602327400207,
+          "region_purity": 0.9447537023421909,
+          "median_nn_km_2d": 68.68931479953747
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 15,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9926984128879822,
+          "max": 0.9935423409370915
+        },
+        "region_purity": {
+          "min": 0.9077827959247978,
+          "max": 0.9288940237370024
+        },
+        "median_nn_km_2d": {
+          "min": 60.94575860675977,
+          "max": 70.53758827138067
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9975941505607915,
+          "region_purity": 0.9398522564156426,
+          "median_nn_km_2d": 65.90006419701378
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9977305102225624,
+          "region_purity": 0.9406154815670623,
+          "median_nn_km_2d": 66.49214423063255
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 15,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.979051779213592,
+          "max": 0.9813985327819528
+        },
+        "region_purity": {
+          "min": 0.8242831635332423,
+          "max": 0.8724013584007282
+        },
+        "median_nn_km_2d": {
+          "min": 73.35247034489183,
+          "max": 83.24676980153656
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9956238800279732,
+          "region_purity": 0.9089241326191226,
+          "median_nn_km_2d": 66.5560472143056
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9948528322909375,
+          "region_purity": 0.9116269299443336,
+          "median_nn_km_2d": 67.8897248427163
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 50,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9902547598140735,
+          "max": 0.9927499574682386
+        },
+        "region_purity": {
+          "min": 0.8480201659489549,
+          "max": 0.8883590659244477
+        },
+        "median_nn_km_2d": {
+          "min": 78.51564481224986,
+          "max": 83.61841707482697
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9969080063710393,
+          "region_purity": 0.907292651332143,
+          "median_nn_km_2d": 76.68504471824157
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9971521328208541,
+          "region_purity": 0.9217729230122886,
+          "median_nn_km_2d": 76.78661302475479
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 50,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9886353047111627,
+          "max": 0.991645157873689
+        },
+        "region_purity": {
+          "min": 0.8323145327871723,
+          "max": 0.877883975772853
+        },
+        "median_nn_km_2d": {
+          "min": 76.43867867755796,
+          "max": 81.36601989966582
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9969173830053292,
+          "region_purity": 0.9026012673738752,
+          "median_nn_km_2d": 71.43768467511187
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9971919365191464,
+          "region_purity": 0.9178867765990968,
+          "median_nn_km_2d": 72.19374492750804
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 50,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9696085353602139,
+          "max": 0.9741365967647758
+        },
+        "region_purity": {
+          "min": 0.7245527430592025,
+          "max": 0.7854427055981514
+        },
+        "median_nn_km_2d": {
+          "min": 102.32455245782332,
+          "max": 110.90853693675592
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9879447062699458,
+          "region_purity": 0.851633231803382,
+          "median_nn_km_2d": 76.00628021416503
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9909857067552763,
+          "region_purity": 0.878416132759164,
+          "median_nn_km_2d": 75.39264563001024
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 200,
+      "min_dist": 0.0,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9864504287556154,
+          "max": 0.9878866203832931
+        },
+        "region_purity": {
+          "min": 0.7864580051115079,
+          "max": 0.8432237510065469
+        },
+        "median_nn_km_2d": {
+          "min": 95.34818495146345,
+          "max": 98.80455964804305
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9952038305501008,
+          "region_purity": 0.870482792423765,
+          "median_nn_km_2d": 86.32647492860691
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9960529633352809,
+          "region_purity": 0.8948289745474916,
+          "median_nn_km_2d": 85.86736553287616
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 200,
+      "min_dist": 0.1,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9826668716713418,
+          "max": 0.9850162276077381
+        },
+        "region_purity": {
+          "min": 0.7640724013584007,
+          "max": 0.8205510625634562
+        },
+        "median_nn_km_2d": {
+          "min": 95.4301033673026,
+          "max": 103.86587460204616
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9945249899467868,
+          "region_purity": 0.8487973952315934,
+          "median_nn_km_2d": 83.73677083622701
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9956262944062497,
+          "region_purity": 0.8828064278962294,
+          "median_nn_km_2d": 83.81061931604992
+        }
+      }
+    },
+    {
+      "metric": "euclidean",
+      "n_neighbors": 200,
+      "min_dist": 0.5,
+      "model": {
+        "trustworthiness_k15": {
+          "min": 0.9577514661413451,
+          "max": 0.9677796508192701
+        },
+        "region_purity": {
+          "min": 0.6737387529321149,
+          "max": 0.7069145397892378
+        },
+        "median_nn_km_2d": {
+          "min": 151.24112183984053,
+          "max": 165.0038037736895
+        }
+      },
+      "nulls": {
+        "ck_t39_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9882567840140764,
+          "region_purity": 0.7820046913839582,
+          "median_nn_km_2d": 94.13519354291822
+        },
+        "ck_t39b_d64_pairmlp_seed0": {
+          "trustworthiness_k15": 0.9852047371030677,
+          "region_purity": 0.8115324020586073,
+          "median_nn_km_2d": 89.86723508384652
+        }
+      }
+    }
+  ],
+  "complete": true,
+  "host": "gpusrv11",
+  "written": "2026-09-04 21:23:24"
+}

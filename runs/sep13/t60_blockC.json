@@ -1,0 +1,98 @@
+{
+  "block": "C",
+  "eval_tag": "t28_heldwin",
+  "n_windows": 425,
+  "n_tokens": 90000,
+  "km_note": "chord distances on the unit sphere x EARTH_R_KM = 6371.0088",
+  "earth_R_km": 6371.0088,
+  "c1": {
+    "source_to_centroid_km": {
+      "n": 425,
+      "min": 123.8493839879326,
+      "p25": 822.2192042080918,
+      "median": 1389.3068129895555,
+      "p75": 1888.670871517093,
+      "max": 3656.356238406009,
+      "mean": 1400.0902171511261,
+      "iqr": 1066.451667309001
+    },
+    "member_to_centroid_km_per_window_median": {
+      "n": 425,
+      "min": 757.2741438295113,
+      "p25": 1074.9848513016345,
+      "median": 1360.8116951211782,
+      "p75": 1595.6959197731228,
+      "max": 2161.5542752745405,
+      "mean": 1362.2607856142893,
+      "iqr": 520.7110684714883
+    },
+    "member_to_centroid_km_all_tokens": {
+      "n": 90000,
+      "min": 119.035082676022,
+      "p25": 850.5552428932987,
+      "median": 1382.7808213661274,
+      "p75": 1938.7479692229049,
+      "max": 4022.2230025022973,
+      "mean": 1433.1843183108165,
+      "iqr": 1088.192726329606
+    },
+    "ratio_median_source_over_member": 1.0209397949551278,
+    "frac_windows_source_within_100km_of_centroid": 0.0,
+    "frac_windows_source_within_500km_of_centroid": 0.12470588235294118
+  },
+  "c2": {
+    "pooled_corr_per_axis_xyz": [
+      0.6979984223074545,
+      0.7315461112903561,
+      0.6605829133505245
+    ],
+    "pooled_corr_all_components": 0.6965215093726995,
+    "mean_cosine_between_displacements": 0.5786856057738361,
+    "r2_source_displacement_predicts_centroid_displacement": 0.4875920995882306,
+    "per_window_cosine": {
+      "n": 425,
+      "min": -0.3739518453967573,
+      "p25": 0.42354297312906874,
+      "median": 0.5706092617675249,
+      "p75": 0.742212817035945,
+      "max": 0.9842845165210226,
+      "mean": 0.5713861898487049,
+      "iqr": 0.31866984390687625
+    }
+  },
+  "c3": {
+    "verdict": "uniform over the drawn set; no centrality weighting anywhere",
+    "lines": [
+      {
+        "what": "window centre",
+        "file": "src/swm/generate.py",
+        "line": 245,
+        "code": "centre = int(self.centres[self.rng.integers(len(self.centres))]"
+      },
+      {
+        "what": "window radius",
+        "file": "src/swm/generate.py",
+        "line": 248,
+        "code": "radius = float(np.exp(self.rng.uniform(np.log(self.cfg.radius_km_lo),"
+      },
+      {
+        "what": "set size",
+        "file": "src/swm/generate.py",
+        "line": 292,
+        "code": "n = int(self.rng.integers(self.cfg.n_min, self.cfg.n_max + 1))"
+      },
+      {
+        "what": "set members",
+        "file": "src/swm/generate.py",
+        "line": 294,
+        "code": "rows = self.rng.choice(pool, size=n, replace=False)"
+      },
+      {
+        "what": "THE SOURCE",
+        "file": "src/swm/generate.py",
+        "line": 309,
+        "code": "source = int(self.rng.integers(n))"
+      }
+    ]
+  }
+}

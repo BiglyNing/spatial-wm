@@ -1,0 +1,77 @@
+{
+  "subject": "model_seed2",
+  "role": "subject: trained model, seed 2",
+  "target": "gc",
+  "trained_on": "t28 fresh-per-batch stream @ operating point",
+  "evaluated_on": "t28_heldwin (frozen held-out-window exam, 3,000 windows); readout fitted and scored on pairs drawn from that exam only",
+  "table_sha16": "0b1d4f325ffb5222",
+  "provenance": {
+    "subject": "transformer_seed2",
+    "kind": "transformer",
+    "seed": 2,
+    "checkpoint": "t39_d64_transformer_seed2/ckpt_final.pt#sha256=02d330c84a44be5c",
+    "step": 60000,
+    "rownorm_rms": 0.4247466347406727
+  },
+  "readers": {
+    "bilinear": {
+      "fit": {
+        "fit_r2": 0.6757683264875938,
+        "alpha": 1000.0,
+        "n_params": 2145,
+        "n_fit_pairs": 345901,
+        "params_per_pair": 0.006201196296050026
+      },
+      "seconds": 272.9,
+      "pair_holdout": {
+        "n_pairs": 86475,
+        "r2": 0.6724002511111858,
+        "median_km_err": 355.01054821493994,
+        "r2_ci95": [
+          0.6674555883066754,
+          0.6778054521239572
+        ],
+        "km_err_ci95": [
+          350.85527598450875,
+          360.2581197087963
+        ]
+      },
+      "city_holdout": {
+        "n_pairs": 13356,
+        "r2": 0.6601959773273283,
+        "median_km_err": 351.97080260227494,
+        "r2_ci95": [
+          0.6485753911448113,
+          0.67028289290134
+        ],
+        "km_err_ci95": [
+          342.45409130691013,
+          362.44517884342537
+        ]
+      },
+      "gap_r2_pair_minus_city": 0.012204273783857578
+    }
+  },
+  "table_sha16_after": "0b1d4f325ffb5222",
+  "exam": {
+    "path": "runs/t46sp_shared/eval_heldwin.npz",
+    "sha256_16": "0903120a44733577",
+    "which": "heldwin"
+  },
+  "n_unique_pairs": 598134,
+  "n_observations": 634743,
+  "splits": {
+    "fit": 345901,
+    "pair_holdout": 86475,
+    "city_holdout": 13356,
+    "n_cities_total": 8618,
+    "n_cities_held": 1293,
+    "seed": 63,
+    "frac_pair": 0.2,
+    "frac_city": 0.15
+  },
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:34:38",
+  "schema": "t63.blockA.v1",
+  "complete": true
+}

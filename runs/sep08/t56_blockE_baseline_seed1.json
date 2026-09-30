@@ -1,0 +1,109 @@
+{
+  "task": "t56_blockE_pc_ablation_representational",
+  "arm_keys": [
+    "run",
+    "checkpoint_sha256",
+    "table_var_frac",
+    "conditions"
+  ],
+  "cond_keys": [
+    "registration_gap",
+    "registration_raw",
+    "city_random_median_km",
+    "city_blocked_median_km",
+    "procrustes",
+    "pr",
+    "dim95",
+    "table_energy"
+  ],
+  "floor": -7.8016,
+  "primary_cell": "four_fit_one|linear|ecef_abs|align_from_fit",
+  "split_rng": 0,
+  "e4_matched_control": "NOT rebuilt, and not an omission. PC1 is the maximum-variance direction, so by the Rayleigh quotient no direction orthogonal to it can carry more table energy than PC2's share. Any 'matched' control would therefore be partly PC1 and circular. PC2/PC3 are the substitute and the stronger test.",
+  "table_dir": "runs/sep08/t56_ablated_tables",
+  "subjects": {
+    "baseline_seed1": {
+      "run": "t39_d64_transformer_seed1",
+      "checkpoint_sha256": "4a9a508c0cc303fe",
+      "table_var_frac": [
+        0.2984054997092745,
+        0.18120060671539603,
+        0.08601066472152735,
+        0.06211468531049104,
+        0.059644594906478075,
+        0.03730095898170813,
+        0.0241354266121103,
+        0.02037622692344261,
+        0.01562625475571951,
+        0.014068455541663987
+      ],
+      "conditions": {
+        "none": {
+          "registration_raw": -9.568236967036812,
+          "registration_gap": -1.7666369670368125,
+          "city_random_median_km": 622.8243083188614,
+          "city_blocked_median_km": 1510.5240142523116,
+          "procrustes": 0.9918226524639049,
+          "pr": 7.118151533486072,
+          "dim95": 44,
+          "table_energy": 0.0
+        },
+        "pc1": {
+          "registration_raw": -8.516138932426,
+          "registration_gap": -0.7145389324259996,
+          "city_random_median_km": 1024.8789216470561,
+          "city_blocked_median_km": 2082.9776670747506,
+          "procrustes": 0.9915446472296611,
+          "pr": 9.569093872775753,
+          "dim95": 49,
+          "table_energy": 0.2984054997092746
+        },
+        "pc2": {
+          "registration_raw": -9.39133249776074,
+          "registration_gap": -1.5897324977607399,
+          "city_random_median_km": 763.4151478688051,
+          "city_blocked_median_km": 2053.982019008363,
+          "procrustes": 0.9907608408728472,
+          "pr": 6.227760607848985,
+          "dim95": 47,
+          "table_energy": 0.18120060671539637
+        },
+        "pc3": {
+          "registration_raw": -9.645938951521494,
+          "registration_gap": -1.844338951521494,
+          "city_random_median_km": 884.6285739811776,
+          "city_blocked_median_km": 2070.1338489064497,
+          "procrustes": 0.9942397111192017,
+          "pr": 6.276869642395235,
+          "dim95": 45,
+          "table_energy": 0.08601066472152735
+        },
+        "random": {
+          "registration_raw": -9.545682527735075,
+          "registration_gap": -1.7440825277350758,
+          "city_random_median_km": 632.0700360864266,
+          "city_blocked_median_km": 1502.1447656528799,
+          "procrustes": 0.9915035389215279,
+          "pr": 7.201972236807906,
+          "dim95": 43.5,
+          "table_energy": 0.01733673946436568
+        },
+        "random_sd": {
+          "registration_raw": 0.013673364386108666,
+          "registration_gap": 0.013673364386108666,
+          "city_random_median_km": 7.941495850088074,
+          "city_blocked_median_km": 5.775913818997992,
+          "procrustes": 0.00010818991730088268,
+          "pr": 0.08621622644349758,
+          "dim95": 0.5,
+          "table_energy": 0.0036723277443816062
+        }
+      }
+    }
+  },
+  "total_seconds": 7146.6,
+  "requested": [
+    "baseline_seed1"
+  ],
+  "complete": true
+}

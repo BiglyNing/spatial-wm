@@ -400,38 +400,66 @@ def train_stream(spec, mcfg: ModelConfig, tcfg: TrainConfig, run_dir: Path,
         if pin_P.shape != (mcfg.n_cities, mcfg.d_embed):
             raise ValueError(f"embed_pin P has shape {tuple(pin_P.shape)}, "
                              f"expected {(mcfg.n_cities, mcfg.d_embed)}")
-        if pin_R.shape[0] != mcfg.d_embed:
+        # Task 57 Block A: `R` may be GLOBAL (d, k) -- one fixed subspace, §42/§46's arm --
+        # or PER-ROW (V, d, k), a local orthonormal frame for every city. The per-row form
+        # is what a CURVED manifold needs: its tangent space varies from city to city, so
+        # there is no fixed complement to project out. Same algebra, one index more.
+        pin_perrow = (pin_R.ndim == 3)
+        if pin_perrow:
+            if pin_R.shape[:2] != (mcfg.n_cities, mcfg.d_embed):
+                raise ValueError(f"embed_pin per-row R has shape {tuple(pin_R.shape)}, "
+                                 f"expected ({mcfg.n_cities}, {mcfg.d_embed}, k)")
+        elif pin_R.shape[0] != mcfg.d_embed:
             raise ValueError(f"embed_pin R has shape {tuple(pin_R.shape)}, "
                              f"expected ({mcfg.d_embed}, k)")
-        pin_target = pin_P @ pin_R                      # the invariant: E R == P R
+
+        def _pin_proj_coeff(W):
+            """The frozen coordinates of every row: (V, k)."""
+            return (torch.einsum("vd,vdk->vk", W, pin_R) if pin_perrow else W @ pin_R)
+
+        def _pin_expand(C):
+            """Put frozen coordinates back into R^d: (V, d)."""
+            return (torch.einsum("vk,vdk->vd", C, pin_R) if pin_perrow else C @ pin_R.T)
+
+        pin_target = _pin_proj_coeff(pin_P)             # the invariant: E R == P R
         pin_target_norm = float(torch.linalg.norm(pin_target))
         # first-layer input projection, for the usage diagnostic
         _proj = getattr(model, "proj", None)
         pin_proj_w = _proj.weight if isinstance(_proj, nn.Linear) else None
-        print(f"subspace pin: P{tuple(pin_P.shape)} R{tuple(pin_R.shape)}, "
-              f"{pin_R.shape[1]} of {mcfg.d_embed} dimensions frozen "
-              f"({pin_R.shape[1] / mcfg.d_embed:.1%} null expectation for weight mass)",
+        pin_k = pin_R.shape[-1]
+        print(f"subspace pin: P{tuple(pin_P.shape)} R{tuple(pin_R.shape)} "
+              f"({'PER-ROW local frames' if pin_perrow else 'global subspace'}), "
+              f"{pin_k} of {mcfg.d_embed} dimensions frozen "
+              f"({pin_k / mcfg.d_embed:.1%} null expectation for weight mass)",
               flush=True)
 
     def _apply_pin() -> None:
         with torch.no_grad():
             W = model.embed.weight
-            W.sub_((W @ pin_R) @ pin_R.T).add_(pin_P)
+            W.sub_(_pin_expand(_pin_proj_coeff(W))).add_(pin_P)
 
     def _pin_diag() -> dict:
         """Frame residual and the two usage numbers. Cheap: one V×3 matmul."""
         with torch.no_grad():
             W = model.embed.weight
-            resid = float(torch.linalg.norm(W @ pin_R - pin_target)) / pin_target_norm
+            resid = float(torch.linalg.norm(_pin_proj_coeff(W) - pin_target)) \
+                / pin_target_norm
             d = {"pin_frame_residual": resid}
             if pin_proj_w is not None:
                 # squared weight mass of the first-layer input projection that lands on
                 # the pinned subspace. Columns of `proj.weight` are indexed by embedding
                 # dimension, so the pinned share is ||W_proj R||² / ||W_proj||².
+                # Per-row: there is no single subspace, so this is the MEAN over cities
+                # of the same ratio against each city's own local frame.
                 tot = float((pin_proj_w ** 2).sum())
-                onpin = float(((pin_proj_w @ pin_R) ** 2).sum())
+                if pin_perrow:
+                    onpin = float((torch.einsum("hd,vdk->vhk", pin_proj_w, pin_R) ** 2)
+                                  .sum(dim=(1, 2)).mean())
+                else:
+                    onpin = float(((pin_proj_w @ pin_R) ** 2).sum())
                 d["pin_input_weight_mass"] = (onpin / tot) if tot else float("nan")
-                d["pin_input_weight_mass_null"] = pin_R.shape[1] / mcfg.d_embed
+                d["pin_input_weight_mass_null"] = pin_R.shape[-1] / mcfg.d_embed
+                d["pin_is_per_row"] = bool(pin_perrow)
             return d
 
     if pin_P is not None:

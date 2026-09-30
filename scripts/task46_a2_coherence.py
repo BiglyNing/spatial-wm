@@ -68,7 +68,7 @@ MAX_FOLDS = 6          # folds evaluated per region per point, so cost is flat i
 N_BOOT = 300
 
 
-def load_tables(which, extra=None, project_off_R=False):
+def load_tables(which, extra=None, project_off_R=False, pin_npz=None):
     """`extra` is a list of NAME=path.npy pairs, so an arbitrary embedding snapshot --
     a Task 46 Stage B checkpoint, say -- can be swept without editing this table."""
     idx = CityIndex.load(CACHE / FRAME)
@@ -130,8 +130,18 @@ def load_tables(which, extra=None, project_off_R=False):
         # 61 dimensions the model was free to shape -- which is what tells you whether
         # the model rebuilt a warped local representation alongside the free frame or
         # let the frame do the work.
-        Rt = F.random_R(64, 3, R_SEED)
-        out = {f"{k}[complement]": (E - (E @ Rt) @ Rt.T, f"{lab}#projected_off_R")
+        # Task 47: the pinned subspace is no longer always the full 64x3 draw -- the
+        # rank axis pins 1 or 2 of its columns and the capacity axis lives at another
+        # width entirely, where a 64x3 basis is not even conformable. `--pin-npz` hands
+        # over the arm's OWN R_r, which is the only basis whose complement is the
+        # "dimensions the model was free to shape" for that arm. Without it the Task 46
+        # behaviour is unchanged.
+        if pin_npz is not None:
+            Rt = np.load(pin_npz)["R"].astype(np.float64)
+        else:
+            Rt = F.random_R(64, 3, R_SEED)
+        out = {f"{k}[complement]": (E - (E @ Rt) @ Rt.T, f"{lab}#projected_off_R"
+                                    f"{'' if pin_npz is None else '(' + str(pin_npz) + ')'}")
                for k, (E, lab) in out.items()}
     return out, xyz, kpu
 
@@ -213,6 +223,10 @@ def main(argv=None) -> int:
                         "reads +1.000 by construction.")
     p.add_argument("--extra", nargs="*", default=[],
                    help="NAME=path/to/emb_XXXXXX.npy, swept alongside --tables")
+    p.add_argument("--pin-npz", default=None,
+                   help="take the pinned basis R_r from this arm's own pin file rather "
+                        "than assuming the 64x3 Stage 0 draw. Required for any Task 47 "
+                        "cell whose rank is not 3 or whose d_embed is not 64.")
     p.add_argument("--out", default=str(OUT / "t46_a2_coherence.json"))
     a = p.parse_args(argv)
     which = "all" if a.tables == ["all"] else set(a.tables)
@@ -220,7 +234,7 @@ def main(argv=None) -> int:
         which = set()          # --extra alone means "only these"
 
     region = np.load(REGION_FILE)["region"].astype(int)
-    tables, xyz, kpu = load_tables(which, a.extra, a.project_off_R)
+    tables, xyz, kpu = load_tables(which, a.extra, a.project_off_R, a.pin_npz)
     print(f"{len(tables)} tables, {len(SWEEP)} sweep points, "
           f"<= {MAX_FOLDS} folds/region\n", flush=True)
 

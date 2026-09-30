@@ -1,0 +1,151 @@
+{
+  "schema": "t63.blockB.v1",
+  "subject": "model_seed2",
+  "role": "subject: trained model, seed 2",
+  "separation_axis": "travel",
+  "trained_on": "t28 fresh-per-batch stream @ operating point",
+  "evaluated_on": "t28_heldwin (frozen held-out-window exam, 3,000 windows); readout fitted and scored on pairs drawn from that exam only",
+  "table_sha16": "0b1d4f325ffb5222",
+  "provenance": {
+    "subject": "transformer_seed2",
+    "kind": "transformer",
+    "seed": 2,
+    "checkpoint": "t39_d64_transformer_seed2/ckpt_final.pt#sha256=02d330c84a44be5c",
+    "step": 60000,
+    "rownorm_rms": 0.4247466347406727
+  },
+  "fit": {
+    "fit_r2": 0.6499147104112999,
+    "alpha": 1000.0,
+    "n_params": 2145,
+    "n_fit_pairs": 345901,
+    "params_per_pair": 0.006201196296050026
+  },
+  "holdout_design": "pair_holdout (both cities in the fit set)",
+  "bands": [
+    {
+      "band": "0-1000",
+      "n_pairs": 17065,
+      "r2": -0.17905771575179874,
+      "median_km_err": 242.41616404530572,
+      "log_err_sd": 0.6310680227266299,
+      "median_abs_log_err": 0.38521514993770545,
+      "median_rel_err": 0.33834657869713175,
+      "target_sd_in_band": 0.7279027267995721,
+      "r2_ci95": [
+        -0.20972833867320878,
+        -0.1537046420044286
+      ],
+      "km_err_ci95": [
+        236.537653442711,
+        248.66192563081646
+      ],
+      "median_separation_km": 587.4132685837799,
+      "cooccur_frac": 1.0,
+      "cooccur_median_count": 9165.0,
+      "labelled_frac": 1.0,
+      "labelled_median_count": 90.0
+    },
+    {
+      "band": "1000-2000",
+      "n_pairs": 21388,
+      "r2": -1.6308543133836197,
+      "median_km_err": 290.5265966847014,
+      "log_err_sd": 0.31517613682502177,
+      "median_abs_log_err": 0.2022462284427169,
+      "median_rel_err": 0.20035401349700033,
+      "target_sd_in_band": 0.19551802608057262,
+      "r2_ci95": [
+        -1.6944517832573947,
+        -1.5629497664241423
+      ],
+      "km_err_ci95": [
+        285.7858707870021,
+        294.1227442119866
+      ],
+      "median_separation_km": 1494.0469609892,
+      "cooccur_frac": 1.0,
+      "cooccur_median_count": 7990.5,
+      "labelled_frac": 1.0,
+      "labelled_median_count": 77.0
+    },
+    {
+      "band": "2000-3000",
+      "n_pairs": 18673,
+      "r2": -9.332224454277235,
+      "median_km_err": 562.0705892101314,
+      "log_err_sd": 0.36472770465915777,
+      "median_abs_log_err": 0.23950711325925322,
+      "median_rel_err": 0.24242738922136978,
+      "target_sd_in_band": 0.1167501177147771,
+      "r2_ci95": [
+        -9.664968642189457,
+        -9.096388978271873
+      ],
+      "km_err_ci95": [
+        553.697765534817,
+        572.0378986122474
+      ],
+      "median_separation_km": 2468.763983315604,
+      "cooccur_frac": 1.0,
+      "cooccur_median_count": 7208.0,
+      "labelled_frac": 0.9999464467412842,
+      "labelled_median_count": 67.0
+    },
+    {
+      "band": "3000-4500",
+      "n_pairs": 18375,
+      "r2": -13.966408972431333,
+      "median_km_err": 1036.7831439795214,
+      "log_err_sd": 0.4384211935096442,
+      "median_abs_log_err": 0.300997531156149,
+      "median_rel_err": 0.301938151385466,
+      "target_sd_in_band": 0.11551425126227836,
+      "r2_ci95": [
+        -14.36406357868733,
+        -13.5597987171018
+      ],
+      "km_err_ci95": [
+        1018.4530487235921,
+        1052.0658752206577
+      ],
+      "median_separation_km": 3623.733213657439,
+      "cooccur_frac": 1.0,
+      "cooccur_median_count": 5477.0,
+      "labelled_frac": 0.9996734693877551,
+      "labelled_median_count": 44.0
+    },
+    {
+      "band": "4500-inf",
+      "n_pairs": 10974,
+      "r2": -14.475001595078322,
+      "median_km_err": 2016.266268151489,
+      "log_err_sd": 0.5229417339991393,
+      "median_abs_log_err": 0.4314313118539932,
+      "median_rel_err": 0.4730906751797378,
+      "target_sd_in_band": 0.16436527444904325,
+      "r2_ci95": [
+        -15.47632838811508,
+        -13.540767520814214
+      ],
+      "km_err_ci95": [
+        1978.8361722054838,
+        2060.1625597037983
+      ],
+      "median_separation_km": 5325.2679852482415,
+      "cooccur_frac": 0.9999088755239658,
+      "cooccur_median_count": 2669.5,
+      "labelled_frac": 0.9849644614543467,
+      "labelled_median_count": 18.0
+    }
+  ],
+  "cooccurrence_source": "runs/sep04/t51_replay_merged/tally_ALL.npz -- the \u00a747/\u00a751 per-pair TRAINING-stream tally: `win` = drawn into the same 250-city subset, `lab` = actually received a (source,destination) label",
+  "exam": {
+    "path": "runs/t46sp_shared/eval_heldwin.npz",
+    "sha256_16": "0903120a44733577",
+    "which": "heldwin"
+  },
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:33:54",
+  "complete": true
+}

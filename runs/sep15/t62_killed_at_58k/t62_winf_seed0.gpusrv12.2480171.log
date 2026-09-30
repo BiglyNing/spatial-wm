@@ -1,0 +1,674 @@
+[2026-09-15 01:24:40] gpusrv12 pid=2480171 arm=winf seed=0 dev=0 steps=60000 workers=20 diffmax=1
+  explicit --steps 60000 overrides inherited 60000
+  explicit --eval-every 10000 overrides inherited 10000
+  explicit --w-km inf overrides inherited 50.0
+  explicit --workers 20 overrides inherited 20
+inheriting config from runs/t39_d64_transformer_seed0/config.json
+V=9,521  train centres 8,569  held-out 952
+  centre split reproduces inherited run exactly (sha b11faccc43e2d0dd)
+  seenwin: 3,000 examples
+  heldwin: 3,000 examples
+label norm: mean 7.5156  sd 0.8783
+  triplets seenwin: 105,633 (6,239 adversarial)
+  triplets heldwin: 105,937 (5,882 adversarial)
+
+--- machine-generated config diff vs runs/t39_d64_transformer_seed0/config.json ---
+  CHANGED  stream.edge_rules.w_km: 50.0 -> inf
+  schema   model.embed_init: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   model.embed_pin: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   stream.aux: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   stream.pair_holdout: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+--- 1 real entry, 4 schema no-op(s) ---
+
+/u/rnx2bc/.conda/envs/swm/lib/python3.11/site-packages/torch/nn/modules/transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+model: 1,807,809 params (609,344 in the embedding table)
+regime: fresh-per-batch, 20 workers, 8,569 training centres
+  step    100  loss 1.28625  emb_pr 63.55  dim95 61  stall 0.3%  0.82 it/s
+  step    200  loss 0.95687  emb_pr 63.04  dim95 61  stall 0.5%  1.34 it/s
+  step    300  loss 0.95650  emb_pr 62.25  dim95 61  stall 0.7%  1.70 it/s
+  step    400  loss 0.95568  emb_pr 59.57  dim95 61  stall 0.8%  1.97 it/s
+  step    500  loss 0.93084  emb_pr 51.84  dim95 60  stall 0.9%  2.17 it/s
+  step    600  loss 0.75912  emb_pr 44.68  dim95 60  stall 1.0%  2.32 it/s
+  step    700  loss 0.56828  emb_pr 39.93  dim95 60  stall 1.1%  2.45 it/s
+  step    800  loss 0.46672  emb_pr 36.14  dim95 60  stall 1.1%  2.56 it/s
+  step    900  loss 0.37856  emb_pr 32.57  dim95 60  stall 1.1%  2.64 it/s
+  step   1000  loss 0.32044  emb_pr 29.12  dim95 60  stall 1.2%  2.72 it/s
+      diag  grad_emb 0.4494  grad_body 4.4565  rows_moved>50% 0.003  row_norm 0.1823  canary_km [4085, 3807, 3692, 4650, 3852]
+  step   1100  loss 0.25939  emb_pr 26.09  dim95 59  stall 1.2%  2.78 it/s
+  step   1200  loss 0.21606  emb_pr 23.91  dim95 59  stall 1.2%  2.84 it/s
+  step   1300  loss 0.17969  emb_pr 22.01  dim95 59  stall 1.3%  2.89 it/s
+  step   1400  loss 0.15374  emb_pr 20.72  dim95 59  stall 1.3%  2.93 it/s
+  step   1500  loss 0.13411  emb_pr 19.22  dim95 59  stall 1.3%  2.97 it/s
+  step   1600  loss 0.11640  emb_pr 18.01  dim95 59  stall 1.3%  3.00 it/s
+  step   1700  loss 0.10307  emb_pr 17.11  dim95 58  stall 1.3%  3.04 it/s
+  step   1800  loss 0.09185  emb_pr 16.42  dim95 58  stall 1.3%  3.06 it/s
+  step   1900  loss 0.08706  emb_pr 15.79  dim95 58  stall 1.3%  3.09 it/s
+  step   2000  loss 0.08305  emb_pr 15.30  dim95 58  stall 1.3%  3.11 it/s
+      diag  grad_emb 0.2011  grad_body 0.5834  rows_moved>50% 0.119  row_norm 0.2061  canary_km [2991, 1980, 2537, 3080, 2467]
+  step   2100  loss 0.07849  emb_pr 14.89  dim95 58  stall 1.3%  3.14 it/s
+  step   2200  loss 0.07365  emb_pr 14.52  dim95 58  stall 1.3%  3.16 it/s
+  step   2300  loss 0.07342  emb_pr 14.16  dim95 58  stall 1.3%  3.17 it/s
+  step   2400  loss 0.06930  emb_pr 13.87  dim95 57  stall 1.3%  3.19 it/s
+  step   2500  loss 0.06750  emb_pr 13.59  dim95 57  stall 1.4%  3.21 it/s
+  step   2600  loss 0.06687  emb_pr 13.36  dim95 57  stall 1.3%  3.22 it/s
+  step   2700  loss 0.06487  emb_pr 13.15  dim95 57  stall 1.4%  3.24 it/s
+  step   2800  loss 0.06359  emb_pr 12.94  dim95 57  stall 1.4%  3.25 it/s
+  step   2900  loss 0.06300  emb_pr 12.74  dim95 57  stall 1.4%  3.26 it/s
+  step   3000  loss 0.06151  emb_pr 12.57  dim95 57  stall 1.4%  3.27 it/s
+      diag  grad_emb 0.1498  grad_body 0.5918  rows_moved>50% 0.249  row_norm 0.2188  canary_km [3104, 1883, 3245, 3203, 2137]
+  step   3100  loss 0.06222  emb_pr 12.41  dim95 57  stall 1.4%  3.28 it/s
+  step   3200  loss 0.05960  emb_pr 12.26  dim95 57  stall 1.4%  3.29 it/s
+  step   3300  loss 0.05993  emb_pr 12.11  dim95 57  stall 1.4%  3.30 it/s
+  step   3400  loss 0.05953  emb_pr 11.96  dim95 57  stall 1.4%  3.31 it/s
+  step   3500  loss 0.05917  emb_pr 11.81  dim95 57  stall 1.4%  3.32 it/s
+  step   3600  loss 0.05664  emb_pr 11.68  dim95 57  stall 1.4%  3.33 it/s
+  step   3700  loss 0.05684  emb_pr 11.56  dim95 56  stall 1.4%  3.34 it/s
+  step   3800  loss 0.05729  emb_pr 11.45  dim95 56  stall 1.3%  3.35 it/s
+  step   3900  loss 0.05626  emb_pr 11.34  dim95 56  stall 1.3%  3.36 it/s
+  step   4000  loss 0.05491  emb_pr 11.23  dim95 56  stall 1.3%  3.36 it/s
+      diag  grad_emb 0.1293  grad_body 0.1931  rows_moved>50% 0.372  row_norm 0.2289  canary_km [4360, 1996, 3450, 4146, 1792]
+  step   4100  loss 0.05542  emb_pr 11.13  dim95 56  stall 1.3%  3.37 it/s
+  step   4200  loss 0.05536  emb_pr 11.04  dim95 56  stall 1.3%  3.38 it/s
+  step   4300  loss 0.05474  emb_pr 10.94  dim95 56  stall 1.3%  3.39 it/s
+  step   4400  loss 0.05300  emb_pr 10.84  dim95 56  stall 1.2%  3.39 it/s
+  step   4500  loss 0.05220  emb_pr 10.76  dim95 56  stall 1.2%  3.40 it/s
+  step   4600  loss 0.05240  emb_pr 10.68  dim95 56  stall 1.2%  3.40 it/s
+  step   4700  loss 0.05256  emb_pr 10.60  dim95 56  stall 1.2%  3.41 it/s
+  step   4800  loss 0.05153  emb_pr 10.52  dim95 56  stall 1.2%  3.42 it/s
+  step   4900  loss 0.05116  emb_pr 10.45  dim95 56  stall 1.2%  3.42 it/s
+  step   5000  loss 0.04961  emb_pr 10.37  dim95 56  stall 1.2%  3.43 it/s
+      diag  grad_emb 0.1339  grad_body 0.3262  rows_moved>50% 0.483  row_norm 0.2388  canary_km [5154, 2154, 4480, 5111, 1775]
+  step   5100  loss 0.05041  emb_pr 10.31  dim95 56  stall 1.1%  3.43 it/s
+  step   5200  loss 0.04890  emb_pr 10.24  dim95 55  stall 1.1%  3.44 it/s
+  step   5300  loss 0.04870  emb_pr 10.16  dim95 55  stall 1.1%  3.44 it/s
+  step   5400  loss 0.04897  emb_pr 10.10  dim95 55  stall 1.1%  3.44 it/s
+  step   5500  loss 0.04936  emb_pr 10.04  dim95 55  stall 1.1%  3.45 it/s
+  step   5600  loss 0.04738  emb_pr 9.98  dim95 55  stall 1.1%  3.45 it/s
+  step   5700  loss 0.04734  emb_pr 9.92  dim95 55  stall 1.1%  3.46 it/s
+  step   5800  loss 0.04793  emb_pr 9.86  dim95 55  stall 1.1%  3.46 it/s
+  step   5900  loss 0.04696  emb_pr 9.81  dim95 55  stall 1.1%  3.47 it/s
+  step   6000  loss 0.04580  emb_pr 9.75  dim95 55  stall 1.1%  3.47 it/s
+      diag  grad_emb 0.1104  grad_body 0.1991  rows_moved>50% 0.585  row_norm 0.2488  canary_km [6267, 3099, 5375, 6248, 2224]
+  step   6100  loss 0.04556  emb_pr 9.70  dim95 55  stall 1.1%  3.47 it/s
+  step   6200  loss 0.04382  emb_pr 9.65  dim95 55  stall 1.0%  3.48 it/s
+  step   6300  loss 0.04493  emb_pr 9.61  dim95 55  stall 1.0%  3.48 it/s
+  step   6400  loss 0.04402  emb_pr 9.56  dim95 55  stall 1.0%  3.48 it/s
+  step   6500  loss 0.04405  emb_pr 9.51  dim95 55  stall 1.0%  3.49 it/s
+  step   6600  loss 0.04358  emb_pr 9.47  dim95 54  stall 1.0%  3.49 it/s
+  step   6700  loss 0.04397  emb_pr 9.43  dim95 54  stall 1.0%  3.49 it/s
+  step   6800  loss 0.04389  emb_pr 9.39  dim95 54  stall 1.0%  3.49 it/s
+  step   6900  loss 0.04270  emb_pr 9.34  dim95 54  stall 1.0%  3.50 it/s
+  step   7000  loss 0.04285  emb_pr 9.30  dim95 54  stall 1.0%  3.50 it/s
+      diag  grad_emb 0.1367  grad_body 1.5774  rows_moved>50% 0.668  row_norm 0.2587  canary_km [6758, 4834, 5706, 6617, 3047]
+  step   7100  loss 0.04312  emb_pr 9.27  dim95 54  stall 1.0%  3.50 it/s
+  step   7200  loss 0.04228  emb_pr 9.23  dim95 54  stall 1.0%  3.51 it/s
+  step   7300  loss 0.04162  emb_pr 9.19  dim95 54  stall 1.0%  3.51 it/s
+  step   7400  loss 0.04102  emb_pr 9.15  dim95 54  stall 1.0%  3.51 it/s
+  step   7500  loss 0.04304  emb_pr 9.11  dim95 54  stall 1.0%  3.51 it/s
+  step   7600  loss 0.04167  emb_pr 9.07  dim95 54  stall 1.0%  3.51 it/s
+  step   7700  loss 0.04093  emb_pr 9.04  dim95 54  stall 1.0%  3.52 it/s
+  step   7800  loss 0.04176  emb_pr 9.00  dim95 54  stall 0.9%  3.52 it/s
+  step   7900  loss 0.04072  emb_pr 8.97  dim95 54  stall 0.9%  3.52 it/s
+  step   8000  loss 0.04067  emb_pr 8.94  dim95 54  stall 0.9%  3.52 it/s
+      diag  grad_emb 0.1029  grad_body 0.2351  rows_moved>50% 0.745  row_norm 0.2688  canary_km [7631, 5167, 6275, 7806, 4553]
+  step   8100  loss 0.03944  emb_pr 8.90  dim95 53  stall 0.9%  3.53 it/s
+  step   8200  loss 0.03886  emb_pr 8.87  dim95 53  stall 0.9%  3.53 it/s
+  step   8300  loss 0.04004  emb_pr 8.84  dim95 53  stall 0.9%  3.53 it/s
+  step   8400  loss 0.03910  emb_pr 8.81  dim95 53  stall 0.9%  3.53 it/s
+  step   8500  loss 0.03910  emb_pr 8.78  dim95 53  stall 0.9%  3.53 it/s
+  step   8600  loss 0.03975  emb_pr 8.75  dim95 53  stall 0.9%  3.54 it/s
+  step   8700  loss 0.03814  emb_pr 8.73  dim95 53  stall 0.9%  3.54 it/s
+  step   8800  loss 0.03898  emb_pr 8.70  dim95 53  stall 0.9%  3.54 it/s
+  step   8900  loss 0.03872  emb_pr 8.67  dim95 53  stall 0.9%  3.54 it/s
+  step   9000  loss 0.03763  emb_pr 8.64  dim95 53  stall 0.9%  3.54 it/s
+      diag  grad_emb 0.0967  grad_body 0.3003  rows_moved>50% 0.803  row_norm 0.2786  canary_km [8399, 6132, 5886, 7483, 4009]
+  step   9100  loss 0.03758  emb_pr 8.62  dim95 53  stall 0.9%  3.54 it/s
+  step   9200  loss 0.03845  emb_pr 8.59  dim95 53  stall 0.9%  3.55 it/s
+  step   9300  loss 0.03800  emb_pr 8.56  dim95 53  stall 0.9%  3.55 it/s
+  step   9400  loss 0.03842  emb_pr 8.54  dim95 53  stall 0.9%  3.55 it/s
+  step   9500  loss 0.03745  emb_pr 8.52  dim95 52  stall 0.9%  3.55 it/s
+  step   9600  loss 0.03751  emb_pr 8.50  dim95 52  stall 0.9%  3.55 it/s
+  step   9700  loss 0.03674  emb_pr 8.47  dim95 52  stall 0.9%  3.55 it/s
+  step   9800  loss 0.03670  emb_pr 8.45  dim95 52  stall 0.9%  3.55 it/s
+  step   9900  loss 0.03686  emb_pr 8.43  dim95 52  stall 0.9%  3.56 it/s
+  step  10000  loss 0.03656  emb_pr 8.42  dim95 52  stall 0.9%  3.56 it/s
+      diag  grad_emb 0.1552  grad_body 0.4415  rows_moved>50% 0.843  row_norm 0.2881  canary_km [8374, 5919, 6226, 7192, 6286]
+    eval @ 10000: seenwin_eval_mse=0.0659  seenwin_eval_rmse_log_km=0.2254  seenwin_eval_spearman=0.9567  heldwin_eval_mse=0.0638  heldwin_eval_rmse_log_km=0.2218  heldwin_eval_spearman=0.9584  seenwin_adv_triplet=0.4531  seenwin_triplet=0.9577  heldwin_adv_triplet=0.4444  heldwin_triplet=0.9591
+  step  10100  loss 0.03574  emb_pr 8.40  dim95 52  stall 0.9%  3.55 it/s
+  step  10200  loss 0.03577  emb_pr 8.38  dim95 52  stall 0.9%  3.55 it/s
+  step  10300  loss 0.03632  emb_pr 8.36  dim95 52  stall 0.9%  3.56 it/s
+  step  10400  loss 0.03520  emb_pr 8.34  dim95 52  stall 0.9%  3.56 it/s
+  step  10500  loss 0.03582  emb_pr 8.31  dim95 52  stall 0.9%  3.56 it/s
+  step  10600  loss 0.03642  emb_pr 8.30  dim95 52  stall 0.9%  3.56 it/s
+  step  10700  loss 0.03624  emb_pr 8.28  dim95 52  stall 0.8%  3.56 it/s
+  step  10800  loss 0.03514  emb_pr 8.26  dim95 52  stall 0.8%  3.56 it/s
+  step  10900  loss 0.03445  emb_pr 8.24  dim95 52  stall 0.8%  3.56 it/s
+  step  11000  loss 0.03523  emb_pr 8.23  dim95 52  stall 0.8%  3.56 it/s
+      diag  grad_emb 0.1083  grad_body 0.3563  rows_moved>50% 0.872  row_norm 0.2973  canary_km [8621, 6977, 6382, 7646, 7081]
+  step  11100  loss 0.03634  emb_pr 8.21  dim95 51  stall 0.8%  3.57 it/s
+  step  11200  loss 0.03462  emb_pr 8.19  dim95 51  stall 0.8%  3.57 it/s
+  step  11300  loss 0.03456  emb_pr 8.18  dim95 51  stall 0.8%  3.57 it/s
+  step  11400  loss 0.03433  emb_pr 8.17  dim95 51  stall 0.8%  3.57 it/s
+  step  11500  loss 0.03439  emb_pr 8.15  dim95 51  stall 0.8%  3.57 it/s
+  step  11600  loss 0.03360  emb_pr 8.14  dim95 51  stall 0.8%  3.57 it/s
+  step  11700  loss 0.03395  emb_pr 8.12  dim95 51  stall 0.8%  3.57 it/s
+  step  11800  loss 0.03380  emb_pr 8.11  dim95 51  stall 0.8%  3.57 it/s
+  step  11900  loss 0.03544  emb_pr 8.10  dim95 51  stall 0.8%  3.57 it/s
+  step  12000  loss 0.03400  emb_pr 8.08  dim95 51  stall 0.8%  3.57 it/s
+      diag  grad_emb 0.0900  grad_body 0.3621  rows_moved>50% 0.899  row_norm 0.3062  canary_km [10124, 6869, 6647, 7172, 7079]
+  step  12100  loss 0.03324  emb_pr 8.07  dim95 51  stall 0.8%  3.58 it/s
+  step  12200  loss 0.03300  emb_pr 8.06  dim95 51  stall 0.8%  3.58 it/s
+  step  12300  loss 0.03374  emb_pr 8.05  dim95 51  stall 0.8%  3.58 it/s
+  step  12400  loss 0.03281  emb_pr 8.04  dim95 51  stall 0.8%  3.58 it/s
+  step  12500  loss 0.03281  emb_pr 8.03  dim95 51  stall 0.8%  3.58 it/s
+  step  12600  loss 0.03302  emb_pr 8.02  dim95 51  stall 0.8%  3.58 it/s
+  step  12700  loss 0.03357  emb_pr 8.01  dim95 50  stall 0.8%  3.58 it/s
+  step  12800  loss 0.03362  emb_pr 7.99  dim95 50  stall 0.8%  3.58 it/s
+  step  12900  loss 0.03288  emb_pr 7.98  dim95 50  stall 0.8%  3.58 it/s
+  step  13000  loss 0.03221  emb_pr 7.97  dim95 50  stall 0.8%  3.58 it/s
+      diag  grad_emb 0.1096  grad_body 0.4552  rows_moved>50% 0.919  row_norm 0.3144  canary_km [9660, 7407, 7565, 7715, 8619]
+  step  13100  loss 0.03211  emb_pr 7.97  dim95 50  stall 0.8%  3.58 it/s
+  step  13200  loss 0.03158  emb_pr 7.95  dim95 50  stall 0.8%  3.59 it/s
+  step  13300  loss 0.03206  emb_pr 7.94  dim95 50  stall 0.8%  3.59 it/s
+  step  13400  loss 0.03143  emb_pr 7.93  dim95 50  stall 0.8%  3.59 it/s
+  step  13500  loss 0.03242  emb_pr 7.92  dim95 50  stall 0.8%  3.59 it/s
+  step  13600  loss 0.03134  emb_pr 7.92  dim95 50  stall 0.8%  3.59 it/s
+  step  13700  loss 0.03132  emb_pr 7.91  dim95 50  stall 0.8%  3.59 it/s
+  step  13800  loss 0.03169  emb_pr 7.90  dim95 50  stall 0.8%  3.59 it/s
+  step  13900  loss 0.03190  emb_pr 7.89  dim95 50  stall 0.8%  3.59 it/s
+  step  14000  loss 0.03189  emb_pr 7.88  dim95 50  stall 0.8%  3.59 it/s
+      diag  grad_emb 0.1029  grad_body 0.1550  rows_moved>50% 0.935  row_norm 0.3220  canary_km [11962, 7189, 7162, 7542, 8514]
+  step  14100  loss 0.03191  emb_pr 7.88  dim95 50  stall 0.8%  3.59 it/s
+  step  14200  loss 0.03179  emb_pr 7.87  dim95 50  stall 0.8%  3.59 it/s
+  step  14300  loss 0.03108  emb_pr 7.87  dim95 50  stall 0.8%  3.59 it/s
+  step  14400  loss 0.03179  emb_pr 7.86  dim95 50  stall 0.8%  3.59 it/s
+  step  14500  loss 0.03170  emb_pr 7.85  dim95 49  stall 0.8%  3.60 it/s
+  step  14600  loss 0.03108  emb_pr 7.85  dim95 49  stall 0.8%  3.60 it/s
+  step  14700  loss 0.02999  emb_pr 7.84  dim95 49  stall 0.8%  3.60 it/s
+  step  14800  loss 0.03151  emb_pr 7.83  dim95 49  stall 0.8%  3.60 it/s
+  step  14900  loss 0.03076  emb_pr 7.83  dim95 49  stall 0.8%  3.60 it/s
+  step  15000  loss 0.03091  emb_pr 7.82  dim95 49  stall 0.8%  3.60 it/s
+      diag  grad_emb 0.0991  grad_body 0.1528  rows_moved>50% 0.947  row_norm 0.3293  canary_km [9104, 7000, 7282, 7740, 8560]
+  step  15100  loss 0.03075  emb_pr 7.82  dim95 49  stall 0.8%  3.60 it/s
+  step  15200  loss 0.03138  emb_pr 7.81  dim95 49  stall 0.8%  3.60 it/s
+  step  15300  loss 0.03056  emb_pr 7.80  dim95 49  stall 0.8%  3.60 it/s
+  step  15400  loss 0.03088  emb_pr 7.80  dim95 49  stall 0.8%  3.60 it/s
+  step  15500  loss 0.03036  emb_pr 7.79  dim95 49  stall 0.8%  3.60 it/s
+  step  15600  loss 0.03023  emb_pr 7.79  dim95 49  stall 0.8%  3.60 it/s
+  step  15700  loss 0.03045  emb_pr 7.79  dim95 49  stall 0.8%  3.60 it/s
+  step  15800  loss 0.02978  emb_pr 7.79  dim95 49  stall 0.8%  3.60 it/s
+  step  15900  loss 0.02967  emb_pr 7.78  dim95 49  stall 0.8%  3.60 it/s
+  step  16000  loss 0.02932  emb_pr 7.78  dim95 49  stall 0.8%  3.60 it/s
+      diag  grad_emb 0.0951  grad_body 0.3193  rows_moved>50% 0.956  row_norm 0.3360  canary_km [9907, 7182, 6758, 7301, 8163]
+  step  16100  loss 0.03045  emb_pr 7.78  dim95 49  stall 0.8%  3.61 it/s
+  step  16200  loss 0.02950  emb_pr 7.77  dim95 49  stall 0.8%  3.61 it/s
+  step  16300  loss 0.02949  emb_pr 7.77  dim95 49  stall 0.8%  3.61 it/s
+  step  16400  loss 0.02937  emb_pr 7.76  dim95 49  stall 0.8%  3.61 it/s
+  step  16500  loss 0.02951  emb_pr 7.76  dim95 48  stall 0.8%  3.61 it/s
+  step  16600  loss 0.03078  emb_pr 7.76  dim95 48  stall 0.8%  3.61 it/s
+  step  16700  loss 0.02918  emb_pr 7.75  dim95 48  stall 0.8%  3.61 it/s
+  step  16800  loss 0.02873  emb_pr 7.75  dim95 48  stall 0.8%  3.61 it/s
+  step  16900  loss 0.02821  emb_pr 7.74  dim95 48  stall 0.8%  3.61 it/s
+  step  17000  loss 0.02935  emb_pr 7.74  dim95 48  stall 0.8%  3.61 it/s
+      diag  grad_emb 0.1321  grad_body 0.4289  rows_moved>50% 0.963  row_norm 0.3424  canary_km [9132, 6252, 6212, 6428, 7469]
+  step  17100  loss 0.02964  emb_pr 7.74  dim95 48  stall 0.8%  3.61 it/s
+  step  17200  loss 0.02965  emb_pr 7.73  dim95 48  stall 0.8%  3.61 it/s
+  step  17300  loss 0.02908  emb_pr 7.73  dim95 48  stall 0.8%  3.61 it/s
+  step  17400  loss 0.03004  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  17500  loss 0.02862  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  17600  loss 0.02903  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  17700  loss 0.02807  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  17800  loss 0.02843  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  17900  loss 0.02784  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+  step  18000  loss 0.02837  emb_pr 7.73  dim95 48  stall 0.7%  3.61 it/s
+      diag  grad_emb 0.1009  grad_body 0.1256  rows_moved>50% 0.968  row_norm 0.3483  canary_km [9083, 7035, 6617, 7287, 8212]
+  step  18100  loss 0.02911  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18200  loss 0.02764  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18300  loss 0.02819  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18400  loss 0.02868  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18500  loss 0.02818  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18600  loss 0.02850  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18700  loss 0.02850  emb_pr 7.72  dim95 48  stall 0.7%  3.62 it/s
+  step  18800  loss 0.02764  emb_pr 7.71  dim95 48  stall 0.7%  3.62 it/s
+  step  18900  loss 0.02808  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19000  loss 0.02751  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+      diag  grad_emb 0.1314  grad_body 0.3446  rows_moved>50% 0.973  row_norm 0.3539  canary_km [9169, 6500, 7213, 7386, 8725]
+  step  19100  loss 0.02680  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  19200  loss 0.02755  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19300  loss 0.02796  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19400  loss 0.02777  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19500  loss 0.02733  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19600  loss 0.02794  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19700  loss 0.02850  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19800  loss 0.02813  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  19900  loss 0.02832  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  20000  loss 0.02745  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+      diag  grad_emb 0.1044  grad_body 0.1317  rows_moved>50% 0.978  row_norm 0.3591  canary_km [9404, 6366, 6381, 7429, 7934]
+    eval @ 20000: seenwin_eval_mse=0.0534  seenwin_eval_rmse_log_km=0.2030  seenwin_eval_spearman=0.9608  heldwin_eval_mse=0.0532  heldwin_eval_rmse_log_km=0.2026  heldwin_eval_spearman=0.9614  seenwin_adv_triplet=0.4850  seenwin_triplet=0.9615  heldwin_adv_triplet=0.4743  heldwin_triplet=0.9629
+  step  20100  loss 0.02807  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  20200  loss 0.02697  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  20300  loss 0.02738  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  20400  loss 0.02684  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  20500  loss 0.02705  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  20600  loss 0.02817  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  20700  loss 0.02728  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  20800  loss 0.02739  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  20900  loss 0.02769  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  21000  loss 0.02719  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+      diag  grad_emb 0.1032  grad_body 0.5801  rows_moved>50% 0.982  row_norm 0.3639  canary_km [9366, 6773, 7373, 7905, 8140]
+  step  21100  loss 0.02679  emb_pr 7.72  dim95 47  stall 0.7%  3.62 it/s
+  step  21200  loss 0.02679  emb_pr 7.71  dim95 47  stall 0.7%  3.62 it/s
+  step  21300  loss 0.02662  emb_pr 7.71  dim95 47  stall 0.7%  3.63 it/s
+  step  21400  loss 0.02612  emb_pr 7.71  dim95 47  stall 0.7%  3.63 it/s
+  step  21500  loss 0.02726  emb_pr 7.71  dim95 47  stall 0.7%  3.63 it/s
+  step  21600  loss 0.02704  emb_pr 7.72  dim95 47  stall 0.7%  3.63 it/s
+  step  21700  loss 0.02598  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  21800  loss 0.02719  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+  step  21900  loss 0.02633  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+  step  22000  loss 0.02681  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+      diag  grad_emb 0.1192  grad_body 0.2209  rows_moved>50% 0.984  row_norm 0.3684  canary_km [8916, 6545, 7708, 7576, 7593]
+  step  22100  loss 0.02647  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+  step  22200  loss 0.02636  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  22300  loss 0.02661  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  22400  loss 0.02592  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+  step  22500  loss 0.02669  emb_pr 7.71  dim95 46  stall 0.7%  3.63 it/s
+  step  22600  loss 0.02547  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  22700  loss 0.02654  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  22800  loss 0.02585  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  22900  loss 0.02632  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23000  loss 0.02568  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+      diag  grad_emb 0.1030  grad_body 0.4633  rows_moved>50% 0.987  row_norm 0.3726  canary_km [8955, 6452, 7171, 7134, 7411]
+  step  23100  loss 0.02575  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23200  loss 0.02625  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23300  loss 0.02599  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23400  loss 0.02473  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23500  loss 0.02652  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23600  loss 0.02634  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23700  loss 0.02565  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  23800  loss 0.02417  emb_pr 7.73  dim95 46  stall 0.7%  3.63 it/s
+  step  23900  loss 0.02515  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24000  loss 0.02420  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+      diag  grad_emb 0.1133  grad_body 0.1347  rows_moved>50% 0.990  row_norm 0.3763  canary_km [8719, 6707, 7032, 7865, 7430]
+  step  24100  loss 0.02445  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24200  loss 0.02490  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24300  loss 0.02493  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24400  loss 0.02519  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24500  loss 0.02541  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24600  loss 0.02548  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24700  loss 0.02617  emb_pr 7.72  dim95 46  stall 0.7%  3.63 it/s
+  step  24800  loss 0.02478  emb_pr 7.72  dim95 46  stall 0.7%  3.64 it/s
+  step  24900  loss 0.02498  emb_pr 7.72  dim95 46  stall 0.7%  3.64 it/s
+  step  25000  loss 0.02518  emb_pr 7.72  dim95 46  stall 0.7%  3.64 it/s
+      diag  grad_emb 0.0782  grad_body 0.3636  rows_moved>50% 0.992  row_norm 0.3798  canary_km [9208, 6464, 7480, 7745, 7806]
+  step  25100  loss 0.02544  emb_pr 7.73  dim95 46  stall 0.7%  3.64 it/s
+  step  25200  loss 0.02516  emb_pr 7.73  dim95 46  stall 0.7%  3.64 it/s
+  step  25300  loss 0.02421  emb_pr 7.73  dim95 46  stall 0.7%  3.64 it/s
+  step  25400  loss 0.02545  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  25500  loss 0.02459  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  25600  loss 0.02368  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  25700  loss 0.02466  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  25800  loss 0.02485  emb_pr 7.72  dim95 45  stall 0.7%  3.64 it/s
+  step  25900  loss 0.02511  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26000  loss 0.02482  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+      diag  grad_emb 0.1151  grad_body 0.2712  rows_moved>50% 0.993  row_norm 0.3830  canary_km [9995, 7500, 7917, 7931, 7550]
+  step  26100  loss 0.02391  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26200  loss 0.02490  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26300  loss 0.02385  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26400  loss 0.02469  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26500  loss 0.02389  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26600  loss 0.02410  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26700  loss 0.02426  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  26800  loss 0.02435  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  26900  loss 0.02523  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  27000  loss 0.02442  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+      diag  grad_emb 0.1309  grad_body 0.1197  rows_moved>50% 0.994  row_norm 0.3861  canary_km [9143, 6581, 8274, 8905, 7584]
+  step  27100  loss 0.02498  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  27200  loss 0.02404  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27300  loss 0.02440  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  27400  loss 0.02341  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27500  loss 0.02375  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27600  loss 0.02358  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27700  loss 0.02394  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27800  loss 0.02382  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  27900  loss 0.02319  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28000  loss 0.02416  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+      diag  grad_emb 0.1094  grad_body 0.2058  rows_moved>50% 0.995  row_norm 0.3887  canary_km [10050, 7842, 8578, 9789, 8060]
+  step  28100  loss 0.02415  emb_pr 7.73  dim95 45  stall 0.7%  3.64 it/s
+  step  28200  loss 0.02364  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28300  loss 0.02245  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28400  loss 0.02408  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28500  loss 0.02348  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28600  loss 0.02371  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28700  loss 0.02367  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28800  loss 0.02350  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  28900  loss 0.02311  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  29000  loss 0.02347  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+      diag  grad_emb 0.1144  grad_body 0.6067  rows_moved>50% 0.996  row_norm 0.3910  canary_km [8136, 6567, 8061, 8521, 7881]
+  step  29100  loss 0.02286  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  29200  loss 0.02386  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  29300  loss 0.02295  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  29400  loss 0.02396  emb_pr 7.74  dim95 45  stall 0.7%  3.65 it/s
+  step  29500  loss 0.02298  emb_pr 7.74  dim95 45  stall 0.7%  3.65 it/s
+  step  29600  loss 0.02283  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  29700  loss 0.02220  emb_pr 7.74  dim95 45  stall 0.7%  3.65 it/s
+  step  29800  loss 0.02370  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  29900  loss 0.02334  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  30000  loss 0.02333  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1277  grad_body 0.1515  rows_moved>50% 0.996  row_norm 0.3932  canary_km [9800, 7779, 9729, 9492, 9152]
+    eval @ 30000: seenwin_eval_mse=0.0483  seenwin_eval_rmse_log_km=0.1930  seenwin_eval_spearman=0.9621  heldwin_eval_mse=0.0483  heldwin_eval_rmse_log_km=0.1930  heldwin_eval_spearman=0.9629  seenwin_adv_triplet=0.5100  seenwin_triplet=0.9633  heldwin_adv_triplet=0.4986  heldwin_triplet=0.9643
+  step  30100  loss 0.02260  emb_pr 7.74  dim95 45  stall 0.7%  3.64 it/s
+  step  30200  loss 0.02288  emb_pr 7.75  dim95 45  stall 0.7%  3.64 it/s
+  step  30300  loss 0.02305  emb_pr 7.75  dim95 45  stall 0.7%  3.64 it/s
+  step  30400  loss 0.02240  emb_pr 7.75  dim95 45  stall 0.7%  3.64 it/s
+  step  30500  loss 0.02243  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  30600  loss 0.02242  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  30700  loss 0.02238  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  30800  loss 0.02268  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  30900  loss 0.02167  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  31000  loss 0.02213  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1055  grad_body 0.1127  rows_moved>50% 0.996  row_norm 0.3951  canary_km [8863, 6933, 7973, 8472, 8051]
+  step  31100  loss 0.02203  emb_pr 7.75  dim95 45  stall 0.7%  3.65 it/s
+  step  31200  loss 0.02225  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31300  loss 0.02256  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31400  loss 0.02244  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31500  loss 0.02258  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31600  loss 0.02166  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31700  loss 0.02215  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31800  loss 0.02227  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  31900  loss 0.02242  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32000  loss 0.02185  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.0893  grad_body 0.1254  rows_moved>50% 0.997  row_norm 0.3968  canary_km [7358, 6228, 7452, 8148, 6795]
+  step  32100  loss 0.02241  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32200  loss 0.02215  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32300  loss 0.02240  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32400  loss 0.02156  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32500  loss 0.02198  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32600  loss 0.02176  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32700  loss 0.02215  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32800  loss 0.02170  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  32900  loss 0.02182  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  33000  loss 0.02170  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1691  grad_body 0.2644  rows_moved>50% 0.997  row_norm 0.3984  canary_km [8121, 6606, 7331, 8375, 7472]
+  step  33100  loss 0.02173  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33200  loss 0.02157  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  33300  loss 0.02093  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33400  loss 0.02149  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33500  loss 0.02201  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33600  loss 0.02192  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33700  loss 0.02141  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33800  loss 0.02104  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  33900  loss 0.02108  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  34000  loss 0.02108  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1647  grad_body 0.2370  rows_moved>50% 0.997  row_norm 0.3997  canary_km [7161, 5262, 6868, 7485, 6624]
+  step  34100  loss 0.02085  emb_pr 7.75  dim95 44  stall 0.7%  3.65 it/s
+  step  34200  loss 0.02127  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34300  loss 0.02148  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34400  loss 0.02082  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34500  loss 0.02160  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34600  loss 0.02183  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34700  loss 0.02122  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34800  loss 0.02101  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  34900  loss 0.02047  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35000  loss 0.02109  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.3057  grad_body 0.3833  rows_moved>50% 0.997  row_norm 0.4008  canary_km [7649, 5971, 7093, 7494, 6731]
+  step  35100  loss 0.02059  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35200  loss 0.02096  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35300  loss 0.02116  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35400  loss 0.02066  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35500  loss 0.02045  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35600  loss 0.02060  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35700  loss 0.02049  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35800  loss 0.02037  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  35900  loss 0.02018  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36000  loss 0.02101  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1600  grad_body 0.1669  rows_moved>50% 0.997  row_norm 0.4018  canary_km [7834, 6637, 7132, 7575, 6680]
+  step  36100  loss 0.02046  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36200  loss 0.02057  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36300  loss 0.02142  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36400  loss 0.02036  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36500  loss 0.02033  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36600  loss 0.02048  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36700  loss 0.02068  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36800  loss 0.02034  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  36900  loss 0.02101  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37000  loss 0.02000  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+      diag  grad_emb 0.1467  grad_body 0.2183  rows_moved>50% 0.997  row_norm 0.4027  canary_km [7498, 6458, 7049, 8177, 6794]
+  step  37100  loss 0.01984  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37200  loss 0.02045  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37300  loss 0.02026  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37400  loss 0.02046  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37500  loss 0.02014  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37600  loss 0.02030  emb_pr 7.76  dim95 44  stall 0.7%  3.65 it/s
+  step  37700  loss 0.01996  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  37800  loss 0.02076  emb_pr 7.76  dim95 44  stall 0.7%  3.66 it/s
+  step  37900  loss 0.02002  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38000  loss 0.02041  emb_pr 7.76  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.2142  grad_body 0.1998  rows_moved>50% 0.997  row_norm 0.4034  canary_km [7547, 6166, 6657, 7337, 6499]
+  step  38100  loss 0.01980  emb_pr 7.76  dim95 44  stall 0.7%  3.66 it/s
+  step  38200  loss 0.01951  emb_pr 7.76  dim95 44  stall 0.7%  3.66 it/s
+  step  38300  loss 0.02035  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38400  loss 0.01976  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38500  loss 0.01941  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38600  loss 0.01996  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38700  loss 0.01991  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38800  loss 0.01962  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  38900  loss 0.02003  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39000  loss 0.01983  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.2382  grad_body 0.3267  rows_moved>50% 0.997  row_norm 0.4040  canary_km [7351, 6032, 6437, 7116, 6352]
+  step  39100  loss 0.01962  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39200  loss 0.01947  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39300  loss 0.01915  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39400  loss 0.01959  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39500  loss 0.01961  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39600  loss 0.01927  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39700  loss 0.01988  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39800  loss 0.01911  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  39900  loss 0.01929  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40000  loss 0.01946  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1125  grad_body 0.1299  rows_moved>50% 0.998  row_norm 0.4045  canary_km [7669, 6562, 7040, 7606, 6836]
+    eval @ 40000: seenwin_eval_mse=0.0471  seenwin_eval_rmse_log_km=0.1905  seenwin_eval_spearman=0.9651  heldwin_eval_mse=0.0476  heldwin_eval_rmse_log_km=0.1915  heldwin_eval_spearman=0.9648  seenwin_adv_triplet=0.5251  seenwin_triplet=0.9658  heldwin_adv_triplet=0.5107  heldwin_triplet=0.9665
+  step  40100  loss 0.01874  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40200  loss 0.01980  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40300  loss 0.01895  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40400  loss 0.01888  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40500  loss 0.01928  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40600  loss 0.01941  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40700  loss 0.01959  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40800  loss 0.01890  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  40900  loss 0.01900  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41000  loss 0.01921  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1485  grad_body 0.2484  rows_moved>50% 0.998  row_norm 0.4049  canary_km [7927, 6363, 6767, 7457, 6609]
+  step  41100  loss 0.01911  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41200  loss 0.01942  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41300  loss 0.01885  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41400  loss 0.01863  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41500  loss 0.01848  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41600  loss 0.01891  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41700  loss 0.01899  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41800  loss 0.01876  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  41900  loss 0.01865  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42000  loss 0.01858  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.2101  grad_body 0.2214  rows_moved>50% 0.998  row_norm 0.4053  canary_km [7894, 6366, 6940, 7596, 6723]
+  step  42100  loss 0.01858  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42200  loss 0.01827  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42300  loss 0.01797  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42400  loss 0.01884  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42500  loss 0.01823  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42600  loss 0.01839  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42700  loss 0.01896  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42800  loss 0.01842  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  42900  loss 0.01861  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  43000  loss 0.01810  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1659  grad_body 0.1765  rows_moved>50% 0.998  row_norm 0.4056  canary_km [7108, 5903, 6622, 7364, 6354]
+  step  43100  loss 0.01835  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  43200  loss 0.01810  emb_pr 7.75  dim95 44  stall 0.7%  3.66 it/s
+  step  43300  loss 0.01791  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43400  loss 0.01788  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43500  loss 0.01833  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43600  loss 0.01880  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43700  loss 0.01857  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43800  loss 0.01777  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  43900  loss 0.01806  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44000  loss 0.01824  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1900  grad_body 0.2698  rows_moved>50% 0.998  row_norm 0.4059  canary_km [7576, 6081, 7031, 7576, 6559]
+  step  44100  loss 0.01856  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44200  loss 0.01825  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44300  loss 0.01794  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44400  loss 0.01791  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44500  loss 0.01746  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44600  loss 0.01741  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44700  loss 0.01800  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44800  loss 0.01823  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  44900  loss 0.01773  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45000  loss 0.01818  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1200  grad_body 0.1060  rows_moved>50% 0.998  row_norm 0.4060  canary_km [7636, 6323, 7298, 8220, 6654]
+  step  45100  loss 0.01791  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45200  loss 0.01765  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45300  loss 0.01773  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45400  loss 0.01768  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45500  loss 0.01745  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45600  loss 0.01716  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45700  loss 0.01762  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45800  loss 0.01819  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  45900  loss 0.01793  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46000  loss 0.01751  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1640  grad_body 0.1493  rows_moved>50% 0.998  row_norm 0.4062  canary_km [7542, 6114, 6665, 7173, 6761]
+  step  46100  loss 0.01748  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46200  loss 0.01747  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46300  loss 0.01723  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46400  loss 0.01762  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46500  loss 0.01770  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46600  loss 0.01806  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46700  loss 0.01760  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46800  loss 0.01719  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  46900  loss 0.01731  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  47000  loss 0.01712  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1467  grad_body 0.2219  rows_moved>50% 0.998  row_norm 0.4062  canary_km [7302, 5942, 6596, 6834, 6637]
+  step  47100  loss 0.01722  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  47200  loss 0.01724  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  47300  loss 0.01710  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  47400  loss 0.01687  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  47500  loss 0.01707  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  47600  loss 0.01654  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  47700  loss 0.01719  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  47800  loss 0.01729  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  47900  loss 0.01690  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48000  loss 0.01732  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.1757  grad_body 0.2092  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7484, 6037, 6673, 6943, 6443]
+  step  48100  loss 0.01714  emb_pr 7.74  dim95 44  stall 0.7%  3.66 it/s
+  step  48200  loss 0.01756  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48300  loss 0.01756  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48400  loss 0.01713  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48500  loss 0.01746  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48600  loss 0.01705  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48700  loss 0.01635  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48800  loss 0.01705  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  48900  loss 0.01757  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+  step  49000  loss 0.01681  emb_pr 7.73  dim95 44  stall 0.7%  3.66 it/s
+      diag  grad_emb 0.2561  grad_body 0.2038  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7802, 6490, 6796, 7398, 6873]
+  step  49100  loss 0.01704  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49200  loss 0.01692  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49300  loss 0.01707  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49400  loss 0.01690  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49500  loss 0.01630  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49600  loss 0.01671  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49700  loss 0.01611  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49800  loss 0.01670  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  49900  loss 0.01696  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50000  loss 0.01668  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+      diag  grad_emb 0.1220  grad_body 0.2676  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7687, 6288, 6753, 7345, 6691]
+    eval @ 50000: seenwin_eval_mse=0.0436  seenwin_eval_rmse_log_km=0.1834  seenwin_eval_spearman=0.9663  heldwin_eval_mse=0.0442  heldwin_eval_rmse_log_km=0.1846  heldwin_eval_spearman=0.9661  seenwin_adv_triplet=0.5464  seenwin_triplet=0.9674  heldwin_adv_triplet=0.5267  heldwin_triplet=0.9675
+  step  50100  loss 0.01682  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50200  loss 0.01655  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50300  loss 0.01621  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50400  loss 0.01632  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50500  loss 0.01674  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50600  loss 0.01688  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50700  loss 0.01673  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50800  loss 0.01696  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  50900  loss 0.01682  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51000  loss 0.01643  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+      diag  grad_emb 0.1525  grad_body 0.1905  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7548, 6224, 6903, 7516, 6610]
+  step  51100  loss 0.01618  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51200  loss 0.01651  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51300  loss 0.01622  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51400  loss 0.01645  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51500  loss 0.01575  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51600  loss 0.01680  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51700  loss 0.01676  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51800  loss 0.01641  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  51900  loss 0.01659  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52000  loss 0.01561  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+      diag  grad_emb 0.1292  grad_body 0.1665  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7575, 6330, 6967, 7550, 6640]
+  step  52100  loss 0.01670  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52200  loss 0.01663  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52300  loss 0.01664  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52400  loss 0.01615  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52500  loss 0.01598  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52600  loss 0.01620  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52700  loss 0.01672  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52800  loss 0.01615  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  52900  loss 0.01646  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53000  loss 0.01604  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+      diag  grad_emb 0.2015  grad_body 0.1808  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7485, 6182, 6913, 7449, 6569]
+  step  53100  loss 0.01633  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53200  loss 0.01588  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53300  loss 0.01605  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53400  loss 0.01594  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53500  loss 0.01620  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53600  loss 0.01645  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53700  loss 0.01585  emb_pr 7.73  dim95 44  stall 0.6%  3.66 it/s
+  step  53800  loss 0.01597  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  53900  loss 0.01598  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54000  loss 0.01611  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+      diag  grad_emb 0.4134  grad_body 0.4171  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7305, 6004, 6808, 7332, 6469]
+  step  54100  loss 0.01599  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54200  loss 0.01582  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54300  loss 0.01531  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54400  loss 0.01650  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54500  loss 0.01608  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54600  loss 0.01602  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54700  loss 0.01601  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54800  loss 0.01556  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  54900  loss 0.01617  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55000  loss 0.01606  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+      diag  grad_emb 0.1491  grad_body 0.1363  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7307, 6059, 6832, 7416, 6376]
+  step  55100  loss 0.01604  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55200  loss 0.01580  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55300  loss 0.01598  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55400  loss 0.01580  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55500  loss 0.01576  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55600  loss 0.01577  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55700  loss 0.01580  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55800  loss 0.01571  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  55900  loss 0.01612  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56000  loss 0.01562  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+      diag  grad_emb 0.1349  grad_body 0.1191  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7430, 6144, 6847, 7488, 6469]
+  step  56100  loss 0.01601  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56200  loss 0.01623  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56300  loss 0.01594  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56400  loss 0.01578  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56500  loss 0.01510  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56600  loss 0.01575  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56700  loss 0.01534  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56800  loss 0.01526  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  56900  loss 0.01560  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57000  loss 0.01581  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+      diag  grad_emb 0.2260  grad_body 0.1799  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7364, 6117, 6815, 7464, 6467]
+  step  57100  loss 0.01618  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57200  loss 0.01584  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57300  loss 0.01561  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57400  loss 0.01559  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57500  loss 0.01593  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57600  loss 0.01570  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57700  loss 0.01583  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57800  loss 0.01587  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  57900  loss 0.01567  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  58000  loss 0.01579  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+      diag  grad_emb 0.1613  grad_body 0.1827  rows_moved>50% 0.998  row_norm 0.4063  canary_km [7375, 6115, 6817, 7467, 6461]
+  step  58100  loss 0.01575  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  58200  loss 0.01583  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  58300  loss 0.01567  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  58400  loss 0.01634  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s
+  step  58500  loss 0.01576  emb_pr 7.73  dim95 44  stall 0.6%  3.67 it/s

@@ -1,0 +1,16 @@
+#!/bin/bash
+# gpusrv11 workaround: the GPU at PCI 0000:b1:00.0 (device minor 2, UUID GPU-b63c46fb)
+# is wedged -- PCI memory-decode and bus-mastering are off, all BARs unmapped. The kernel
+# nvidia module still registers it, so cuInit(0) walks all four minors and dies with
+# CUDA error 101 (invalid device ordinal) BEFORE CUDA_VISIBLE_DEVICES is ever consulted.
+# nvidia-smi hides it (shows 3 GPUs); the CUDA driver does not.
+#
+# Fix without root: in a private mount namespace, bind a healthy device node over
+# /dev/nvidia2 so the probe of that minor succeeds. CUDA then enumerates the three
+# healthy GPUs by UUID (b26260d2, 24e34190, ca978e76) with no aliasing.
+# Verified: matmul matches CPU on all 3, 300-step train loop, pinned H2D, 1.4GiB alloc.
+#
+# Usage:  scripts/gpurun python train.py ...
+# A real fix (PCI remove+rescan, GPU reset, or reseat) needs root.
+if [ $# -eq 0 ]; then echo "usage: gpurun <command> [args...]" >&2; exit 2; fi
+exec unshare -rm bash -c 'mount --bind /dev/nvidia0 /dev/nvidia2 && exec "$@"' -- "$@"

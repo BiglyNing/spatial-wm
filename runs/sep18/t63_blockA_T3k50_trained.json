@@ -1,0 +1,114 @@
+{
+  "subject": "T3k50_trained",
+  "role": "T3-50 fragmented frame, charts ~547 km",
+  "target": "travel",
+  "trained_on": "t28 stream, embed pinned to T3 k=50 per-chart frame (3/64)",
+  "evaluated_on": "t28_heldwin (frozen held-out-window exam, 3,000 windows); readout fitted and scored on pairs drawn from that exam only",
+  "table_sha16": "48410821a85b9210",
+  "provenance": {
+    "subject": "t3k50_seed0",
+    "kind": "transformer",
+    "seed": 0,
+    "checkpoint": "t59_T3k50_transformer_seed0/ckpt_final.pt#sha256=5cc429d4cb07f63c",
+    "step": 60000,
+    "rownorm_rms": 0.36889221211989576
+  },
+  "readers": {
+    "bilinear": {
+      "fit": {
+        "fit_r2": 0.7752821980844491,
+        "alpha": 100.0,
+        "n_params": 2145,
+        "n_fit_pairs": 345901,
+        "params_per_pair": 0.006201196296050026
+      },
+      "seconds": 347.5,
+      "pair_holdout": {
+        "n_pairs": 86475,
+        "r2": 0.7760853531539176,
+        "median_km_err": 380.11458152763043,
+        "r2_ci95": [
+          0.7726444478848246,
+          0.7793560070392531
+        ],
+        "km_err_ci95": [
+          374.4367779895749,
+          384.7697102029705
+        ]
+      },
+      "city_holdout": {
+        "n_pairs": 13356,
+        "r2": 0.7611140001180019,
+        "median_km_err": 377.79136524739516,
+        "r2_ci95": [
+          0.7506631626190149,
+          0.769639107926773
+        ],
+        "km_err_ci95": [
+          365.10305669511285,
+          392.46904797238784
+        ]
+      },
+      "gap_r2_pair_minus_city": 0.01497135303591568
+    },
+    "kernel_rbf": {
+      "fit": {
+        "fit_r2": 0.909522954425591,
+        "alpha": 0.1,
+        "n_params": 3001,
+        "n_fit_pairs": 345901,
+        "params_per_pair": 0.008675892813261598
+      },
+      "seconds": 417.5,
+      "pair_holdout": {
+        "n_pairs": 86475,
+        "r2": 0.909513323934048,
+        "median_km_err": 259.57238701123606,
+        "r2_ci95": [
+          0.9072293389409323,
+          0.9116541671396851
+        ],
+        "km_err_ci95": [
+          256.1490036505588,
+          263.2625758239384
+        ]
+      },
+      "city_holdout": {
+        "n_pairs": 13356,
+        "r2": 0.8967241159176852,
+        "median_km_err": 265.745818134509,
+        "r2_ci95": [
+          0.889456129563174,
+          0.9031402944829362
+        ],
+        "km_err_ci95": [
+          256.15861619820464,
+          275.5662383408745
+        ]
+      },
+      "gap_r2_pair_minus_city": 0.012789208016362852
+    }
+  },
+  "table_sha16_after": "48410821a85b9210",
+  "exam": {
+    "path": "runs/t46sp_shared/eval_heldwin.npz",
+    "sha256_16": "0903120a44733577",
+    "which": "heldwin"
+  },
+  "n_unique_pairs": 598134,
+  "n_observations": 634743,
+  "splits": {
+    "fit": 345901,
+    "pair_holdout": 86475,
+    "city_holdout": 13356,
+    "n_cities_total": 8618,
+    "n_cities_held": 1293,
+    "seed": 63,
+    "frac_pair": 0.2,
+    "frac_city": 0.15
+  },
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:01:06",
+  "schema": "t63.blockA.v1",
+  "complete": true
+}

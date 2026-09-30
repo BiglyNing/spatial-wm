@@ -5,6 +5,13 @@ Time the generator accept path at the §26h selected operating point.
 pop>=50k water-aware frame (V=9,521), n=250 fixed, r=3,000 km fixed, k=6, W=50 km,
 winlocal cap c=4 f=max alpha=18.9533, detour tau=1.3, min-reach 0.5.
 
+NOTE (§28b): alpha=18.9533 is correct *for this script* and must not be "fixed" to the
+production 19.0247. Alpha is code-path specific. This tool reads great-circle distances
+from a dense precomputed matrix, the same path `vocab_grid.py` calibrated 18.9533 on;
+`swm.generate` recomputes them per subset and calibrates to 19.0247. The training
+operating point is 19.0247. Quoting either number without naming its code path is the
+§26c error.
+
 Follows swm.generate.Generator.attempt + swm.graph.build_subset_graph stage for stage,
 with the winlocal cap substituted for the subset-median cap (the selected point's cap
 mode, which `EdgeRules` does not yet implement) and the dense memmapped great-circle /
@@ -29,7 +36,7 @@ def main():
     ap.add_argument('--n', type=int, default=250)
     ap.add_argument('--radius', type=float, default=3000.)
     ap.add_argument('--k', type=int, default=6)
-    ap.add_argument('--alpha', type=float, default=18.9533)
+    ap.add_argument('--alpha', type=float, default=18.9533)  # dense-matrix path; NOT 19.0247 (§28b)
     ap.add_argument('--w-km', type=float, default=50.)
     ap.add_argument('--detour-tau', type=float, default=1.3)
     ap.add_argument('--min-reach-frac', type=float, default=0.5)

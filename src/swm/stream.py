@@ -259,6 +259,13 @@ class FreshBatches:
         self.batches_out = 0
         self.wait_s = 0.0
         self._started = time.time()
+        self.last_batch_t = self._started
+        # §44b watchdog. `poll_s` is how often a blocked consumer wakes to check that its
+        # workers still exist; `starve_limit_s` is how long zero batches is tolerated
+        # before the run is declared void. 15 min is ~3,200 batches at the operating
+        # point's 3.6 it/s, so it cannot fire on a merely slow host.
+        self.poll_s = 30.0
+        self.starve_limit_s = 900.0
 
     def start(self) -> "FreshBatches":
         for w in range(self.spec.n_workers):
@@ -284,14 +291,38 @@ class FreshBatches:
         self.procs = []
 
     def __iter__(self):
+        # §44b: `self.q.get()` used to block with no timeout and no liveness check. A
+        # t39_d128 trainer spent SIX DAYS on one 5h37m job that way -- its workers had
+        # stopped producing, the consumer blocked forever, and because nothing watches an
+        # un-progressing run it looked exactly like a slow host. A stalled generator is
+        # now a loud failure, not a silent one.
         while True:
             t = time.perf_counter()
-            batch = self.q.get()
+            batch, starved = None, 0.0
+            while batch is None:
+                try:
+                    batch = self.q.get(timeout=self.poll_s)
+                except queue.Empty:
+                    starved += self.poll_s
+                    alive = sum(bool(p.is_alive()) for p in self.procs)
+                    if alive == 0:
+                        self.close()
+                        raise RuntimeError(
+                            f"all {len(self.procs)} generation workers are dead and the "
+                            f"queue is empty after {starved:.0f}s. The run is void.")
+                    if starved >= self.starve_limit_s:
+                        self.close()
+                        raise RuntimeError(
+                            f"generation starved for {starved:.0f}s with {alive} of "
+                            f"{len(self.procs)} workers alive and no batch produced "
+                            f"(limit {self.starve_limit_s:.0f}s). A healthy run at this "
+                            f"operating point consumes ~3 batches/s. The run is void.")
             self.wait_s += time.perf_counter() - t
             if "_error" in batch:
                 self.close()
                 raise RuntimeError("generation worker failed:\n" + batch["_error"])
             self.batches_out += 1
+            self.last_batch_t = time.time()
             yield batch
 
     # -- diagnostics ----------------------------------------------------
