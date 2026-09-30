@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, asdict
 
+import numpy as np
 import torch
 import torch.nn as nn
 
@@ -36,6 +37,19 @@ class ModelConfig:
     d_ff: int = 512
     dropout: float = 0.0
     embed_init_std: float = 0.02
+    # Task 45 Stage 1: path to an .npz holding `E_init` [n_cities, d_embed], written
+    # over the random draw after it is made. `None` is the ordinary random init and is
+    # what every run before Task 45 used, so an old config still loads unchanged. This
+    # is the ONLY field the prior-injected arm changes -- the config diff against the
+    # §33 baseline is required to contain exactly this one entry.
+    embed_init: str | None = None
+    # Task 46 Arm 1: path to an .npz holding `P` [n_cities, d_embed] and `R`
+    # [d_embed, 3]. When set, the training loop re-imposes  E <- E - (E R) Rᵀ + P
+    # after every optimizer step, which holds the component of the table inside
+    # span(R) frozen at P while leaving the orthogonal complement fully trainable.
+    # `None` is the ordinary unconstrained table, so every earlier config still loads.
+    # This is the second and last field the subspace-pinned arm changes.
+    embed_pin: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -51,6 +65,16 @@ class SetTransformer(nn.Module):
         # from every other, and a large init makes that plateau longer.
         self.embed = nn.Embedding(cfg.n_cities, cfg.d_embed)
         nn.init.normal_(self.embed.weight, std=cfg.embed_init_std)
+        if cfg.embed_init:
+            # Drawn first and then overwritten, deliberately: the random draw still
+            # consumes the same torch RNG stream, so `source_vec` and every encoder
+            # weight get the draws they would have got. Only the table changes.
+            e = np.load(cfg.embed_init)["E_init"]
+            if e.shape != (cfg.n_cities, cfg.d_embed):
+                raise ValueError(f"embed_init {cfg.embed_init} has shape {e.shape}, "
+                                 f"expected {(cfg.n_cities, cfg.d_embed)}")
+            with torch.no_grad():
+                self.embed.weight.copy_(torch.from_numpy(e.astype("float32")))
 
         self.proj = (nn.Linear(cfg.d_embed, cfg.d_model)
                      if cfg.d_embed != cfg.d_model else nn.Identity())

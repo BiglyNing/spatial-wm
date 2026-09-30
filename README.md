@@ -13,7 +13,7 @@ gates, and execution order. Read it first.
 | Env (`swm` conda env) | ✅ built — `conda activate swm` |
 | GeoNames + Natural Earth download | ✅ `data/raw/`, hashes in `PROVENANCE.md` |
 | City index (§3.1) | ✅ 22,879 cities from `cities15000`, 10 km dedup |
-| Water mask + `wet_km` (§3.3) | ✅ **Gate G1 passes** (11/11 calibration tests) |
+| Water mask + `wet_km` (§3.3) | ✅ **Gate G1 passes** (15/15 calibration tests) |
 | Graph + generator (§3.2–3.3) | ✅ working, ~70 examples/s on a warm cache |
 | Diagnostics (§3.4, Gate G2) | ✅ **Gate G2 passes at V=800** — see below |
 | Splits A/B (§4.3) | ✅ `src/swm/splits.py` |
@@ -103,7 +103,9 @@ produce plausible-looking numbers rather than errors.
 
 - **G1 (`tests/test_water.py`)** — the water mask is right. Öresund ≈ 4 km, Gibraltar
   ≈ 14, Dover ≈ 34, Bering ≈ 82; Panama traversable at W=50; a land pair exactly 0;
-  the antimeridian not traversed the long way round.
+  the antimeridian not traversed the long way round. Also that the two water rules
+  agree on a single crossing and diverge on a grazing route (Vancouver → Seattle:
+  113 km cumulative, 42 km widest), which is the distinction `--water-rule` selects.
 - **G2 (`scripts/diagnose.py`)** — the task is non-degenerate. Enough detour mass that
   the phenomenon is present, and enough per-pair label variance that the set-blind
   oracle cannot win by memorizing. §10 of the proposal notes this property **is not

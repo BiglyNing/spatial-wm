@@ -1,0 +1,206 @@
+{
+  "schema": "t63.blockC2.v1",
+  "unit": "classical_mds_unsupervised",
+  "note": "UNSUPERVISED: classical MDS on pairwise Euclidean distances between embedding ROWS, Procrustes-aligned to true xyz. No coordinate enters the reconstruction; alignment only fixes frame/scale/handedness, which distances cannot determine even in principle.",
+  "evaluated_on": "embedding table rows (no exam involved)",
+  "sample": {
+    "n": 2500,
+    "seed": 63,
+    "sha16": "051afdbbeb260905"
+  },
+  "region_sha": "da1ccf45741825eb",
+  "subjects": {
+    "model_seed0": {
+      "subject": "model_seed0",
+      "role": "subject: trained model, seed 0",
+      "trained_on": "t28 fresh-per-batch stream @ operating point",
+      "table_sha16": "bc3a26b5fccf8212",
+      "provenance": {
+        "subject": "transformer_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t39_d64_transformer_seed0/ckpt_final.pt#sha256=827d4b6025db3c74",
+        "step": 60000,
+        "rownorm_rms": 0.4062759588836654
+      },
+      "procrustes_disparity": 0.9817688838966762,
+      "r2_vs_true_xyz": 0.01823111610332384,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.1
+    },
+    "model_seed1": {
+      "subject": "model_seed1",
+      "role": "subject: trained model, seed 1",
+      "trained_on": "t28 fresh-per-batch stream @ operating point",
+      "table_sha16": "1039459423e93290",
+      "provenance": {
+        "subject": "transformer_seed1",
+        "kind": "transformer",
+        "seed": 1,
+        "checkpoint": "t39_d64_transformer_seed1/ckpt_final.pt#sha256=4a9a508c0cc303fe",
+        "step": 60000,
+        "rownorm_rms": 0.4182153233719825
+      },
+      "procrustes_disparity": 0.9885118947639233,
+      "r2_vs_true_xyz": 0.011488105236076795,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.0
+    },
+    "model_seed2": {
+      "subject": "model_seed2",
+      "role": "subject: trained model, seed 2",
+      "trained_on": "t28 fresh-per-batch stream @ operating point",
+      "table_sha16": "0b1d4f325ffb5222",
+      "provenance": {
+        "subject": "transformer_seed2",
+        "kind": "transformer",
+        "seed": 2,
+        "checkpoint": "t39_d64_transformer_seed2/ckpt_final.pt#sha256=02d330c84a44be5c",
+        "step": 60000,
+        "rownorm_rms": 0.4247466347406727
+      },
+      "procrustes_disparity": 0.9790999279132689,
+      "r2_vs_true_xyz": 0.02090007208673117,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.0
+    },
+    "pairmlp_null": {
+      "subject": "pairmlp_null",
+      "role": "parameter-matched set-blind null",
+      "trained_on": "t28 fresh-per-batch stream @ operating point (set-blind)",
+      "table_sha16": "9a70fad53352a4af",
+      "provenance": {
+        "subject": "pairmlp_seed0",
+        "kind": "pairmlp",
+        "seed": 0,
+        "checkpoint": "t39_d64_pairmlp_seed0/ckpt_final.pt#sha256=dd88fed0dee00d3e",
+        "step": 60000,
+        "rownorm_rms": 0.42256031461853627
+      },
+      "procrustes_disparity": 0.9817503047860628,
+      "r2_vs_true_xyz": 0.018249695213937156,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.0
+    },
+    "T1_trained": {
+      "subject": "T1_trained",
+      "role": "T1 CEILING - perfect global linear frame, pinned",
+      "trained_on": "t28 stream, embed pinned to T1 global linear frame (3/64)",
+      "table_sha16": "e93a7cfc5e788118",
+      "provenance": {
+        "subject": "pinned_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t46sp_transformer_seed0/ckpt_final.pt#sha256=7689d57562dbe015",
+        "step": 60000,
+        "rownorm_rms": 0.2760040528920752
+      },
+      "procrustes_disparity": 0.6205940529195927,
+      "r2_vs_true_xyz": 0.3794059470804073,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 1.9
+    },
+    "T3k50_trained": {
+      "subject": "T3k50_trained",
+      "role": "T3-50 fragmented frame, charts ~547 km",
+      "trained_on": "t28 stream, embed pinned to T3 k=50 per-chart frame (3/64)",
+      "table_sha16": "48410821a85b9210",
+      "provenance": {
+        "subject": "t3k50_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t59_T3k50_transformer_seed0/ckpt_final.pt#sha256=5cc429d4cb07f63c",
+        "step": 60000,
+        "rownorm_rms": 0.36889221211989576
+      },
+      "procrustes_disparity": 0.9956902288084897,
+      "r2_vs_true_xyz": 0.004309771191510325,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.0
+    },
+    "NLPINb_trained": {
+      "subject": "NLPINb_trained",
+      "role": "NLPIN-b complete CURVED frame",
+      "trained_on": "t28 stream, embed pinned to NLPIN-b curved frame (3/64)",
+      "table_sha16": "1a7e4890af526287",
+      "provenance": {
+        "subject": "nlpin_b_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t57_NLPINb_transformer_seed0/ckpt_final.pt#sha256=a3c1022e3ab39afb",
+        "step": 60000,
+        "rownorm_rms": 0.3291684554233557
+      },
+      "procrustes_disparity": 0.9786635053302079,
+      "r2_vs_true_xyz": 0.02133649466979204,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 2.0
+    },
+    "T6frozen_trained": {
+      "subject": "T6frozen_trained",
+      "role": "T6 FLOOR - random table frozen whole (64/64)",
+      "trained_on": "t28 stream, embed frozen WHOLE to a random table (64/64)",
+      "table_sha16": "dda004f2dbae6066",
+      "provenance": {
+        "subject": "t6frozen_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t60_T6frozen_transformer_seed0/ckpt_final.pt#sha256=b323dfce7e1f76f4",
+        "step": 60000,
+        "rownorm_rms": 0.4062759601754492
+      },
+      "procrustes_disparity": 0.9993471291449707,
+      "r2_vs_true_xyz": 0.0006528708550294082,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 1.9
+    },
+    "T6perm_trained": {
+      "subject": "T6perm_trained",
+      "role": "T6 floor - shuffled T1 frame, 3/64 pinned",
+      "trained_on": "t28 stream, embed pinned to a city-shuffled T1 frame (3/64)",
+      "table_sha16": "e4ffbdeb5344804a",
+      "provenance": {
+        "subject": "t6perm_seed0",
+        "kind": "transformer",
+        "seed": 0,
+        "checkpoint": "t60_T6perm_transformer_seed0/ckpt_final.pt#sha256=51bad4e482e888e3",
+        "step": 60000,
+        "rownorm_rms": 0.4088489978826727
+      },
+      "procrustes_disparity": 0.9761970925645602,
+      "r2_vs_true_xyz": 0.02380290743543978,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 1.9
+    },
+    "untrained": {
+      "subject": "untrained",
+      "role": "untrained transformer (no learning)",
+      "trained_on": "NOT TRAINED (SetTransformer @ torch.manual_seed=12345)",
+      "table_sha16": "a14578cf259d36f2",
+      "provenance": {
+        "subject": "untrained",
+        "kind": "untrained",
+        "seed": null,
+        "checkpoint": "untrained(SetTransformer, torch.manual_seed=12345)",
+        "rownorm_rms": 0.16002079333029937
+      },
+      "procrustes_disparity": 0.9996357089532855,
+      "r2_vs_true_xyz": 0.0003642910467145377,
+      "n_dims": 3,
+      "n_cities": 2500,
+      "seconds": 1.9
+    }
+  },
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:03:56",
+  "complete": true
+}

@@ -258,6 +258,14 @@ Retain the example iff:
 - at least one reachable destination has `detour_ratio = travel_km / gc_km ≥ τ`
   (default 1.3).
 
+  **The justification for this rule was rewritten 2026-08-21 (FINDINGS §24).** It is a
+  corpus-density rule, not a barrier rule: 98.8% of accepted examples still clear τ=1.3
+  with water removed entirely at n=250 / r=3,000, so it does not certify that a barrier
+  did anything. What it does do is cut the share of *stored* examples that carry no
+  adversarial triple at all, from 41.9% to 29.1% at the corpus regime, for 1.7% of
+  adversarial-triple yield per attempt. It is nearly inert at large n (0.6% of would-be
+  accepts rejected at n=250) and should be described as regime-specific.
+
 Log the acceptance rate and the reason for each rejection. A collapsing acceptance rate
 under some (k, α, W) combination is information about the parameter, not a nuisance.
 
@@ -382,11 +390,35 @@ hard gate.** `scripts/diagnose.py` must emit:
    the fraction with ratio ≥ 1.3, ≥ 1.5, ≥ 2.0. *Few adversarial triples means the
    phenomenon has been removed, not simplified.* If the mass sits at 1.0, W is too large
    or the window is too small to contain a barrier — fix the generator, not the model.
-2. **Per-pair label variance** — group all (source, dest) pairs across examples; report
-   the distribution of within-pair variance of `log_dist`, and the fraction of pairs seen
-   more than once. *Collapsed variance means the set-blind oracle approaches perfection
-   and the task has degenerated into a lookup.* Remedy: sparser subsets (larger windows,
-   smaller n).
+2. **Per-pair label variance, the ordering flip rate, and the provable set-blind bound**
+   — group all (source, dest) pairs across examples; report the distribution of
+   within-pair variance of `log_dist` and the fraction of pairs seen more than once.
+   *Collapsed variance means the set-blind oracle approaches perfection and the task has
+   degenerated into a lookup.*
+
+   **Corrected 2026-08-21 (FINDINGS §22): within-pair variance alone does not detect
+   this and must not be used alone.** At n=250 / r=3,000 the provable set-blind bound
+   reaches 96.2% — a lookup table beats the trained model — while within-pair sd is 0.118
+   against the current corpus's 0.161, and at n=50 and n=100 the sd is *higher* than the
+   corpus's while the bound is already 71–78%. Within-pair sd is a marginal quantity
+   pooled across windows; what the defence actually rests on is conditional. Report
+   alongside it, and gate on these:
+
+   - **ordering flip rate** — over triples occurring in ≥2 subsets, the share of
+     occurrences whose ordering differs from that triple's modal ordering. Current
+     corpus: 23.6%. Treat a fall below ~15% as a red flag.
+   - **provable set-blind bound** — majority ordering per triple, leave-one-out,
+     evaluated on adversarial occurrences and tallied over *all* occurrences (see §22e
+     for the trap here). Current corpus: 59.5%. **The gate is that this stays well below
+     the model's own adversarial accuracy**, since the paper's headline claim is the gap
+     between them.
+
+   Remedy, measured rather than assumed: **enlarge the vocabulary** so a smaller fraction
+   of each window's pool is drawn (pop≥250k → pop≥100k moves the bound 96.2% → 83.5% at
+   n=250). Smaller n works too. Larger windows are nearly neutral, and subsampling
+   destinations for supervision does not work at all — it degrades the fitted oracle
+   without moving the bound. `scripts/report_label_memorisation.py` computes all of
+   these.
 3. **Acceptance rate** and rejection reason breakdown.
 4. **Set-blind oracle score computed directly from the shards** (§5.2) — you can know the
    ceiling you are beating before training anything.
@@ -776,8 +808,19 @@ combination, distance last.
 - Linear probe **and** matched-budget MLP probe on every target. **The reported quantity
   is the gap.** Small gap ⇒ linear encoding. Large gap ⇒ the probe supplied the
   computation, and you have learned about the probe, not the model.
-- Procrustes **with scaling** before scoring coordinate targets (success is defined up to
-  isometry: rotation, reflection, and scale are unidentifiable from distances).
+- **No Procrustes at eval time.** ⚠ *Corrected, Task 45 §35a.* This line previously read
+  "Procrustes **with scaling** before scoring coordinate targets (success is defined up to
+  isometry)". That is right in §7.1 and wrong here. §7.1 scores an **unsupervised**
+  reconstruction, which is defined only up to rotation, reflection and scale, so Procrustes
+  belongs there — and it is also correct for comparing two configurations directly, which
+  is how Task 45 Stage 1 compares an embedding table against true coordinates. A
+  **supervised** reader already emits coordinates in the target frame, so fitting a
+  rotation and scale on the eval split would use eval labels to undo the reader's own
+  shrinkage and inflate the score. The sanctioned variant here is
+  `swm.probes.align_from_fit`: a similarity transform estimated on the **fit split only**
+  and applied to the eval predictions. Ablated across the whole Task 45 ladder — 84
+  comparisons over 21 tables, both designs, both readers — it changes the positive-cell
+  count in **zero** of them (§35g).
 - Controls, all three mandatory:
   - **disjoint fit/eval city sets** — otherwise the probe memorizes row → city →
     coordinate and *learns the map itself*. This is the control whose absence would

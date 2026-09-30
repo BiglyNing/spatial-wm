@@ -1,0 +1,190 @@
+{
+  "task": 57,
+  "block": "E",
+  "schema": "t57.e.forensics.v1",
+  "question": "\u00a741b 604 +/- 88 km vs \u00a750k 332 km [279-408], same nominal subject",
+  "sources": {
+    "a2": "runs/aug30/t46_a2_coherence.json#sha256=4a1311248dae0be7",
+    "t50": "runs/sep03/t50_coherence.json#sha256=41cb01bf8c293814"
+  },
+  "protocol_comparison": {
+    "sweep": {
+      "a2": [
+        [
+          "city_random",
+          5
+        ],
+        [
+          "city_blocked",
+          1100
+        ],
+        [
+          "city_blocked",
+          450
+        ],
+        [
+          "city_blocked",
+          175
+        ],
+        [
+          "city_blocked",
+          100
+        ],
+        [
+          "city_blocked",
+          52
+        ],
+        [
+          "city_blocked",
+          15
+        ],
+        [
+          "city_blocked",
+          5
+        ],
+        [
+          "city_blocked",
+          2
+        ]
+      ],
+      "t50": [
+        [
+          "city_random",
+          5
+        ],
+        [
+          "city_blocked",
+          1100
+        ],
+        [
+          "city_blocked",
+          450
+        ],
+        [
+          "city_blocked",
+          175
+        ],
+        [
+          "city_blocked",
+          100
+        ],
+        [
+          "city_blocked",
+          52
+        ],
+        [
+          "city_blocked",
+          15
+        ],
+        [
+          "city_blocked",
+          5
+        ],
+        [
+          "city_blocked",
+          2
+        ]
+      ],
+      "identical": true
+    },
+    "max_folds_per_region": {
+      "a2": 6,
+      "t50": 6,
+      "identical": true
+    },
+    "n_boot": {
+      "a2": 300,
+      "t50": 300,
+      "identical": true
+    },
+    "split_rng": {
+      "a2": 0,
+      "t50": 0,
+      "identical": true
+    },
+    "nearest_fit_km_axis": {
+      "a2": [
+        30.7,
+        57.9,
+        71.6,
+        111.8,
+        145.0,
+        211.8,
+        401.8,
+        810.4,
+        1545.6
+      ],
+      "t50": [
+        30.7,
+        57.9,
+        71.6,
+        111.8,
+        145.0,
+        211.8,
+        401.8,
+        810.4,
+        1545.6
+      ],
+      "identical": true
+    }
+  },
+  "protocol_identical": true,
+  "s52l_hypothesis": "different sweep point-set or fold construction",
+  "s52l_hypothesis_verdict": "REFUTED -- every protocol field is identical",
+  "configs": {
+    "t39_d64_transformer_seed0": {
+      "d_model": 128,
+      "n_layers": 6,
+      "d_embed": 64,
+      "steps_in_schedule": 60000
+    },
+    "t50_S_transformer_seed0": {
+      "d_model": 128,
+      "n_layers": 6,
+      "d_embed": 64,
+      "steps_in_schedule": 120000
+    }
+  },
+  "sec41b_subject": "t39_d64_transformer_seed{0,1,2}, 60k schedule, read at 60k",
+  "sec41b_per_seed_km": [
+    510.8019160250571,
+    687.3249546096395,
+    615.385945710079
+  ],
+  "sec41b_mean_km": 604.5042721149252,
+  "sec41b_seed_sd_km": 88.76319002242478,
+  "sec50k_subject": "t50_S_transformer_seed0, 120k schedule, read at the 60k ckpt",
+  "sec50k_quoted_km": 332.0924010168401,
+  "sec50k_quoted_ci95_km": [
+    278.55359822285845,
+    407.57204359741706
+  ],
+  "sec50k_ci_is": "within-seed bootstrap over CITIES, not a seed sd",
+  "s_arm_per_seed_km": [
+    332.0924010168401,
+    465.6051301780725,
+    558.2198280963164
+  ],
+  "s_arm_mean_km": 451.9724530970763,
+  "s_arm_seed_sd_km": 113.67845324727114,
+  "causes": [
+    "DIFFERENT RUNS. \u00a741b measures t39_d64 (a 60k schedule, read at its end); \u00a750k measures t50_S (a 120k schedule, read at its 60k checkpoint, i.e. mid-anneal). Same architecture, different training run, both labelled 'the 128x6 baseline at 60k'. \u00a750's own Q4 table distinguishes them as 'S@120k' and 'BASE60@60k'; the coherence sentence does not.",
+    "SINGLE SEED QUOTED AS AN ARM. 332 km is t50_S SEED 0 alone. The S arm's three seeds at 60k are 332 / 466 / 558 km, mean 452 +/- 114. \u00a741b's 604 +/- 88 is a three-seed mean. A single seed was compared to an arm.",
+    "INCOMPATIBLE UNCERTAINTY UNITS. \u00a741b's +/- 88 is the SEED sd over three seeds; \u00a750k's [279-408] is a WITHIN-SEED bootstrap over cities. The two intervals measure different things and were read as if they were the same."
+  ],
+  "verdict": {
+    "wrong_one": "\u00a750k's sentence, on its LABEL not its arithmetic",
+    "sec50k_correct_statement": "t50_S seed 0, read at the 60k checkpoint of a 120k schedule: 332 km [279-408] city-bootstrap. The S arm over three seeds is 452 +/- 114 km.",
+    "sec41b_stands": "604.5 +/- 88.8 km for t39_d64 over three seeds, unchanged.",
+    "sections_affected": [
+      "\u00a750k",
+      "\u00a713 (the open-inconsistency row)",
+      "\u00a751 (quotes \u00a750k's ~300 km)",
+      "\u00a752l (hypothesis)"
+    ]
+  },
+  "methodological_finding": "Coherence length has a very large seed spread: 511-687 km across t39_d64's three seeds and 332-558 km across t50_S's. A single-seed coherence length carries almost no information about its arm, and no cell of it should be quoted without its seed sd.",
+  "host": "gpusrv11",
+  "written": "2026-09-09 02:20:22",
+  "complete": true
+}

@@ -1,0 +1,40 @@
+[2026-09-15 01:14:23] gpusrv10 pid=3020885 arm=dup seed=0 dev=1 steps=60000 workers=20 diffmax=7
+  explicit --steps 60000 overrides inherited 60000
+  explicit --eval-every 10000 overrides inherited 10000
+  explicit --workers 20 overrides inherited 20
+inheriting config from runs/t39_d64_transformer_seed0/config.json
+V=9,671  train centres 8,704  held-out 967
+  centre split DIFFERS from the inherited run by construction (8,569 sha b11faccc43e2d0dd -> 8,704 sha 7800fa25b10c703b): --city-frame changed the vocabulary. This arm is scored on its OWN exam (--shared-run t62dup) and its accuracy is NOT directly comparable to the baseline's.
+  seenwin: 3,000 examples
+  heldwin: 3,000 examples
+label norm: mean 7.5136  sd 0.8784
+  triplets seenwin: 105,905 (6,418 adversarial)
+  triplets heldwin: 105,816 (6,131 adversarial)
+
+--- machine-generated config diff vs runs/t39_d64_transformer_seed0/config.json ---
+  CHANGED  model.n_cities: 9521 -> 9671
+  CHANGED  stream.centres_sha: 'b11faccc43e2d0dd' -> '7800fa25b10c703b'
+  CHANGED  stream.cities_path: '/bigtemp/rnx2bc/spatial-wm/data/cache/cities_cities15000_wdedup_pop50000.parquet' -> '/bigtemp/rnx2bc/spatial-wm/data/cache/cities_cities15000_wdedup_pop50000_DUP150.parquet'
+  CHANGED  stream.n_centres: 8569 -> 8704
+  CHANGED  stream.window_scales: '/bigtemp/rnx2bc/spatial-wm/runs/aug21/win_pop50k_r3000_c4' -> '/bigtemp/rnx2bc/spatial-wm/runs/aug21/win_pop50kdup_r3000_c4'
+  CHANGED  y_mean: 7.515599250793457 -> 7.513591766357422
+  CHANGED  y_std: 0.8782610893249512 -> 0.8784183859825134
+  schema   model.embed_init: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   model.embed_pin: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   stream.aux: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+  schema   stream.pair_holdout: '<absent>' -> None   (absent from the baseline's schema and null here, i.e. the feature is off, which is what the baseline did)
+--- 7 real entries, 4 schema no-op(s) ---
+
+/u/rnx2bc/.conda/envs/swm/lib/python3.11/site-packages/torch/nn/modules/transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+model: 1,817,409 params (618,944 in the embedding table)
+regime: fresh-per-batch, 20 workers, 8,704 training centres
+  step    100  loss 0.99734  emb_pr 63.56  dim95 61  stall 0.2%  0.99 it/s
+  step    200  loss 0.97913  emb_pr 63.47  dim95 61  stall 0.3%  1.57 it/s
+  step    300  loss 0.98473  emb_pr 63.04  dim95 61  stall 0.3%  1.95 it/s
+  step    400  loss 0.99959  emb_pr 61.31  dim95 61  stall 0.4%  2.21 it/s
+  step    500  loss 0.92924  emb_pr 56.34  dim95 61  stall 0.4%  2.41 it/s
+  step    600  loss 0.72708  emb_pr 49.60  dim95 60  stall 0.4%  2.56 it/s
+  step    700  loss 0.53551  emb_pr 41.72  dim95 60  stall 0.4%  2.68 it/s
+  step    800  loss 0.40284  emb_pr 36.83  dim95 60  stall 0.5%  2.78 it/s
+  step    900  loss 0.31459  emb_pr 32.90  dim95 60  stall 0.5%  2.86 it/s

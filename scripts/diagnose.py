@@ -37,6 +37,12 @@ RUNS = ROOT / "runs"
 G2_MIN_DETOUR_FRAC = 0.15    # >=15% of labelled pairs should detour by >=1.3x
 G2_MIN_REPEAT_FRAC = 0.10    # >=10% of pairs should be seen in more than one subset
 G2_MIN_MEDIAN_STD = 0.02     # median within-pair std of log-distance, in log units
+# Observations per co-occurring pair. The repeat fraction alone does NOT catch a
+# too-large vocabulary: at V=4988 with 380k examples the projection was 1.9 obs/pair --
+# a crippled set-blind oracle -- while the repeat fraction would still have read ~40%
+# and passed. §3.6 recommends ~10; 5.0 is the floor below which the oracle stops being
+# a meaningful baseline and the headline comparison stops meaning anything.
+G2_MIN_OBS_PER_PAIR = 5.0
 
 
 def load_tag(tag: str):
@@ -144,6 +150,7 @@ def main(argv=None) -> int:
         "observations_per_pair": quant(counts.astype(float)),
         "within_pair_log_std": quant(stds) if stds.size else {},
         "median_within_pair_std": float(np.median(stds)) if stds.size else 0.0,
+        "mean_obs_per_pair": float(counts.mean()),
     }
     print(f"\n[2] per-pair label variance")
     print(f"    {len(pair_vals):,} distinct pairs, {len(repeated):,} seen >1 time "
@@ -260,6 +267,11 @@ def main(argv=None) -> int:
         "pair_repetition": (report["pair_variance"]["repeat_fraction"] >= G2_MIN_REPEAT_FRAC,
                             f"{report['pair_variance']['repeat_fraction']:.1%} of pairs "
                             f"recur (need >={G2_MIN_REPEAT_FRAC:.0%})"),
+        "obs_per_pair": (report["pair_variance"]["mean_obs_per_pair"] >= G2_MIN_OBS_PER_PAIR,
+                        f"{report['pair_variance']['mean_obs_per_pair']:.1f} observations "
+                        f"per co-occurring pair (need >={G2_MIN_OBS_PER_PAIR}; §3.6 "
+                        f"recommends ~10). Too low => the vocabulary is too large for "
+                        f"the corpus size; add examples or shrink V."),
         "label_variance": (report["pair_variance"]["median_within_pair_std"] >= G2_MIN_MEDIAN_STD,
                            f"median within-pair std "
                            f"{report['pair_variance']['median_within_pair_std']:.4f} "

@@ -57,6 +57,8 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda")
     p.add_argument("--eval-every", type=int, default=1000)
+    p.add_argument("--loss-weight", default="none", choices=["none", "km2"],
+                   help="km2 equalizes ABSOLUTE rather than relative error")
     args = p.parse_args(argv)
 
     base_dir = RUNS / f"baselines_{args.tag}"
@@ -99,7 +101,8 @@ def main(argv=None) -> int:
                        n_heads=args.heads, d_ff=args.d_ff)
     tcfg = TrainConfig(steps=args.steps, batch_size=args.batch_size, lr=args.lr,
                        seed=args.seed, device=args.device,
-                       eval_every=args.eval_every)
+                       eval_every=args.eval_every,
+                       loss_weight=args.loss_weight)
 
     device = args.device if torch.cuda.is_available() else "cpu"
     if device == "cpu":

@@ -1,0 +1,240 @@
+{
+  "task": "t61_blockA_gradient_walk",
+  "schema": "t61.A.v1",
+  "written": "2026-09-14 00:05:20",
+  "host": "gpusrv11",
+  "pid": 4019947,
+  "regressors": [
+    "travel_km",
+    "gc_km",
+    "pred_km"
+  ],
+  "published_s51_b3": {
+    "embed": -0.792,
+    "L0": -0.646,
+    "L1": -0.931,
+    "L2": -0.984,
+    "L3": -1.02,
+    "L4": -1.182,
+    "L5": -1.351,
+    "eval": "seenwin",
+    "regressor": "pred_km",
+    "true_metric": -1.0
+  },
+  "subjects": {
+    "pairmlp_null": {
+      "subject": "pairmlp_null",
+      "t53_key": "pairmlp_seed0",
+      "role": "set-blind null; sites input,h1,h2,h3",
+      "block": "A",
+      "prov": {
+        "subject": "pairmlp_seed0",
+        "kind": "pairmlp",
+        "seed": 0,
+        "checkpoint": "t39_d64_pairmlp_seed0/ckpt_final.pt#sha256=dd88fed0dee00d3e",
+        "step": 60000,
+        "rownorm_rms": 0.42256031461853627
+      },
+      "trained_on": "t28 fresh-per-batch stream @ operating point (set-blind)",
+      "evaluated_on": "t28_heldwin (frozen held-out-window eval set, 3,000 windows)",
+      "windows_prov": {
+        "path": "runs/t46sp_shared/eval_heldwin.npz",
+        "sha256_16": "0903120a44733577",
+        "n_examples": 3000,
+        "n_max": 250
+      },
+      "eval_which": "heldwin",
+      "n_windows_used": 600,
+      "n_targets_per_window": 40,
+      "seconds": 12.4,
+      "sites": [
+        {
+          "site": "embed",
+          "site_alias": "embed_table(64d)",
+          "d": 64,
+          "slot": "source",
+          "grad_norm_mean": 11.499112129211426,
+          "grad_norm_min": 1.0223459005355835,
+          "grad_norm_rel_sd": 1.7494535446166992,
+          "structurally_zero": false,
+          "structurally_constant": false,
+          "n_pairs": 24000,
+          "n_windows": 600,
+          "travel_km": {
+            "slope": -0.914936181986984,
+            "fit_r2": 0.8147023277347223,
+            "ci_lo": -0.9310953567554832,
+            "ci_hi": -0.8972155023514369,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737421213372,
+            "sep_hi_km": 12828.909319012264,
+            "sep_p5_km": 341.39873960200464,
+            "sep_p95_km": 5545.839642946048
+          },
+          "gc_km": {
+            "slope": -0.9966994028228128,
+            "fit_r2": 0.8281452957966153,
+            "ci_lo": -1.0114847597395844,
+            "ci_hi": -0.9795018065781806,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737846374512,
+            "sep_hi_km": 5906.51318359375,
+            "sep_p5_km": 318.22785491943364,
+            "sep_p95_km": 4100.500683593749
+          },
+          "pred_km": {
+            "slope": -0.9656714211358219,
+            "fit_r2": 0.8570753259587818,
+            "ci_lo": -0.9792049987308793,
+            "ci_hi": -0.949086860180985,
+            "n_fit": 24000,
+            "sep_lo_km": 12.747252464294434,
+            "sep_hi_km": 8304.203125,
+            "sep_p5_km": 357.2381896972656,
+            "sep_p95_km": 5197.72509765625
+          }
+        },
+        {
+          "site": "h1",
+          "site_alias": "h1",
+          "d": 742,
+          "slot": "pair",
+          "grad_norm_mean": 5.761666774749756,
+          "grad_norm_min": 0.7265740633010864,
+          "grad_norm_rel_sd": 1.9352833032608032,
+          "structurally_zero": false,
+          "structurally_constant": false,
+          "n_pairs": 24000,
+          "n_windows": 600,
+          "travel_km": {
+            "slope": -0.922292624600569,
+            "fit_r2": 0.814735492966166,
+            "ci_lo": -0.9379150411499934,
+            "ci_hi": -0.9058348016429469,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737421213372,
+            "sep_hi_km": 12828.909319012264,
+            "sep_p5_km": 341.39873960200464,
+            "sep_p95_km": 5545.839642946048
+          },
+          "gc_km": {
+            "slope": -1.0074019884699421,
+            "fit_r2": 0.8326175550267683,
+            "ci_lo": -1.0206005199635302,
+            "ci_hi": -0.9921756410913541,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737846374512,
+            "sep_hi_km": 5906.51318359375,
+            "sep_p5_km": 318.22785491943364,
+            "sep_p95_km": 4100.500683593749
+          },
+          "pred_km": {
+            "slope": -0.9740324309193028,
+            "fit_r2": 0.858161214326175,
+            "ci_lo": -0.9868217097286128,
+            "ci_hi": -0.9601702951460557,
+            "n_fit": 24000,
+            "sep_lo_km": 12.747252464294434,
+            "sep_hi_km": 8304.203125,
+            "sep_p5_km": 357.2381896972656,
+            "sep_p95_km": 5197.72509765625
+          }
+        },
+        {
+          "site": "h2",
+          "site_alias": "h2",
+          "d": 742,
+          "slot": "pair",
+          "grad_norm_mean": 1.362963318824768,
+          "grad_norm_min": 0.39370766282081604,
+          "grad_norm_rel_sd": 1.1692031621932983,
+          "structurally_zero": false,
+          "structurally_constant": false,
+          "n_pairs": 24000,
+          "n_windows": 600,
+          "travel_km": {
+            "slope": -0.5276431113543155,
+            "fit_r2": 0.6125871138844952,
+            "ci_lo": -0.5394407439505379,
+            "ci_hi": -0.5130495925365616,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737421213372,
+            "sep_hi_km": 12828.909319012264,
+            "sep_p5_km": 341.39873960200464,
+            "sep_p95_km": 5545.839642946048
+          },
+          "gc_km": {
+            "slope": -0.5723390536421633,
+            "fit_r2": 0.6173832816680627,
+            "ci_lo": -0.5859765615864471,
+            "ci_hi": -0.5578327079023222,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737846374512,
+            "sep_hi_km": 5906.51318359375,
+            "sep_p5_km": 318.22785491943364,
+            "sep_p95_km": 4100.500683593749
+          },
+          "pred_km": {
+            "slope": -0.55671408758809,
+            "fit_r2": 0.6440129748637136,
+            "ci_lo": -0.5689933858003366,
+            "ci_hi": -0.5428216035585117,
+            "n_fit": 24000,
+            "sep_lo_km": 12.747252464294434,
+            "sep_hi_km": 8304.203125,
+            "sep_p5_km": 357.2381896972656,
+            "sep_p95_km": 5197.72509765625
+          }
+        },
+        {
+          "site": "h3",
+          "site_alias": "h3",
+          "d": 742,
+          "slot": "pair",
+          "grad_norm_mean": 3.3143539428710938,
+          "grad_norm_min": 3.3143534660339355,
+          "grad_norm_rel_sd": 1.438703236544825e-07,
+          "structurally_zero": false,
+          "structurally_constant": false,
+          "n_pairs": 24000,
+          "n_windows": 600,
+          "travel_km": {
+            "slope": -1.2104279195038114e-17,
+            "fit_r2": NaN,
+            "ci_lo": -1.3267396474087916e-16,
+            "ci_hi": 1.4688505615369957e-16,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737421213372,
+            "sep_hi_km": 12828.909319012264,
+            "sep_p5_km": 341.39873960200464,
+            "sep_p95_km": 5545.839642946048
+          },
+          "gc_km": {
+            "slope": -7.122005107570978e-17,
+            "fit_r2": NaN,
+            "ci_lo": -1.4185229576087403e-16,
+            "ci_hi": 1.3203129677959648e-16,
+            "n_fit": 24000,
+            "sep_lo_km": 10.287737846374512,
+            "sep_hi_km": 5906.51318359375,
+            "sep_p5_km": 318.22785491943364,
+            "sep_p95_km": 4100.500683593749
+          },
+          "pred_km": {
+            "slope": -5.332513595749531e-17,
+            "fit_r2": NaN,
+            "ci_lo": -1.3825514407391385e-16,
+            "ci_hi": 1.1550529818601887e-16,
+            "n_fit": 24000,
+            "sep_lo_km": 12.747252464294434,
+            "sep_hi_km": 8304.203125,
+            "sep_p5_km": 357.2381896972656,
+            "sep_p95_km": 5197.72509765625
+          }
+        }
+      ]
+    }
+  },
+  "total_seconds": 13.2,
+  "complete": true
+}

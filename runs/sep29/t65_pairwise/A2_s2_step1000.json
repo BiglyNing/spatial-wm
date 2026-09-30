@@ -1,0 +1,66 @@
+{
+ "task": 65,
+ "schema": "t65.pairwise.v1",
+ "subject": "A2_s2_step1000",
+ "provenance": {
+  "run": "t45pi_transformer_seed2",
+  "step": 1000,
+  "source": "emb/emb_001000.npy"
+ },
+ "trained_on": "A2 prior-injected (t45pi, init = 0.90 true frame, NOT pinned), seed 2, read at step 1000 of 60k",
+ "evaluated_on": "t28_heldwin (frozen held-out-window exam, 3,000 windows); readout fitted and scored on pairs drawn from that exam only",
+ "table_sha16": "b70e8ba18b3e5a08",
+ "reader": "bilinear (t63_common.fit_bilinear)",
+ "bilinear": {
+  "fit": {
+   "fit_r2": 0.7010658141411024,
+   "alpha": 1000.0,
+   "n_params": 2145,
+   "n_fit_pairs": 345901,
+   "params_per_pair": 0.006201196296050026
+  },
+  "seconds": 176.3,
+  "pair_holdout": {
+   "n_pairs": 86475,
+   "r2": 0.6979600561440424,
+   "median_km_err": 427.1475677211863,
+   "r2_ci95": [
+    0.6936201676753116,
+    0.7030556449926598
+   ],
+   "km_err_ci95": [
+    421.4172852279731,
+    433.420452792791
+   ]
+  },
+  "city_holdout": {
+   "n_pairs": 13356,
+   "r2": 0.6777226273039949,
+   "median_km_err": 417.4427013452871,
+   "r2_ci95": [
+    0.6638501747193828,
+    0.6910410354129669
+   ],
+   "km_err_ci95": [
+    401.92518124734033,
+    432.7525662787849
+   ]
+  }
+ },
+ "exam": {
+  "path": "runs/t46sp_shared/eval_heldwin.npz",
+  "sha256_16": "0903120a44733577",
+  "which": "heldwin"
+ },
+ "splits": {
+  "fit": 345901,
+  "pair_holdout": 86475,
+  "city_holdout": 13356,
+  "seed": 63,
+  "frac_pair": 0.2,
+  "frac_city": 0.15
+ },
+ "fit_valid": true,
+ "host": "gpusrv10",
+ "written": "2026-09-29 01:38:51"
+}

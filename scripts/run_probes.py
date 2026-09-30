@@ -69,22 +69,38 @@ def per_city_mean_detour(corpus) -> np.ndarray:
     return np.where(cnt > 0, tot / np.maximum(cnt, 1), np.nan)
 
 
-def load_tables(tag: str, n_cities: int, seeds, device="cpu") -> dict[str, np.ndarray]:
+def load_tables(tag: str, run: str, n_cities: int, seeds,
+                device="cpu") -> dict[str, np.ndarray]:
+    """
+    Every table must have one row per city in *this* corpus. A table of the wrong height
+    means a stale run directory, and silently probing it -- or silently omitting the
+    transformer, which is the model the paper is about -- is worse than stopping.
+    """
     tables: dict[str, np.ndarray] = {}
     cfg0 = None
+    missing = []
     for s in seeds:
-        ck_p = RUNS / f"{tag}_pilot_seed{s}" / "ckpt_final.pt"
+        ck_p = RUNS / f"{tag}_{run}_seed{s}" / "ckpt_final.pt"
         if ck_p.exists():
             ck = torch.load(ck_p, map_location=device, weights_only=False)
             cfg0 = cfg0 or ck["config"]
             tables[f"transformer_s{s}"] = ck["model"]["embed.weight"].float().numpy()
+        else:
+            missing.append(str(ck_p.relative_to(ROOT)))
         pm = RUNS / f"{tag}_pairmlp_seed{s}" / "embedding_table.npy"
         if pm.exists():
             tables[f"pair_mlp_s{s}"] = np.load(pm)
+    if missing:
+        raise SystemExit("no transformer checkpoint at:\n  " + "\n  ".join(missing) +
+                         f"\nPass --run to name the training run (got '{run}').")
     if cfg0 is not None:
         torch.manual_seed(12345)
         tables["untrained"] = (SetTransformer(ModelConfig(**cfg0))
                                .embed.weight.detach().numpy().copy())
+    bad = {m: t.shape for m, t in tables.items() if t.shape[0] != n_cities}
+    if bad:
+        raise SystemExit(f"embedding tables disagree with the corpus ({n_cities} "
+                         f"cities): {bad}")
     return tables
 
 
@@ -92,6 +108,8 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--tag", default="main")
+    p.add_argument("--run", default="full",
+                   help="training run name: runs/{tag}_{run}_seed{s}/")
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--folds", type=int, default=5)
     args = p.parse_args(argv)
@@ -106,11 +124,16 @@ def main(argv=None) -> int:
     n_cities = corpus.n_cities
     print(f"corpus '{args.tag}': {n_cities} cities")
 
-    lm_path = CACHE / "landmass_50m.npz"
+    # Keyed by the city index that produced it: labels are per-city, so a cache shared
+    # across vocabularies silently mismatches (and did -- an 800-city file was loaded
+    # for a 2,092-city corpus). The length check catches any key collision anyway.
+    lm_path = CACHE / f"landmass_50m_{corpus.meta['city_index_sha256'][:12]}.npz"
+    landmass = None
     if lm_path.exists():
         z = np.load(lm_path, allow_pickle=True)
-        landmass, lm_meta = z["labels"], json.loads(str(z["meta"]))
-    else:
+        if len(z["labels"]) == n_cities:
+            landmass, lm_meta = z["labels"], json.loads(str(z["meta"]))
+    if landmass is None:
         landmass, lm_meta = landmass_labels(RAW, CACHE, latlon[:, 0], latlon[:, 1])
         np.savez_compressed(lm_path, labels=landmass, meta=json.dumps(lm_meta))
     u, c = np.unique(landmass, return_counts=True)
@@ -118,7 +141,7 @@ def main(argv=None) -> int:
           f"({c.max() / n_cities:.0%} of cities) -- balanced accuracy is used throughout")
 
     detour = per_city_mean_detour(corpus)
-    tables = load_tables(args.tag, n_cities, args.seeds)
+    tables = load_tables(args.tag, args.run, n_cities, args.seeds)
     print(f"tables: {', '.join(sorted(tables))}\n")
 
     splits = {"random_cities": city_folds(n_cities, args.folds, seed=0),
@@ -145,7 +168,11 @@ def main(argv=None) -> int:
     co = co_occurrence_matrix(corpus)
     report["locality"] = {m: locality_curve(x, xyz, co) for m, x in tables.items()}
 
-    (out_dir / "probes.json").write_text(json.dumps(report, indent=2, default=float))
+    # Guarded: a duplicate probe process has been started by accident before, and
+    # unattended that corrupts the file silently rather than visibly (§29d discipline).
+    from swm.locks import single_writer, write_json_guarded
+    with single_writer(out_dir / "probes.json"):
+        write_json_guarded(out_dir / "probes.json", report)
 
     # -- report --------------------------------------------------------
     def rows(split, target):

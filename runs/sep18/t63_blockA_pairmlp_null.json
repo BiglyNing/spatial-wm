@@ -1,0 +1,114 @@
+{
+  "subject": "pairmlp_null",
+  "role": "parameter-matched set-blind null",
+  "target": "travel",
+  "trained_on": "t28 fresh-per-batch stream @ operating point (set-blind)",
+  "evaluated_on": "t28_heldwin (frozen held-out-window exam, 3,000 windows); readout fitted and scored on pairs drawn from that exam only",
+  "table_sha16": "9a70fad53352a4af",
+  "provenance": {
+    "subject": "pairmlp_seed0",
+    "kind": "pairmlp",
+    "seed": 0,
+    "checkpoint": "t39_d64_pairmlp_seed0/ckpt_final.pt#sha256=dd88fed0dee00d3e",
+    "step": 60000,
+    "rownorm_rms": 0.42256031461853627
+  },
+  "readers": {
+    "bilinear": {
+      "fit": {
+        "fit_r2": 0.7492738561802501,
+        "alpha": 1000.0,
+        "n_params": 2145,
+        "n_fit_pairs": 345901,
+        "params_per_pair": 0.006201196296050026
+      },
+      "seconds": 352.1,
+      "pair_holdout": {
+        "n_pairs": 86475,
+        "r2": 0.746911460144581,
+        "median_km_err": 402.2227272091293,
+        "r2_ci95": [
+          0.7437475245427646,
+          0.750269970966996
+        ],
+        "km_err_ci95": [
+          397.30863638610447,
+          407.9092044798474
+        ]
+      },
+      "city_holdout": {
+        "n_pairs": 13356,
+        "r2": 0.7317188981125804,
+        "median_km_err": 392.5514675533083,
+        "r2_ci95": [
+          0.722426485532359,
+          0.7408829880716964
+        ],
+        "km_err_ci95": [
+          380.3675336471799,
+          409.79066938886183
+        ]
+      },
+      "gap_r2_pair_minus_city": 0.01519256203200059
+    },
+    "kernel_rbf": {
+      "fit": {
+        "fit_r2": 0.9021085932774182,
+        "alpha": 0.1,
+        "n_params": 3001,
+        "n_fit_pairs": 345901,
+        "params_per_pair": 0.008675892813261598
+      },
+      "seconds": 435.4,
+      "pair_holdout": {
+        "n_pairs": 86475,
+        "r2": 0.9014095515531986,
+        "median_km_err": 247.61005062219942,
+        "r2_ci95": [
+          0.8992334164902737,
+          0.9034964376801682
+        ],
+        "km_err_ci95": [
+          244.2711697012391,
+          250.7622160875986
+        ]
+      },
+      "city_holdout": {
+        "n_pairs": 13356,
+        "r2": 0.8834232111701668,
+        "median_km_err": 248.1275017344683,
+        "r2_ci95": [
+          0.8761303434432418,
+          0.8907606378452912
+        ],
+        "km_err_ci95": [
+          239.76775588551482,
+          255.890866539347
+        ]
+      },
+      "gap_r2_pair_minus_city": 0.017986340383031818
+    }
+  },
+  "table_sha16_after": "9a70fad53352a4af",
+  "exam": {
+    "path": "runs/t46sp_shared/eval_heldwin.npz",
+    "sha256_16": "0903120a44733577",
+    "which": "heldwin"
+  },
+  "n_unique_pairs": 598134,
+  "n_observations": 634743,
+  "splits": {
+    "fit": 345901,
+    "pair_holdout": 86475,
+    "city_holdout": 13356,
+    "n_cities_total": 8618,
+    "n_cities_held": 1293,
+    "seed": 63,
+    "frac_pair": 0.2,
+    "frac_city": 0.15
+  },
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:01:22",
+  "schema": "t63.blockA.v1",
+  "complete": true
+}

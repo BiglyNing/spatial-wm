@@ -17,10 +17,28 @@ data/examples/
 *.pt
 runs/*/checkpoints/
 
+# --- run arrays (regenerable; ~950 MB of sweep output at last count) ---
+# Metrics/config/history JSON and plots under runs/ stay tracked -- only the
+# raw arrays are excluded. A handful of .npz under runs/baselines_main/ and
+# runs/baselines_v800/ predate this rule and remain tracked; use `git add -f`
+# if a new array genuinely needs to be in the repo.
+runs/**/*.npz
+runs/**/*.npy
+
 # --- logs ---
-logs/*.log
-logs/gpuscan_cache.json
-logs/gpuscan_history.jsonl
+# Dispatch/stdout capture from cluster jobs; regenerable and per-host.
+logs/
+# NFS silly-rename handles for deleted-but-open files; transient.
+.nfs*
+
+# --- local scratch ---
+# Ad-hoc drivers and .bak snapshots kept next to the tree while a task runs.
+# Anything meant to last belongs in scripts/.
+.scratch/
 
 # --- os ---
 .DS_Store
+
+# --- file locks ---
+# Left behind by concurrent summary writers; transient.
+runs/**/*.json.lock

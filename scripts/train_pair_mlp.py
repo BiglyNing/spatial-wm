@@ -137,6 +137,13 @@ def main(argv=None) -> int:
     # -- the §7 artifact ----------------------------------------------
     table = mlp.embedding_table
     np.save(run_dir / "embedding_table.npy", table)
+    # Full weights, not just the table: §7 probes the transformer's residual stream, and
+    # the pair MLP is only a control if its hidden layers can be probed the same way.
+    torch.save({"net": mlp.net.state_dict(),
+                "hidden": mlp.hidden, "n_hidden": mlp.n_hidden,
+                "d_embed": mlp.d_embed, "n_cities": mlp.n_cities,
+                "y_mean": mlp.y_mean, "y_std": mlp.y_std},
+               run_dir / "net.pt")
 
     class _Shim:                       # embedding_spectrum wants a .embed.weight
         pass

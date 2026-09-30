@@ -1,0 +1,32 @@
+{
+ "schema": "t54.inversion.v1",
+ "families": [
+  "inv_water",
+  "inv_land"
+ ],
+ "seed": 254,
+ "n_held_windows": 4,
+ "n_train_max": 10,
+ "eval_seen": {
+  "path": "runs/t46sp_shared/eval_seenwin.npz",
+  "sha256_16": "771d8fd787660b1c",
+  "n_examples": 3000,
+  "n_max": 250
+ },
+ "edge_rules": {
+  "k": 6,
+  "alpha": 19.0247,
+  "w_km": 50.0,
+  "water_rule": "max",
+  "cap_mode": "winlocal",
+  "cap_c": 4,
+  "cap_f": "max"
+ },
+ "region_sha": "da1ccf45741825eb",
+ "host": {
+  "host": "gpusrv13",
+  "loadavg_1m": 0.15380859375,
+  "pid": 2267803
+ },
+ "rownorm_note": "brief cites 0.15986 as the row-norm RMS baseline; that is the value of the random INIT (\u00a737: a=0.15986, 'mean row norm has grown 0.177 -> 0.399' by 60k). The trained t39_d64 table measures 0.40628. The OOD guard uses each subject's own measured table."
+}

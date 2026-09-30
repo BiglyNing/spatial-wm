@@ -84,6 +84,9 @@ def g2_metrics(examples) -> dict:
     mse_global = float(np.mean((all_y - all_y.mean()) ** 2))
 
     return {
+        "median_subset_nn_km": float(np.median([e.median_nn_km for e in examples])),
+        "reach_frac": float(np.mean([e.valid.sum() / max(1, len(e.city_ids) - 1)
+                                     for e in examples])),
         "n_obs": int(len(all_y)),
         "n_pairs": int(len(pair_vals)),
         "repeat_frac": float(len(repeated) / max(1, len(pair_vals))),
@@ -102,6 +105,16 @@ def main(argv=None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--examples", type=int, default=400,
                    help="examples per configuration (default 400)")
+    p.add_argument("--config", action="append", default=None,
+                   help="sweep point as label:vocab:radius_lo:radius_hi:n_min:n_max, "
+                        "repeatable. `vocab` is an integer (top-N by population), "
+                        "popN (every city of population >= N), or '-' for all. "
+                        "Overrides the built-in grid.")
+    p.add_argument("--w-km", type=float, nargs="+", default=[50.0],
+                   help="water budgets to sweep. W is calibrated against the SUBSET "
+                        "nearest-neighbour spacing, so it must be re-checked whenever "
+                        "the vocabulary changes: a budget larger than a typical hop "
+                        "cannot block anything. inf = no barriers at all (reference).")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default=str(ROOT / "runs" / "corpus_sweep.json"))
     args = p.parse_args(argv)
@@ -109,42 +122,62 @@ def main(argv=None) -> int:
     water = WaterMask.load_or_build(RAW, CACHE)
     print(f"water mask {water.hash[:12]}…  |  {args.examples} examples per config\n")
 
-    hdr = (f"{'config':34s} {'obs':>7} {'pairs':>7} {'repeat':>7} {'obs/pr':>7} "
-           f"{'std':>7} {'det≥1.3':>8} {'oracle/global':>14} {'accept':>7}")
+    hdr = (f"{'config':34s} {'subNN':>7} {'reach':>6} {'det>=1.3':>8} {'det mean':>7} "
+           f"{'repeat':>7} {'std':>7} {'accept':>7}")
     print(hdr)
     print("-" * len(hdr))
 
+    grid = GRID
+    if args.config:
+        grid = []
+        for spec in args.config:
+            lab, vocab, rlo, rhi, nmin, nmax = spec.split(":")
+            grid.append((lab, vocab, float(rlo), float(rhi), int(nmin), int(nmax)))
+
     results = []
-    for label, maxc, rlo, rhi, nmin, nmax in GRID:
-        suffix = f"_{maxc}" if maxc else ""
+    for label, vocab, rlo, rhi, nmin, nmax in grid:
+        maxc = minpop = None
+        if isinstance(vocab, str) and vocab.startswith("pop"):
+            minpop = int(vocab[3:])
+            suffix = f"_pop{minpop}"
+        elif vocab not in (None, "-"):
+            maxc = int(vocab)
+            suffix = f"_{maxc}"
+        else:
+            suffix = ""
         cpath = CACHE / f"cities_cities15000{suffix}.parquet"
         if not cpath.exists():
-            build_cities(RAW, cpath, name="cities15000", max_cities=maxc, verbose=False)
+            build_cities(RAW, cpath, name="cities15000", max_cities=maxc,
+                         min_population=minpop, verbose=False)
         index = CityIndex.load(cpath)
 
-        cache = WetCache(CACHE / "wet_50m.sqlite", water,
-                         index.df["lat"].to_numpy(), index.df["lon"].to_numpy())
-        gen = Generator(index, cache,
-                        EdgeRules(k=6, alpha=3.0, w_km=50.0),
-                        GenConfig(n_min=nmin, n_max=nmax,
-                                  radius_km_lo=rlo, radius_km_hi=rhi),
-                        seed=args.seed)
-        exs = list(gen.generate(args.examples, progress=False))
-        if not exs:
-            print(f"{label:34s}  no examples accepted")
-            continue
+        for w in args.w_km:
+            cache = WetCache(CACHE / "wet_50m.sqlite", water,
+                             index.df["lat"].to_numpy(), index.df["lon"].to_numpy())
+            gen = Generator(index, cache,
+                            EdgeRules(k=6, alpha=3.0, w_km=w),
+                            GenConfig(n_min=nmin, n_max=nmax,
+                                      radius_km_lo=rlo, radius_km_hi=rhi),
+                            seed=args.seed)
+            exs = list(gen.generate(args.examples, progress=False))
+            wlab = f"{label} W={'inf' if not np.isfinite(w) else int(w)}"
+            if not exs:
+                print(f"{wlab:34s}  no examples accepted")
+                continue
 
-        m = g2_metrics(exs)
-        m["config"] = {"label": label, "max_cities": maxc, "n_cities": index.n,
-                       "radius_km": [rlo, rhi], "n": [nmin, nmax]}
-        m["acceptance_rate"] = gen.stats.acceptance_rate
-        m["rejections"] = dict(gen.stats.rejected)
-        results.append(m)
+            m = g2_metrics(exs)
+            m["config"] = {"label": label, "max_cities": maxc,
+                           "min_population": minpop, "n_cities": index.n,
+                           "radius_km": [rlo, rhi], "n": [nmin, nmax], "w_km": w}
+            m["acceptance_rate"] = gen.stats.acceptance_rate
+            m["rejections"] = dict(gen.stats.rejected)
+            results.append(m)
 
-        print(f"{label:34s} {m['n_obs']:7d} {m['n_pairs']:7d} "
-              f"{m['repeat_frac']:6.1%} {m['obs_per_pair']:7.2f} "
-              f"{m['median_within_pair_std']:7.4f} {m['detour_ge_1.3']:7.1%} "
-              f"{m['oracle_headroom']:13.4f} {gen.stats.acceptance_rate:6.1%}")
+            print(f"{wlab:34s} {m['median_subset_nn_km']:7.0f} "
+                  f"{m['reach_frac']:6.1%} {m['detour_ge_1.3']:8.1%} "
+                  f"{m['detour_mean']:7.3f} {m['repeat_frac']:7.1%} "
+                  f"{m['median_within_pair_std']:7.4f} "
+                  f"{gen.stats.acceptance_rate:7.1%}", flush=True)
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(results, indent=2))

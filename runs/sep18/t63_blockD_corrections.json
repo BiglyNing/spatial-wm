@@ -1,0 +1,127 @@
+{
+  "schema": "t63.blockD.v1",
+  "unit": "corrections",
+  "compute": "NONE -- every value re-derived from an artifact already on disk",
+  "rows": [
+    {
+      "quantity": "beta travel : great-circle, baseline",
+      "in_circulation": "5.9 : 1",
+      "correct": "5.38 +- 0.25 : 1",
+      "per_seed": [
+        5.1255,
+        5.3953,
+        5.6189
+      ],
+      "artifact": "runs/sep09/t57_c4_behavioural.json#subjects.transformer_seed*.beta_ratio_of_means",
+      "note": "5.9 was single-seed (\u00a752i e6).  The three-seed mean is 5.38 with a seed sd of 0.25, so 5.9 is 2.1 sd above the mean of the arm it names.",
+      "changes": "digit",
+      "still_in_findings_at": "\u00a752i e4 table (FINDINGS.md line ~11372)"
+    },
+    {
+      "quantity": "negative-eigenvalue share, baseline",
+      "in_circulation": "0.073",
+      "correct": "0.0750 +- 0.0022",
+      "per_seed": [
+        0.07258,
+        0.07563,
+        0.07693
+      ],
+      "truth": 0.0789,
+      "artifact": "runs/sep09/t57_c4_behavioural.json#subjects.transformer_seed*.neg_eig_frac_pred",
+      "note": "0.073 is seed 0 alone (0.07258).  Against truth's 0.0789 the three-seed mean 0.0750 +- 0.0022 is a ~1.8 sd gap -- the WEAKEST cell in that row, not a match.  The 'matches to three decimals' phrasing belongs to the MDS RESIDUAL CURVE, not to this share.",
+      "changes": "reading"
+    },
+    {
+      "quantity": "MDS residual curve vs truth (what DOES match)",
+      "in_circulation": "'matches to three decimals' applied to the whole e2 row",
+      "correct": "true of the residual curve at k=4,6,10,20; NOT of the eigenvalue share",
+      "curve": [
+        {
+          "k": 2,
+          "model": 0.13034,
+          "truth": 0.12909,
+          "abs_diff": 0.001246
+        },
+        {
+          "k": 3,
+          "model": 0.07975,
+          "truth": 0.07923,
+          "abs_diff": 0.000511
+        },
+        {
+          "k": 4,
+          "model": 0.05626,
+          "truth": 0.05573,
+          "abs_diff": 0.000535
+        },
+        {
+          "k": 6,
+          "model": 0.03501,
+          "truth": 0.03496,
+          "abs_diff": 4.9e-05
+        },
+        {
+          "k": 10,
+          "model": 0.01849,
+          "truth": 0.01883,
+          "abs_diff": 0.000342
+        },
+        {
+          "k": 20,
+          "model": 0.00679,
+          "truth": 0.00675,
+          "abs_diff": 4.3e-05
+        }
+      ],
+      "artifact": "runs/sep09/t57_c4_behavioural.json#subjects.transformer_seed0.mds_resid_{pred,true}",
+      "changes": "scope"
+    },
+    {
+      "quantity": "path precision @ eps=0.005, baseline",
+      "in_circulation": "0.417",
+      "correct": "0.4251 +- 0.0036",
+      "per_seed": [
+        0.42904,
+        0.42201,
+        0.42439
+      ],
+      "artifact": "runs/sep06/t54_E.json#subjects.transformer_seed*.path.pred_eps0.005.prec",
+      "note": "Single-seed superseded.  \u00a756's own reproduction table already carries 0.417 -> 0.425 +- 0.0036; the correction never propagated to the places still quoting 0.417.",
+      "changes": "digit"
+    },
+    {
+      "quantity": "null vs model probe error",
+      "in_circulation": "\"462 vs 728\", quoted as one comparison",
+      "correct": "two different tables; see decomposition",
+      "decomposition": {
+        "pooled_MLP_probe_median_km (\u00a748d)": {
+          "model": [
+            514,
+            430,
+            364
+          ],
+          "null": 462,
+          "reading": "the null sits INSIDE the model's three-seed spread; \u00a748d's own text: the margin 'has not shrunk - it has gone'",
+          "artifact": "FINDINGS \u00a748d probe table (line ~10144-10147)"
+        },
+        "per_region_city_random_LINEAR_median_gc_km": {
+          "model": [
+            728,
+            623,
+            615
+          ],
+          "null": 462,
+          "reading": "null better on 4 of 4 cells",
+          "artifact": "FINDINGS \u00a748d probe-residual table (line ~10221-10222)"
+        }
+      },
+      "correct_statement": "The null's table is never worse than the model's and is better on several measures; on the pooled MLP probe the two are indistinguishable.",
+      "note": "Both figures are real and both come from \u00a748d, but 462-vs-728 pairs the null's LINEAR cell with the model's LINEAR cell while the surrounding text is discussing the MLP probe.  On the MLP column the same two tables read 462 (null) against 449/492/418 (model) -- indistinguishable.",
+      "changes": "reading",
+      "needs_13_row": true
+    }
+  ],
+  "host": "gpusrv11",
+  "written": "2026-09-18 01:53:05",
+  "complete": true
+}

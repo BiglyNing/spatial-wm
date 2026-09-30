@@ -1,0 +1,38 @@
+{
+  "task": "t61_blockB_layernorm_check",
+  "schema": "t61.ln.v1",
+  "written": "2026-09-14 00:43:55",
+  "question": "is the L1 probe direction causally inert simply because LayerNorm deletes it?",
+  "chance_share_random_direction": 0.0078125,
+  "per_seed": {
+    "model_seed0": {
+      "pinv_share_along_LN_removed_direction": 0.017403551487354393,
+      "pinv_fraction_surviving_LayerNorm": 0.9825964485126456,
+      "mreg_share_along_LN_removed_direction": 0.0005528826561932051,
+      "mreg_fraction_surviving_LayerNorm": 0.9994471173438068,
+      "real_centred_activation_share": 0.0009149565220731896
+    },
+    "model_seed1": {
+      "pinv_share_along_LN_removed_direction": 0.01492608019833555,
+      "pinv_fraction_surviving_LayerNorm": 0.9850739198016644,
+      "mreg_share_along_LN_removed_direction": 0.0007185091263678629,
+      "mreg_fraction_surviving_LayerNorm": 0.9992814908736322,
+      "real_centred_activation_share": 0.001842057909593877
+    },
+    "model_seed2": {
+      "pinv_share_along_LN_removed_direction": 0.02231145682479511,
+      "pinv_fraction_surviving_LayerNorm": 0.9776885431752049,
+      "mreg_share_along_LN_removed_direction": 0.0009226008163146325,
+      "mreg_fraction_surviving_LayerNorm": 0.9990773991836854,
+      "real_centred_activation_share": 0.0011234128817731773
+    }
+  },
+  "mean": {
+    "pinv_share_along_LN_removed_direction": 0.018213696170161688,
+    "pinv_fraction_surviving_LayerNorm": 0.9817863038298382,
+    "mreg_share_along_LN_removed_direction": 0.0007313308662919002,
+    "mreg_fraction_surviving_LayerNorm": 0.9992686691337082,
+    "real_centred_activation_share": 0.001293475771146748
+  },
+  "verdict": "NO. 98.2% of the injected displacement survives mean-subtraction; only 1.8% lies along the direction LayerNorm removes. The null is not a LayerNorm artifact."
+}

@@ -1,0 +1,55 @@
+{
+  "task": 62,
+  "block": "C",
+  "baseline": "retrieval",
+  "semantics": "first-seen training observation of the same (source,dest) pair, copied; uncovered pairs fall back to the global training mean",
+  "operating_point": {
+    "frame": "cities_cities15000_wdedup_pop50000.parquet",
+    "V": 9521,
+    "alpha": 19.0247,
+    "n": 250,
+    "radius_km": 3000.0,
+    "k": 6,
+    "w_km": 50.0,
+    "cap_mode": "winlocal"
+  },
+  "exam": "t28_shared (frozen)",
+  "trained_on": "fresh draws from the 8,569 TRAINING centres",
+  "evaluated_on": "the frozen t28 exam",
+  "n_training_examples": 4000256,
+  "gen_stall_fraction": 0.9353791593651137,
+  "stream_seed": 7101,
+  "wanted_pairs": 1198089,
+  "pair_coverage": 0.9975302335636167,
+  "global_mean_log_label": 7.510237588455043,
+  "mean_obs_per_covered_pair": 78.99176658606177,
+  "splits": {
+    "seenwin": {
+      "n_triples": 105633,
+      "n_adversarial": 6239,
+      "adversarial_acc": 0.49959929475877546,
+      "overall_acc": 0.9236602198176707,
+      "triple_coverage_both_pairs": 0.9962322380316757,
+      "adversarial_coverage": 0.9948709729123257,
+      "adversarial_acc_covered_only": 0.5005638794908974,
+      "n_adversarial_covered": 6207
+    },
+    "heldwin": {
+      "n_triples": 105937,
+      "n_adversarial": 5882,
+      "adversarial_acc": 0.5260115606936416,
+      "overall_acc": 0.9244928589633461,
+      "triple_coverage_both_pairs": 0.9957899506310355,
+      "adversarial_coverage": 0.995579734784087,
+      "adversarial_acc_covered_only": 0.5266393442622951,
+      "n_adversarial_covered": 5856
+    }
+  },
+  "references_on_disk": {
+    "pair_mean_lookup_32M_seen_adv": 0.5107,
+    "majority_T20_32M_seen_adv": 0.4765,
+    "model_t39_d64_60k_seen_adv": 0.8243,
+    "graph_oracle": 1.0,
+    "haversine_adv": 0.0
+  }
+}
